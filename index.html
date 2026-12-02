@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RODIN Cars — SC410 / GT2</title>
+    <meta
+      name="description"
+      content="RODIN Cars — No one expected us. So here we come. Discover the SC410 / GT2, born for competition and crafted for the driver."
+    />
+    <meta property="og:title" content="RODIN Cars — SC410 / GT2" />
+    <meta
+      property="og:description"
+      content="We exist for the driver. Performance is clarity. Emotion is precision. Lightness is freedom. Sound is soul."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="assets/images/hero-gt2-gold.png" />
+
+    <!-- Geometric fallback font close to Gotham -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/styles.css?v=20261202c" />
+
+    <!-- GSAP + ScrollTrigger -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"
+      defer
+    ></script>
+    <script src="js/main.js?v=20261202d" defer></script>
+  </head>
+  <body>
+    <!-- ===================================================================
+         FIXED HEADER / NAVIGATION
+         =================================================================== -->
+    <header class="site-header" id="site-header" data-node-id="1:264">
+      <div class="header-inner">
+        <a href="#hero" class="brand-logo" aria-label="RODIN Home">
+          <img
+            src="assets/svg/rodin-logo-champagne.svg"
+            alt="RODIN"
+            width="136"
+            height="22"
+          />
+        </a>
+
+        <nav class="main-nav" aria-label="Primary Navigation">
+          <a href="#sc410-gt2" class="nav-link nav-link--primary">CARS</a>
+          <a
+            href="https://www.rodinmotorsport.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="nav-link"
+          >
+            MOTORSPORT
+          </a>
+          <a href="#group-text-blur" class="nav-link">STORY</a>
+        </nav>
+
+        <button
+          type="button"
+          class="menu-btn"
+          id="menu-toggle"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="nav-drawer"
+        >
+          <span class="menu-btn__line menu-btn__line--top"></span>
+          <span class="menu-btn__line menu-btn__line--bottom"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Fullscreen Burger Menu (menuBurger-fullscreen 71:8) -->
+    <div class="nav-drawer" id="nav-drawer" aria-hidden="true" data-node-id="71:8">
+      <div class="nav-drawer__line nav-drawer__line--top" aria-hidden="true"></div>
+
+      <button
+        type="button"
+        class="nav-drawer__close"
+        id="menu-close"
+        aria-label="Close navigation menu"
+      >
+        &times;
+      </button>
+
+      <nav class="nav-drawer__nav" aria-label="Menu">
+        <a href="log-press.html" class="nav-drawer__link">Media</a>
+        <a
+          href="#contact"
+          class="nav-drawer__link"
+          data-select-reason="recruitment-interest"
+        >
+          Careers
+        </a>
+        <a href="#contact" class="nav-drawer__link">Contact</a>
+      </nav>
+
+      <div class="nav-drawer__line nav-drawer__line--bottom" aria-hidden="true"></div>
+    </div>
+
+    <main>
+      <!-- SVG Directional Motion Blur Filter -->
+      <svg class="svg-filters" width="1" height="1" aria-hidden="true">
+        <defs>
+          <filter id="vblur-born" x="-10%" y="-40%" width="120%" height="180%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="0 0" />
+          </filter>
+        </defs>
+      </svg>
+
+      <!-- =================================================================
+           1. HERO SECTION (1:35)
+           ================================================================= -->
+      <section class="hero-section" id="hero" data-node-id="1:35">
+        <div class="hero-bg">
+          <img
+            src="assets/hero-sequence/frame-01.webp"
+            alt="RODIN GT2 Gold Silhouette"
+            class="hero-bg__poster"
+          />
+          <canvas
+            id="hero-canvas"
+            class="hero-bg__canvas"
+            aria-hidden="true"
+          ></canvas>
+          <div class="hero-vignette-v"></div>
+          <div class="hero-vignette-h"></div>
+        </div>
+
+        <div class="hero-statement-wrap">
+          <p class="hero-statement" id="hero-statement">
+            <span class="hero-statement__light">NO ONE ASKED FOR ANOTHER PLAYER.</span>
+            <strong class="hero-statement__bold">GOOD THING, WE DIDN’T ASK ANYONE.</strong>
+          </p>
+        </div>
+
+        <div class="hero-bottom-bar">
+          <a href="#group-text-blur" class="hero-cta">
+            <span class="hero-cta__text">No one expected us. So here we come.</span>
+            <span class="hero-cta__circle" aria-hidden="true">
+              <img
+                src="assets/svg/arrow-down.svg"
+                alt=""
+                width="8.16667"
+                height="8.16667"
+              />
+            </span>
+          </a>
+        </div>
+
+        <button
+          type="button"
+          class="volume-toggle"
+          id="volume-toggle"
+          aria-label="Toggle ambient sound"
+          aria-pressed="false"
+        >
+          <img
+            src="assets/svg/volume-icon.svg"
+            alt=""
+            width="23"
+            height="17"
+          />
+        </button>
+      </section>
+
+      <!-- =================================================================
+           2. GROUPTEXTEFFETBLUR (25:15)
+           Fixed black background + fixed vertical lines + 4 texts
+           scrolling bottom-to-top with progressive blur transition
+           ================================================================= -->
+      <section
+        class="blur-scroll-section"
+        id="group-text-blur"
+        data-node-id="25:15"
+        aria-label="RODIN Philosophy"
+      >
+        <div class="blur-stage" id="blur-stage">
+          <div class="blur-line blur-line--top" aria-hidden="true"></div>
+
+          <div class="blur-text-viewport">
+            <h1 class="blur-text-item blur-text-item--headline" data-node-id="37:2638">
+              We exist for the driver.
+            </h1>
+
+            <p class="blur-text-item blur-text-item--body" data-node-id="71:10">
+              Every curve, every vibration, every fraction of a second behind the
+              wheel is designed to create a dialogue between human and machine.
+              Performance is clarity. Emotion is precision. Lightness is
+              freedom. Sound is soul.
+            </p>
+
+            <p class="blur-text-item blur-text-item--body" data-node-id="71:13">
+              For those who demand the purest, most immersive driving
+              experience, RODIN delivers moments that are unforgettable, crafted
+              for the senses, tuned for the soul, built for the driver.
+            </p>
+
+            <p class="blur-text-item blur-text-item--body" data-node-id="71:38">
+              We strip away the unnecessary. Every gram removed, every line
+              simplified, every sound sculpted serves a single purpose: the
+              ultimate driving experience. But our experience doesn’t begin at
+              the wheel. It starts with every interaction, every gesture, every
+              connection. Ownership becomes belonging.
+            </p>
+          </div>
+
+          <div class="blur-line blur-line--bottom" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           2B. NOT FROM NOWHERE (section2.jpeg + voile noir + traits verticaux)
+           ================================================================= -->
+      <section
+        class="blur-scroll-section blur-scroll-section--split"
+        id="not-from-nowhere"
+        aria-label="Not From Nowhere"
+      >
+        <div class="blur-stage blur-stage--image">
+          <img
+            src="assets/images/section2.jpeg"
+            alt="RODIN Motorsport driver celebrating"
+            class="blur-bg-image"
+          />
+          <div class="blur-bg-scrim" aria-hidden="true"></div>
+
+          <div class="blur-line blur-line--top" aria-hidden="true"></div>
+
+          <div class="blur-text-viewport blur-text-viewport--split">
+            <div class="blur-text-column">
+              <h2 class="blur-text-item blur-text-item--headline">
+                NOT FROM NOWHERE
+              </h2>
+
+              <p class="blur-text-item blur-text-item--body">
+                We know a thing or two about chasing dreams.
+              </p>
+
+              <p class="blur-text-item blur-text-item--body">
+                We've built our place in motorsport, competing across categories
+                like Formula 2, Formula 3, F1 Academy and others, where tomorrow's
+                champions fight their way up and the dream of Formula 1 gets
+                closer with every lap.
+              </p>
+
+              <p class="blur-text-item blur-text-item--body">
+                In parallel, we don't just build the path for others.<br />
+                We’ve built machines, too.
+              </p>
+
+              <p class="blur-text-item blur-text-item--body">
+                And now, we are entering a brand new era, launching a supercar…
+                which is just the beginning.
+              </p>
+
+              <div
+                class="blur-text-item blur-text-item--body blur-text-item--cta"
+                data-hold-end="true"
+              >
+                <p>
+                  We don't just believe in pushing boundaries, we've built our
+                  reputation doing it.
+                </p>
+                <div class="blur-cta-group">
+                  <a href="#group-text-blur" class="blur-cta-link">
+                    LEARN MORE — STORY
+                  </a>
+                  <a
+                    href="https://www.rodinmotorsport.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="blur-cta-link"
+                  >
+                    LEARN MORE — MOTORSPORT
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="blur-line blur-line--bottom" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           3. BORN TO RACE / COMPETITION (25:43)
+           ================================================================= -->
+      <section
+        class="born-section blur-scroll-section blur-scroll-section--split"
+        id="born-to-competition"
+        data-node-id="25:43"
+        aria-label="Born to Race"
+      >
+        <div class="blur-stage born-stage">
+          <div
+            class="born-speed-layer js-speed-stage"
+            data-blur-filter="vblur-born"
+          >
+            <img
+              src="assets/images/born-top-car.png"
+              alt="RODIN top-down carbon chassis"
+              class="born-bg"
+            />
+          </div>
+
+          <div class="born-line born-line--top" aria-hidden="true"></div>
+
+          <div class="blur-text-viewport blur-text-viewport--split">
+            <div class="blur-text-column">
+              <h2 class="blur-text-item blur-text-item--headline" data-node-id="19:285">
+                BORN TO RACE
+              </h2>
+
+              <p class="blur-text-item blur-text-item--body" data-node-id="56:160">
+                So, the story of our supercar begins on the track. A racing car
+                engineered to compete in the GT2 championship.
+              </p>
+
+              <p class="blur-text-item blur-text-item--body">
+                We’ve been building, testing, and pushing boundaries long before
+                the road ever became part of our plan. The track taught us to
+                question everything, to understand every detail and to chase
+                performance without distraction.
+              </p>
+
+              <p class="blur-text-item blur-text-item--body">
+                It would have been a shame not taking that thinking beyond the
+                circuit, wouldn’t it?
+              </p>
+            </div>
+          </div>
+
+          <div class="born-line born-line--bottom" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           4. SC410 / GT2 — ROAD / RACE COMPARISON SLIDER (1:49)
+           ================================================================= -->
+      <section class="sc410-section" id="sc410-gt2" data-node-id="1:49">
+        <div class="sc410-header js-reveal">
+          <h2 class="sc410-title" data-node-id="1:55">
+            <span class="sc410-title__model">SC410</span>
+            <span class="sc410-title__trim"> / GT2</span>
+          </h2>
+          <p class="sc410-subtitle" data-node-id="1:57">Follow your heart</p>
+        </div>
+
+        <div class="sc410-intro js-reveal">
+          <h3 class="sc410-intro__title">THE TRACK IS NOT THE FINISH LINE</h3>
+          <p class="sc410-intro__body">
+            A new kind of machine.<br />
+            A new territory for Rodin.<br />
+            The same obsession with engineering, lightness and purpose.<br />
+            Born from motorsport. Built to deliver a pure, immersive, and
+            unforgettable driving experience.
+          </p>
+        </div>
+
+        <div
+          class="comparison-viewport js-reveal"
+          id="comparison-slider"
+          role="slider"
+          tabindex="0"
+          aria-label="Compare ROAD and RACE specifications"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="50"
+          data-node-id="1:58"
+        >
+          <div class="comparison-layer comparison-layer--race">
+            <img
+              src="assets/images/sc410-race-carbone.png"
+              alt="RODIN Track Spec Carbon (GT2)"
+            />
+          </div>
+
+          <div class="comparison-layer comparison-layer--road">
+            <img
+              src="assets/images/sc410-road-champagne.png"
+              alt="RODIN Road Spec Champagne (SC410)"
+            />
+          </div>
+
+          <span class="comparison-label comparison-label--road">ROAD</span>
+          <span class="comparison-label comparison-label--race">RACE</span>
+
+          <div class="comparison-divider" aria-hidden="true">
+            <div class="comparison-handle">
+              <img
+                src="assets/svg/slider-arrows.svg"
+                alt=""
+                width="12"
+                height="9.32"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           5. 3x3 MOSAIC (VIDEO SLOTS + DESIGN / MOTOR / SPIRIT / INTERIOR)
+           The 5 video tiles are intentionally static placeholders.
+           To enable simultaneous muted looping playback, replace each <img>
+           inside .mosaic-video-placeholder with a <video autoplay muted loop playsinline>.
+           ================================================================= -->
+      <section class="mosaic-section" id="showcase-mosaic" aria-label="Craft and Engineering">
+        <!-- Row 1 -->
+        <div class="mosaic-cell mosaic-cell--video js-mosaic-item" data-node-id="26:55">
+          <div class="mosaic-video-placeholder">
+            <img
+              src="assets/svg/video-play-card.svg"
+              alt="Video slot 1"
+              width="427"
+              height="267"
+            />
+          </div>
+        </div>
+
+        <div class="mosaic-cell mosaic-cell--text js-mosaic-item" data-node-id="26:64">
+          <h3 class="mosaic-word">Design</h3>
+        </div>
+
+        <div class="mosaic-cell mosaic-cell--video js-mosaic-item" data-node-id="26:60">
+          <div class="mosaic-video-placeholder">
+            <img
+              src="assets/svg/video-play-card.svg"
+              alt="Video slot 2"
+              width="427"
+              height="267"
+            />
+          </div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="mosaic-cell mosaic-cell--text js-mosaic-item" data-node-id="26:65">
+          <h3 class="mosaic-word">Motor</h3>
+        </div>
+
+        <div class="mosaic-cell mosaic-cell--video js-mosaic-item" data-node-id="26:56">
+          <div class="mosaic-video-placeholder">
+            <img
+              src="assets/svg/video-play-card.svg"
+              alt="Video slot 3"
+              width="427"
+              height="267"
+            />
+          </div>
+        </div>
+
+        <div class="mosaic-cell mosaic-cell--text mosaic-cell--text-spirit js-mosaic-item" data-node-id="26:66">
+          <h3 class="mosaic-word">Spirit</h3>
+        </div>
+
+        <!-- Row 3 -->
+        <div class="mosaic-cell mosaic-cell--video js-mosaic-item" data-node-id="26:67">
+          <div class="mosaic-video-placeholder">
+            <img
+              src="assets/svg/video-play-card.svg"
+              alt="Video slot 4"
+              width="427"
+              height="267"
+            />
+          </div>
+        </div>
+
+        <div class="mosaic-cell mosaic-cell--text mosaic-cell--text-interior js-mosaic-item" data-node-id="26:75">
+          <h3 class="mosaic-word">Interior</h3>
+        </div>
+
+        <div class="mosaic-cell mosaic-cell--video js-mosaic-item" data-node-id="26:71">
+          <div class="mosaic-video-placeholder">
+            <img
+              src="assets/svg/video-play-card.svg"
+              alt="Video slot 5"
+              width="427"
+              height="267"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           6. GOLD GALLERY (25:18)
+           ================================================================= -->
+      <section class="gallery-section" id="gallery" data-node-id="25:18">
+        <!-- Row 1 -->
+        <div class="gallery-row js-reveal" data-gallery-row="0">
+          <div class="gallery-track">
+            <figure class="gallery-slide">
+              <img
+                src="assets/images/gallery-road-rear.png"
+                alt="RODIN SC410 Road Spec Champagne Rear 3/4"
+                loading="lazy"
+              />
+            </figure>
+            <figure class="gallery-slide gallery-slide--wide">
+              <img
+                src="assets/images/gallery-road-front.png"
+                alt="RODIN Road Spec Champagne Front"
+                loading="lazy"
+              />
+            </figure>
+          </div>
+
+          <button
+            type="button"
+            class="gallery-arrow gallery-arrow--prev"
+            aria-label="Previous Road photo"
+          >
+            <img src="assets/svg/chevron-left.svg" alt="" width="25.5" height="97.4" />
+          </button>
+          <button
+            type="button"
+            class="gallery-arrow gallery-arrow--next"
+            aria-label="Next Road photo"
+          >
+            <img src="assets/svg/chevron-right.svg" alt="" width="25.5" height="97.4" />
+          </button>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="gallery-row js-reveal" data-gallery-row="1">
+          <div class="gallery-track">
+            <figure class="gallery-slide">
+              <img
+                src="assets/images/gallery-race-front.png"
+                alt="RODIN Track Spec Carbon Front"
+                loading="lazy"
+              />
+            </figure>
+            <figure class="gallery-slide">
+              <img
+                src="assets/images/gallery-race-rear.png"
+                alt="RODIN Track Spec Carbon Rear 3/4"
+                loading="lazy"
+              />
+            </figure>
+          </div>
+
+          <button
+            type="button"
+            class="gallery-arrow gallery-arrow--prev"
+            aria-label="Previous Track photo"
+          >
+            <img src="assets/svg/chevron-left.svg" alt="" width="25.5" height="97.4" />
+          </button>
+          <button
+            type="button"
+            class="gallery-arrow gallery-arrow--next"
+            aria-label="Next Track photo"
+          >
+            <img src="assets/svg/chevron-right.svg" alt="" width="25.5" height="97.4" />
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           7. CREATE YOUR OWN (32:15 / 56:185)
+           #configurator-mount is ready to host the external HTML/JS/CSS
+           configurator package.
+           ================================================================= -->
+      <section class="configurator-section" id="create-your-own">
+        <div class="configurator-banner js-reveal">
+          <div class="configurator-heading">
+            <h2 class="configurator-title" data-node-id="56:199">CAUTION: FRESH PAINT!</h2>
+            <p class="configurator-subtitle">Your move. Make it yours.</p>
+          </div>
+          <span class="configurator-badge" data-node-id="56:198">Color Swatches</span>
+        </div>
+
+        <div class="configurator-mount js-reveal" id="configurator-mount" data-node-id="32:15">
+          <img
+            src="assets/images/configurator-nuancier.png"
+            alt="RODIN SC 410 Pantone Color Configurator Preview"
+            loading="lazy"
+          />
+        </div>
+      </section>
+
+      <!-- =================================================================
+           8. CONTACT FORM (1:190)
+           ================================================================= -->
+      <section class="contact-section" id="contact" data-node-id="1:190">
+        <div class="contact-header js-reveal">
+          <p class="contact-eyebrow" data-node-id="1:193">WHAT WE CAN DO FOR YOU</p>
+          <h2 class="contact-title" data-node-id="1:195">IF YOU WANT MORE</h2>
+          <p class="contact-subtitle" data-node-id="1:197">CONTACT FORM</p>
+        </div>
+
+        <div class="contact-card js-reveal" data-node-id="60:94">
+          <form class="contact-form" id="contact-form" novalidate>
+            <div class="form-row form-row--identity">
+              <select
+                name="title"
+                class="field-select field-select--arrow"
+                aria-label="Title"
+              >
+                <option value="Mr.">Mr.</option>
+                <option value="Mrs.">Mrs.</option>
+                <option value="Ms.">Ms.</option>
+                <option value="Mx.">Mx.</option>
+              </select>
+
+              <input
+                type="text"
+                name="givenName"
+                class="field-input"
+                placeholder="GIVEN NAME"
+                required
+              />
+
+              <input
+                type="text"
+                name="lastName"
+                class="field-input"
+                placeholder="LAST NAME"
+                required
+              />
+            </div>
+
+            <div class="form-row form-row--phone">
+              <input
+                type="email"
+                name="email"
+                class="field-input"
+                placeholder="EMAIL ADDRESS"
+                required
+              />
+
+              <select
+                name="countryCode"
+                class="field-select field-select--arrow"
+                aria-label="Phone Country Code"
+              >
+                <option value="+33">+33</option>
+                <option value="+44">+44</option>
+                <option value="+64">+64</option>
+                <option value="+1">+1</option>
+                <option value="+41">+41</option>
+              </select>
+
+              <input
+                type="tel"
+                name="phone"
+                class="field-input"
+                placeholder="PHONE NUMBER"
+              />
+            </div>
+
+            <div class="form-row form-row--selects">
+              <select
+                name="contactMode"
+                class="field-select field-select--arrow"
+                aria-label="Preferred contact mode"
+                required
+              >
+                <option value="" selected disabled>PREFERRED CONTACT MODE</option>
+                <option value="email">Email</option>
+                <option value="phone">Phone</option>
+                <option value="whatsapp">WhatsApp</option>
+              </select>
+
+              <select
+                name="reason"
+                class="field-select field-select--arrow"
+                aria-label="Why are you contacting us"
+                required
+              >
+                <option value="" selected disabled>WHY ARE YOU CONTACTING US?</option>
+                <option value="general-interest">General interest</option>
+                <option value="purchase-interest">Purchase interest</option>
+                <option value="marketing-communication-interest">Marketing/communication interest</option>
+                <option value="recruitment-interest">Recruitment interest</option>
+                <option value="media">Media</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <textarea
+              name="message"
+              class="field-textarea"
+              placeholder="ANY ADDITIONAL INFORMATION YOU'D LIKE TO SHARE?"
+            ></textarea>
+
+            <hr class="form-divider" />
+
+            <div class="form-actions">
+              <button type="submit" class="btn-submit">THANKS IN ADVANCE</button>
+              <span class="form-feedback" id="contact-feedback" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================================
+         9. FOOTER (1:240)
+         =================================================================== -->
+    <footer class="site-footer" id="footer" data-node-id="1:240">
+      <div class="footer-inner">
+        <p class="footer-copy" data-node-id="57:205">
+          © RODIN MOTORSPORT MANUFACTURE. ALL RIGHTS RESERVED.
+        </p>
+
+        <div class="footer-right">
+          <form class="newsletter-form" id="newsletter-form" novalidate>
+            <input
+              type="email"
+              name="newsletterEmail"
+              class="newsletter-input"
+              placeholder="Your email for newsletter"
+              aria-label="Your email for newsletter"
+              required
+            />
+            <button type="submit" class="newsletter-btn">Register</button>
+            <span
+              class="newsletter-feedback"
+              id="newsletter-feedback"
+              role="status"
+              aria-live="polite"
+            ></span>
+          </form>
+
+          <div class="footer-links" aria-label="Legal">
+            <a href="terms-of-use.html">TERMS OF USE</a>
+            <a href="privacy.html">PRIVACY</a>
+          </div>
+
+          <div class="footer-social" aria-label="Social Media">
+            <a
+              href="https://www.instagram.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on Instagram"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+                <circle cx="12" cy="12" r="4.2"></circle>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </a>
+            <a
+              href="https://www.youtube.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on YouTube"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="4"></rect>
+                <polygon points="10,9.2 15.8,12 10,14.8" fill="currentColor" stroke="none"></polygon>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

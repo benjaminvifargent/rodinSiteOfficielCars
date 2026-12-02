@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RODIN Press Gate — Media Accreditation Login</title>
+    <meta
+      name="description"
+      content="RODIN Press Gate — Restricted media and editorial portal for accredited journalists and partners."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/log-press.css" />
+    <script src="js/log-press.js" defer></script>
+  </head>
+  <body>
+    <!-- Top Header (27:1139) -->
+    <header class="press-header" data-node-id="27:1139">
+      <div class="press-header__inner">
+        <a href="index.html" class="brand-logo" aria-label="RODIN Home">
+          <img
+            src="assets/svg/rodin-logo-champagne.svg"
+            alt="RODIN"
+            width="136"
+            height="22"
+          />
+        </a>
+
+        <nav class="press-header__nav" aria-label="Press Navigation">
+          <a href="index.html#sc410-gt2" class="press-header__link">CARS</a>
+          <a
+            href="https://www.rodinmotorsport.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="press-header__link"
+          >
+            MOTORSPORT
+          </a>
+          <a href="log-press.html" class="press-header__link is-active">PRESS</a>
+        </nav>
+
+        <div class="press-header__actions">
+          <span class="press-gate-btn">PRESS GATE</span>
+          <a href="index.html" class="rodin-gate-btn">RODIN GATE</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Authentication Canvas (27:97) -->
+    <main class="press-main" data-node-id="27:97">
+      <div class="press-atmosphere" aria-hidden="true">
+        <div class="press-atmosphere__glow"></div>
+        <div class="press-atmosphere__vignette"></div>
+      </div>
+
+      <section class="press-auth-frame" data-node-id="27:103" aria-labelledby="press-login-title">
+        <div class="press-crest" data-node-id="27:104">
+          <div class="press-badge">
+            <span>RODIN ATELIER · RESTRICTED ACCESS</span>
+          </div>
+          <h1 class="press-title" id="press-login-title">PRESS GATE</h1>
+          <p class="press-lead">
+            Authorized access for accredited journalists, broadcasters, and
+            official editorial partners.
+          </p>
+        </div>
+
+        <div class="press-card" data-node-id="27:114">
+          <span class="press-corner press-corner--tl" aria-hidden="true"></span>
+          <span class="press-corner press-corner--tr" aria-hidden="true"></span>
+          <span class="press-corner press-corner--bl" aria-hidden="true"></span>
+          <span class="press-corner press-corner--br" aria-hidden="true"></span>
+
+          <form class="press-form" id="press-login-form" novalidate data-node-id="27:126">
+            <div class="press-field" data-node-id="27:127">
+              <div class="press-field__top">
+                <label for="press-email" class="press-field__label">
+                  Media ID / Professional Email
+                </label>
+                <span class="press-field__hint">Required</span>
+              </div>
+              <div class="press-input-wrap">
+                <span class="press-input-wrap__icon" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <rect x="3" y="5" width="18" height="14" rx="1"></rect>
+                    <path d="M3 7l9 6 9-6"></path>
+                  </svg>
+                </span>
+                <input
+                  type="email"
+                  id="press-email"
+                  name="email"
+                  class="press-input"
+                  placeholder="correspondent@media-press.com"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="press-field" data-node-id="27:140">
+              <div class="press-field__top">
+                <label for="press-key" class="press-field__label">
+                  Accreditation Key / Password
+                </label>
+                <button
+                  type="button"
+                  class="press-field__link"
+                  id="forgot-key-btn"
+                >
+                  Forgot access key?
+                </button>
+              </div>
+              <div class="press-input-wrap">
+                <span class="press-input-wrap__icon" aria-hidden="true">
+                  <svg width="16" height="10" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <circle cx="7" cy="7" r="4"></circle>
+                    <path d="M11 7h10v3m-3-3v2"></path>
+                  </svg>
+                </span>
+                <input
+                  type="password"
+                  id="press-key"
+                  name="accreditationKey"
+                  class="press-input"
+                  placeholder="••••••••••••••••••••"
+                  required
+                />
+                <button
+                  type="button"
+                  class="press-toggle-key"
+                  id="toggle-key-visibility"
+                  aria-label="Show accreditation key"
+                  aria-pressed="false"
+                >
+                  <svg width="16" height="12" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M1 8s4-6 11-6 11 6 11 6-4 6-11 6S1 8 1 8z"></path>
+                    <circle cx="12" cy="8" r="2.5"></circle>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <label class="press-checkbox" data-node-id="27:156">
+              <input type="checkbox" name="rememberSession" />
+              <span>Keep press session active on this workstation</span>
+            </label>
+
+            <button type="submit" class="press-submit" data-node-id="27:161">
+              <span>AUTHENTICATE ACCESS</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+
+            <p class="press-status" id="press-status" role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="press-divider" data-node-id="27:167">
+            <span class="press-divider__text">ACCREDITATION</span>
+          </div>
+
+          <div class="press-accreditation" data-node-id="27:172">
+            <p class="press-accreditation__desc">
+              Need access to high-resolution press kits, technical CAD assets,
+              or track test scheduling?
+            </p>
+            <a href="index.html#contact" class="press-accreditation__btn">
+              REQUEST MEDIA ACCREDITATION
+            </a>
+          </div>
+        </div>
+
+        <div class="press-quick-contacts" data-node-id="27:195">
+          <span>
+            Atelier Press Desk:
+            <a href="mailto:press@rodincars.com">press@rodincars.com</a>
+          </span>
+          <span>Embargo Support · 24h Desk</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer (27:200) -->
+    <footer class="press-footer" data-node-id="27:200">
+      <div class="press-footer__inner">
+        <p class="press-footer__copy">
+          © RODIN MOTORSPORT MANUFACTURE. ALL RIGHTS RESERVED.
+        </p>
+        <div class="footer-meta">
+          <div class="press-footer__links">
+            <a href="terms-of-use.html">TERMS OF USE</a>
+            <a href="privacy.html">PRIVACY</a>
+          </div>
+
+          <div class="footer-social" aria-label="Social Media">
+            <a
+              href="https://www.instagram.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on Instagram"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+                <circle cx="12" cy="12" r="4.2"></circle>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </a>
+            <a
+              href="https://www.youtube.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on YouTube"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="4"></rect>
+                <polygon points="10,9.2 15.8,12 10,14.8" fill="currentColor" stroke="none"></polygon>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
