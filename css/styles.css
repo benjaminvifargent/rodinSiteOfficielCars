@@ -866,63 +866,449 @@ a {
 }
 
 /* ==========================================================================
-   6. MOSAÏQUE 3x3 (VIDÉOS + DESIGN / MOTOR / SPIRIT / INTERIOR)
+   6. DESIGN & CONCEPTION BENTO SHOWCASE + EDITORIAL MODAL
    ========================================================================== */
 
 .mosaic-section {
   width: 100%;
   background: var(--color-black);
+  padding: 112px var(--gutter-x) 128px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.atelier-header {
+  max-width: 1640px;
+  margin: 0 auto 48px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.atelier-eyebrow {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 3.85px;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+.atelier-heading {
+  margin-top: 12px;
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  color: var(--color-white);
+}
+
+.atelier-header__meta {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.atelier-grid {
+  max-width: 1640px;
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
 }
 
-.mosaic-cell {
+.atelier-card {
   position: relative;
-  height: 267px;
-  overflow: hidden;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  background: var(--color-surface-dark);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: border-color 0.3s ease, transform 0.3s ease, background-color 0.3s ease;
 }
 
-.mosaic-cell--video {
-  background: #757575;
+.atelier-card:hover {
+  border-color: rgba(162, 141, 91, 0.55);
+  background: #0c0c0d;
+  transform: translateY(-2px);
 }
 
-.mosaic-video-placeholder {
+.atelier-card--wide {
+  grid-column: span 2;
+}
+
+.atelier-card__media {
+  position: relative;
   width: 100%;
-  height: 100%;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  overflow: hidden;
+  background: #111113;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-.mosaic-video-placeholder img {
+.atelier-card--video .atelier-card__media {
+  height: clamp(260px, 26vw, 390px);
+}
+
+.atelier-video {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 52%;
+  display: block;
 }
 
-.mosaic-cell--text {
-  background: var(--color-black);
+.atelier-card__badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 5px 10px;
+  background: rgba(0, 0, 0, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.88);
+  pointer-events: none;
 }
 
-.mosaic-cell--text-spirit {
-  background: rgba(0, 0, 0, 0.95);
+.atelier-card__media--plate {
+  aspect-ratio: 2.15 / 1;
+  background: #f4f3ef;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.mosaic-cell--text-interior {
-  background: #141414;
+.atelier-card__media--plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mosaic-word {
-  font-size: 20px;
-  font-weight: 400;
-  letter-spacing: 3.5px;
+.atelier-card--plate:hover .atelier-card__media--plate img {
+  transform: scale(1.025);
+}
+
+.atelier-card__body {
+  flex: 1 1 auto;
+  padding: 24px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.atelier-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.atelier-card__index {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--color-gold);
+}
+
+.atelier-card__title {
+  font-size: clamp(18px, 1.55vw, 22px);
+  font-weight: 700;
+  letter-spacing: -0.4px;
   text-transform: uppercase;
   color: var(--color-white);
-  text-align: center;
+}
+
+.atelier-card__excerpt {
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.72);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.atelier-card__cta {
+  margin-top: auto;
+  padding-top: 10px;
+  align-self: flex-start;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(162, 141, 91, 0.45);
+  padding-bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--color-gold-light);
+  cursor: pointer;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.atelier-card:hover .atelier-card__cta,
+.atelier-card__cta:focus-visible {
+  color: var(--color-white);
+  border-color: var(--color-white);
+}
+
+.atelier-card__arrow {
+  transition: transform 0.25s ease;
+}
+
+.atelier-card:hover .atelier-card__arrow {
+  transform: translateX(4px);
+}
+
+/* Split-Screen Editorial Modal */
+.atelier-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 3vw, 40px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0s linear 0.28s;
+}
+
+.atelier-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s ease, visibility 0s;
+}
+
+.atelier-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.atelier-modal__dialog {
+  position: relative;
+  z-index: 2;
+  width: min(1240px, 100%);
+  max-height: min(840px, 92vh);
+  background: var(--color-surface-dark);
+  border: 1px solid rgba(162, 141, 91, 0.38);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(14px);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.atelier-modal.is-open .atelier-modal__dialog {
+  transform: translateY(0);
+}
+
+.atelier-modal__topbar {
+  flex: none;
+  height: 56px;
+  padding: 0 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.atelier-modal__counter {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+.atelier-modal__close {
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--color-white);
+  font-size: 22px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.atelier-modal__close:hover {
+  border-color: var(--color-gold);
+  color: var(--color-gold-light);
+}
+
+.atelier-modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+}
+
+.atelier-modal__media {
+  position: relative;
+  min-height: 320px;
+  background: #0c0c0e;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.atelier-modal__media.is-plate {
+  background: #f4f3ef;
+}
+
+.atelier-modal__media-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 20px;
+}
+
+.atelier-modal__media.is-zoomed .atelier-modal__media-stage {
+  overflow: auto;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 12px;
+}
+
+.atelier-modal__img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.atelier-modal__media.is-zoomed .atelier-modal__img {
+  max-width: none;
+  max-height: none;
+  width: 185%;
+  height: auto;
+}
+
+.atelier-modal__video {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: #000000;
+}
+
+.atelier-modal__zoom {
+  position: absolute;
+  z-index: 3;
+  right: 16px;
+  bottom: 16px;
+  padding: 8px 14px;
+  background: rgba(7, 7, 7, 0.86);
+  border: 1px solid rgba(162, 141, 91, 0.55);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-white);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.atelier-modal__zoom:hover,
+.atelier-modal__zoom[aria-pressed="true"] {
+  background: var(--color-gold);
+  border-color: var(--color-gold);
+  color: var(--color-black);
+}
+
+.atelier-modal__content {
+  min-height: 0;
+  overflow-y: auto;
+  padding: clamp(24px, 3.2vw, 44px);
+  display: flex;
+  flex-direction: column;
+}
+
+.atelier-modal__title {
+  font-size: clamp(24px, 2.3vw, 34px);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.8px;
+  text-transform: uppercase;
+  color: var(--color-white);
+}
+
+.atelier-modal__text {
+  margin-top: 24px;
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.78;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.atelier-modal__nav {
+  margin-top: auto;
+  padding-top: 32px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.atelier-modal__nav-btn {
+  padding: 10px 16px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-white);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.atelier-modal__nav-btn:hover {
+  border-color: var(--color-gold);
+  color: var(--color-gold-light);
+}
+
+@media (max-width: 1100px) {
+  .atelier-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .atelier-modal__body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+
+  .atelier-modal__media {
+    min-height: 260px;
+    max-height: 46vh;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .atelier-modal__content {
+    overflow-y: visible;
+  }
 }
 
 /* ==========================================================================
@@ -1010,7 +1396,7 @@ a {
 }
 
 /* ==========================================================================
-   8. CREATE YOUR OWN (PRÊT POUR LE CONFIGURATEUR EXTERNE)
+   8. CREATE YOUR OWN (CONFIGURATEUR INTERACTIF SC 410)
    ========================================================================== */
 
 .configurator-section {
@@ -1018,6 +1404,7 @@ a {
   width: 100%;
   background: var(--color-config-top);
   overflow: hidden;
+  transition: background-color 0.5s ease;
 }
 
 .configurator-banner {
@@ -1025,14 +1412,25 @@ a {
   z-index: 3;
   height: 211px;
   padding: 52px 42px 0 114px;
+  pointer-events: none;
   background: linear-gradient(
     to bottom,
-    #595356 67.17%,
-    rgba(191, 178, 185, 0) 100%
+    var(--color-config-top) 67.17%,
+    transparent 100%
+  );
+  background: linear-gradient(
+    to bottom,
+    var(--color-config-top) 67.17%,
+    color-mix(in srgb, var(--color-config-top) 0%, transparent) 100%
   );
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  transition: opacity 0.25s ease;
+}
+
+.configurator-section.is-modal-open .configurator-banner {
+  opacity: 0;
 }
 
 .configurator-title {
@@ -1041,6 +1439,7 @@ a {
   letter-spacing: -1px;
   text-transform: uppercase;
   color: var(--color-white);
+  transition: color 0.35s ease;
 }
 
 .configurator-subtitle {
@@ -1049,6 +1448,7 @@ a {
   font-weight: 300;
   letter-spacing: -0.2px;
   color: rgba(255, 255, 255, 0.85);
+  transition: color 0.35s ease;
 }
 
 .configurator-badge {
@@ -1058,6 +1458,16 @@ a {
   letter-spacing: -0.5px;
   text-transform: capitalize;
   color: var(--color-white);
+  transition: color 0.35s ease;
+}
+
+.configurator-section.is-light-bg .configurator-title,
+.configurator-section.is-light-bg .configurator-badge {
+  color: #141414;
+}
+
+.configurator-section.is-light-bg .configurator-subtitle {
+  color: rgba(20, 20, 20, 0.78);
 }
 
 .configurator-mount {
@@ -1065,11 +1475,13 @@ a {
   margin-top: -103px;
   z-index: 2;
   width: 100%;
+  height: clamp(680px, 88vh, 960px);
 }
 
-.configurator-mount img {
+.configurator-iframe {
   width: 100%;
-  height: auto;
+  height: 100%;
+  border: 0;
   display: block;
 }
 
@@ -1493,7 +1905,38 @@ a {
   }
 
   .mosaic-section {
+    padding: 72px 24px 88px;
+  }
+
+  .atelier-header {
+    margin-bottom: 32px;
+  }
+
+  .atelier-grid {
     grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .atelier-card--wide {
+    grid-column: span 1;
+  }
+
+  .atelier-card--video .atelier-card__media {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .atelier-card__body {
+    padding: 20px;
+  }
+
+  .atelier-modal {
+    padding: 12px;
+  }
+
+  .atelier-modal__media {
+    min-height: 220px;
+    padding: 12px;
   }
 
   .gallery-slide,
@@ -1512,6 +1955,7 @@ a {
 
   .configurator-mount {
     margin-top: -54px;
+    height: clamp(580px, 82svh, 760px);
   }
 
   .contact-section {

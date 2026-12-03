@@ -25,7 +25,7 @@
     />
 
     <link rel="stylesheet" href="css/fonts.css" />
-    <link rel="stylesheet" href="css/styles.css?v=20261202c" />
+    <link rel="stylesheet" href="css/styles.css?v=20261203c" />
 
     <!-- GSAP + ScrollTrigger -->
     <script
@@ -36,7 +36,7 @@
       src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"
       defer
     ></script>
-    <script src="js/main.js?v=20261202d" defer></script>
+    <script src="js/main.js?v=20261203c" defer></script>
   </head>
   <body>
     <!-- ===================================================================
@@ -63,7 +63,7 @@
           >
             MOTORSPORT
           </a>
-          <a href="#group-text-blur" class="nav-link">STORY</a>
+          <a href="story.html" class="nav-link">STORY</a>
         </nav>
 
         <button
@@ -273,7 +273,7 @@
                   reputation doing it.
                 </p>
                 <div class="blur-cta-group">
-                  <a href="#group-text-blur" class="blur-cta-link">
+                  <a href="story.html" class="blur-cta-link">
                     LEARN MORE — STORY
                   </a>
                   <a
@@ -410,84 +410,174 @@
       </section>
 
       <!-- =================================================================
-           5. 3x3 MOSAIC (VIDEO SLOTS + DESIGN / MOTOR / SPIRIT / INTERIOR)
-           The 5 video tiles are intentionally static placeholders.
-           To enable simultaneous muted looping playback, replace each <img>
-           inside .mosaic-video-placeholder with a <video autoplay muted loop playsinline>.
+           5. DESIGN & CONCEPTION BENTO SHOWCASE (3 COLUMNS + SPLIT MODAL)
            ================================================================= -->
-      <section class="mosaic-section" id="showcase-mosaic" aria-label="Craft and Engineering">
-        <!-- Row 1 -->
-        <div class="mosaic-cell mosaic-cell--video js-mosaic-item" data-node-id="26:55">
-          <div class="mosaic-video-placeholder">
-            <img
-              src="assets/svg/video-play-card.svg"
-              alt="Video slot 1"
-              width="427"
-              height="267"
-            />
+      <section class="mosaic-section" id="showcase-mosaic" aria-label="Design and Conception">
+        <div class="atelier-header js-reveal">
+          <div class="atelier-header__copy">
+            <p class="atelier-eyebrow">DESIGN &amp; CONCEPTION</p>
+            <h2 class="atelier-heading">CRAFT &amp; ENGINEERING</h2>
           </div>
+          <p class="atelier-header__meta">05 CHAPTERS · CLICK TO EXPLORE</p>
         </div>
 
-        <div class="mosaic-cell mosaic-cell--text js-mosaic-item" data-node-id="26:64">
-          <h3 class="mosaic-word">Design</h3>
-        </div>
+        <div class="atelier-grid">
+          <!-- Row 1: 2 columns + 1 column (Videos) -->
+          <article class="atelier-card atelier-card--wide atelier-card--video js-mosaic-item" data-atelier-index="0">
+            <div class="atelier-card__media">
+              <video
+                class="atelier-video js-atelier-video"
+                src="assets/videos/sc410-exploded.mp4"
+                poster="assets/images/sc410-exploded-poster.webp"
+                muted
+                loop
+                playsinline
+                preload="metadata"
+              ></video>
+              <span class="atelier-card__badge">3D EXPLODED</span>
+            </div>
+            <div class="atelier-card__body">
+              <div class="atelier-card__top">
+                <span class="atelier-card__index">01</span>
+              </div>
+              <h3 class="atelier-card__title">NO COMPROMISES</h3>
+              <p class="atelier-card__excerpt">
+                Here, competition is not a derivative, it is the starting point. The SC410 GT2 is developed for racing, nothing more, nothing else.
+              </p>
+              <button
+                type="button"
+                class="atelier-card__cta"
+                data-atelier-open="0"
+                aria-haspopup="dialog"
+                aria-controls="atelier-modal"
+              >
+                <span>READ &amp; WATCH</span>
+                <span class="atelier-card__arrow" aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+          </article>
 
-        <div class="mosaic-cell mosaic-cell--video js-mosaic-item" data-node-id="26:60">
-          <div class="mosaic-video-placeholder">
-            <img
-              src="assets/svg/video-play-card.svg"
-              alt="Video slot 2"
-              width="427"
-              height="267"
-            />
-          </div>
-        </div>
+          <article class="atelier-card atelier-card--video js-mosaic-item" data-atelier-index="1">
+            <div class="atelier-card__media">
+              <video
+                class="atelier-video js-atelier-video"
+                src="assets/videos/manifesto-uno.mp4"
+                poster="assets/images/manifesto-uno-poster.webp"
+                muted
+                loop
+                playsinline
+                preload="metadata"
+              ></video>
+              <span class="atelier-card__badge">ATELIER FILM</span>
+            </div>
+            <div class="atelier-card__body">
+              <div class="atelier-card__top">
+                <span class="atelier-card__index">02</span>
+              </div>
+              <h3 class="atelier-card__title">OFF-ROAD</h3>
+              <p class="atelier-card__excerpt">
+                An ancestral connection rooted in New Zealand through 38,000-year-old Kauri wood, shaped by automotive craftsmanship.
+              </p>
+              <button
+                type="button"
+                class="atelier-card__cta"
+                data-atelier-open="1"
+                aria-haspopup="dialog"
+                aria-controls="atelier-modal"
+              >
+                <span>READ &amp; WATCH</span>
+                <span class="atelier-card__arrow" aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+          </article>
 
-        <!-- Row 2 -->
-        <div class="mosaic-cell mosaic-cell--text js-mosaic-item" data-node-id="26:65">
-          <h3 class="mosaic-word">Motor</h3>
-        </div>
+          <!-- Row 2: 3 equal columns (Design Plates) -->
+          <article class="atelier-card atelier-card--plate js-mosaic-item" data-atelier-index="2">
+            <div class="atelier-card__media atelier-card__media--plate">
+              <img
+                src="assets/images/design-sketch-speedform.webp"
+                alt="RODIN SC410 Speedform and dynamic side profile design sketches"
+                loading="lazy"
+              />
+            </div>
+            <div class="atelier-card__body">
+              <div class="atelier-card__top">
+                <span class="atelier-card__index">03</span>
+              </div>
+              <h3 class="atelier-card__title">NO DONOR HERE</h3>
+              <p class="atelier-card__excerpt">
+                The freedom to create without a template. Conceived, developed, shaped and produced by RODIN without equal.
+              </p>
+              <button
+                type="button"
+                class="atelier-card__cta"
+                data-atelier-open="2"
+                aria-haspopup="dialog"
+                aria-controls="atelier-modal"
+              >
+                <span>EXPLORE PLATE</span>
+                <span class="atelier-card__arrow" aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+          </article>
 
-        <div class="mosaic-cell mosaic-cell--video js-mosaic-item" data-node-id="26:56">
-          <div class="mosaic-video-placeholder">
-            <img
-              src="assets/svg/video-play-card.svg"
-              alt="Video slot 3"
-              width="427"
-              height="267"
-            />
-          </div>
-        </div>
+          <article class="atelier-card atelier-card--plate js-mosaic-item" data-atelier-index="3">
+            <div class="atelier-card__media atelier-card__media--plate">
+              <img
+                src="assets/images/design-sketch-sinuosa.webp"
+                alt="Signum Stile rear 3/4 design sketch with Italian styling annotations"
+                loading="lazy"
+              />
+            </div>
+            <div class="atelier-card__body">
+              <div class="atelier-card__top">
+                <span class="atelier-card__index">04</span>
+              </div>
+              <h3 class="atelier-card__title">ITALIAN TOUCH</h3>
+              <p class="atelier-card__excerpt">
+                Entrusted to Signum Stile in Milan: sensual lines, elegance and emotion where mechanical elements become objects of desire.
+              </p>
+              <button
+                type="button"
+                class="atelier-card__cta"
+                data-atelier-open="3"
+                aria-haspopup="dialog"
+                aria-controls="atelier-modal"
+              >
+                <span>EXPLORE PLATE</span>
+                <span class="atelier-card__arrow" aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+          </article>
 
-        <div class="mosaic-cell mosaic-cell--text mosaic-cell--text-spirit js-mosaic-item" data-node-id="26:66">
-          <h3 class="mosaic-word">Spirit</h3>
-        </div>
-
-        <!-- Row 3 -->
-        <div class="mosaic-cell mosaic-cell--video js-mosaic-item" data-node-id="26:67">
-          <div class="mosaic-video-placeholder">
-            <img
-              src="assets/svg/video-play-card.svg"
-              alt="Video slot 4"
-              width="427"
-              height="267"
-            />
-          </div>
-        </div>
-
-        <div class="mosaic-cell mosaic-cell--text mosaic-cell--text-interior js-mosaic-item" data-node-id="26:75">
-          <h3 class="mosaic-word">Interior</h3>
-        </div>
-
-        <div class="mosaic-cell mosaic-cell--video js-mosaic-item" data-node-id="26:71">
-          <div class="mosaic-video-placeholder">
-            <img
-              src="assets/svg/video-play-card.svg"
-              alt="Video slot 5"
-              width="427"
-              height="267"
-            />
-          </div>
+          <article class="atelier-card atelier-card--plate js-mosaic-item" data-atelier-index="4">
+            <div class="atelier-card__media atelier-card__media--plate">
+              <img
+                src="assets/images/design-render-champagne.webp"
+                alt="RODIN SC410 Champagne rear 3/4 sculptural rendering"
+                loading="lazy"
+              />
+            </div>
+            <div class="atelier-card__body">
+              <div class="atelier-card__top">
+                <span class="atelier-card__index">05</span>
+              </div>
+              <h3 class="atelier-card__title">A CONNOISSEUR'S CHOICE</h3>
+              <p class="atelier-card__excerpt">
+                All variants equipped with a V10 engine developed and built by RODIN, placing sound, response and sensation centre stage.
+              </p>
+              <button
+                type="button"
+                class="atelier-card__cta"
+                data-atelier-open="4"
+                aria-haspopup="dialog"
+                aria-controls="atelier-modal"
+              >
+                <span>EXPLORE PLATE</span>
+                <span class="atelier-card__arrow" aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -581,11 +671,13 @@
         </div>
 
         <div class="configurator-mount js-reveal" id="configurator-mount" data-node-id="32:15">
-          <img
-            src="assets/images/configurator-nuancier.png"
-            alt="RODIN SC 410 Pantone Color Configurator Preview"
-            loading="lazy"
-          />
+          <iframe
+            id="configurator-frame"
+            class="configurator-iframe"
+            title="RODIN SC 410 Interactive Colour Configurator"
+            data-src="configurateur/index.html?embed=1"
+            allow="clipboard-write; web-share"
+          ></iframe>
         </div>
       </section>
 
@@ -768,5 +860,85 @@
         </div>
       </div>
     </footer>
+
+    <!-- Editorial Split-Screen Modal for Design & Conception Chapters -->
+    <div
+      class="atelier-modal"
+      id="atelier-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="atelier-modal-title"
+      aria-hidden="true"
+      hidden
+    >
+      <div class="atelier-modal__backdrop" data-atelier-close></div>
+
+      <div class="atelier-modal__dialog">
+        <div class="atelier-modal__topbar">
+          <span class="atelier-modal__counter" id="atelier-modal-counter">01 / 05</span>
+          <button
+            type="button"
+            class="atelier-modal__close"
+            id="atelier-modal-close"
+            aria-label="Close detail view"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="atelier-modal__body">
+          <div class="atelier-modal__media" id="atelier-modal-media">
+            <div class="atelier-modal__media-stage" id="atelier-modal-media-stage">
+              <img
+                class="atelier-modal__img"
+                id="atelier-modal-img"
+                alt=""
+                hidden
+              />
+              <video
+                class="atelier-modal__video"
+                id="atelier-modal-video"
+                controls
+                playsinline
+                loop
+                preload="metadata"
+                hidden
+              ></video>
+            </div>
+            <button
+              type="button"
+              class="atelier-modal__zoom"
+              id="atelier-modal-zoom"
+              aria-pressed="false"
+              hidden
+            >
+              INSPECT PLATE +
+            </button>
+          </div>
+
+          <div class="atelier-modal__content">
+            <h3 class="atelier-modal__title" id="atelier-modal-title"></h3>
+            <p class="atelier-modal__text" id="atelier-modal-text"></p>
+
+            <div class="atelier-modal__nav">
+              <button
+                type="button"
+                class="atelier-modal__nav-btn"
+                id="atelier-modal-prev"
+              >
+                &larr; PREVIOUS
+              </button>
+              <button
+                type="button"
+                class="atelier-modal__nav-btn"
+                id="atelier-modal-next"
+              >
+                NEXT &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </body>
 </html>

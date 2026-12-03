@@ -8,7 +8,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initHeaderAndDrawer();
   initVolumeToggle();
   initComparisonSlider();
+  initAtelierShowcase(prefersReducedMotion);
   initGallerySliders();
+  initConfiguratorBridge();
   initForms();
 
   if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
@@ -485,7 +487,233 @@ function initComparisonSlider() {
 }
 
 /* --------------------------------------------------------------------------
-   6. Gold Gallery Carousel
+   6. Design & Conception Bento Showcase + Editorial Split-Screen Modal
+   -------------------------------------------------------------------------- */
+function initAtelierShowcase(prefersReducedMotion) {
+  const section = document.getElementById('showcase-mosaic');
+  const modal = document.getElementById('atelier-modal');
+  if (!section || !modal) return;
+
+  const CHAPTERS = [
+    {
+      index: '01',
+      title: 'NO COMPROMISES',
+      text: 'Here, competition is not a derivative, it is the starting point. The SC410 GT2 is developed for racing, nothing more, nothing else. Its road-going version, the SC410, derives from this DNA. A philosophy that goes against conventional practices, where the road adapts to competition, not the other way around. No compromises in the design, no concessions in development. And so that the enjoyment can be multiplied, several variants of the SC410 will be brought to market, offering different levels of driving pleasure!',
+      type: 'video',
+      src: 'assets/videos/sc410-exploded.mp4',
+      poster: 'assets/images/sc410-exploded-poster.webp',
+      alt: 'RODIN SC410 GT2 3D exploded carbon chassis and aerodynamics animation'
+    },
+    {
+      index: '02',
+      title: 'OFF-ROAD',
+      text: 'This is the name given to this piece. A kind of starting point for the new era RODIN is entering. An ancestral connection, rooted in New Zealand, our land of origin, through this 38,000-year-old Kauri wood, combined with an unconventional, curved and dynamic perspective, like our upcoming models, crafted according to the finest traditions of automotive craftsmanship.',
+      type: 'video',
+      src: 'assets/videos/manifesto-uno.mp4',
+      poster: 'assets/images/manifesto-uno-poster.webp',
+      alt: 'RODIN craftsmanship atelier film showing hand-formed coachwork'
+    },
+    {
+      index: '03',
+      title: 'NO DONOR HERE',
+      text: 'The freedom to create without a template, the boldness to follow no formula. The SC410 GT2 is conceived, developed, shaped and produced by RODIN, according to our own unique vision. An approach in which independence and mastery of craftsmanship give rise to a truly unique car. Without equal.',
+      type: 'image',
+      src: 'assets/images/design-sketch-speedform.webp',
+      alt: 'RODIN SC410 Speedform and dynamic side profile design sketches'
+    },
+    {
+      index: '04',
+      title: 'ITALIAN TOUCH',
+      text: 'The design of the SC410 was entrusted to Signum Stile, based in Milan, Italy. This brings a dimension that goes beyond mere aesthetics. A combination of elegance, sensual lines, character and emotion, while giving performance its rightful place. The mechanical elements become objects of desire, making the SC410 much more than a machine.',
+      type: 'image',
+      src: 'assets/images/design-sketch-sinuosa.webp',
+      alt: 'Signum Stile rear 3/4 design sketch with Italian styling annotations'
+    },
+    {
+      index: '05',
+      title: 'A CONNOISSEUR\'S CHOICE',
+      text: 'All variants of the SC410 will be equipped with a V10 engine developed and built by RODIN. This significant choice goes beyond the simple pursuit of power. It embodies a passionate vision of the automobile, where mechanical refinement, character and sensations take centre stage. Its distinctive sound, its climb through the rev range and its immediate response to throttle input create an incomparable sensory experience. A connoisseur’s choice, against the prevailing trends of the times…',
+      type: 'image',
+      src: 'assets/images/design-render-champagne.webp',
+      alt: 'RODIN SC410 Champagne rear 3/4 sculptural rendering'
+    }
+  ];
+
+  const previewVideos = Array.from(section.querySelectorAll('.js-atelier-video'));
+  const mediaWrap = document.getElementById('atelier-modal-media');
+  const mediaStage = document.getElementById('atelier-modal-media-stage');
+  const modalImg = document.getElementById('atelier-modal-img');
+  const modalVideo = document.getElementById('atelier-modal-video');
+  const zoomBtn = document.getElementById('atelier-modal-zoom');
+  const counterEl = document.getElementById('atelier-modal-counter');
+  const titleEl = document.getElementById('atelier-modal-title');
+  const textEl = document.getElementById('atelier-modal-text');
+  const closeBtn = document.getElementById('atelier-modal-close');
+  const prevBtn = document.getElementById('atelier-modal-prev');
+  const nextBtn = document.getElementById('atelier-modal-next');
+
+  let activeIdx = 0;
+  let lastTrigger = null;
+  let sectionVisible = false;
+
+  const syncPreviewVideos = () => {
+    const shouldPlay = sectionVisible && modal.hidden && !prefersReducedMotion;
+    previewVideos.forEach((video) => {
+      if (shouldPlay) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+  };
+
+  if (typeof IntersectionObserver !== 'undefined' && previewVideos.length > 0) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        sectionVisible = entries.some((entry) => entry.isIntersecting);
+        syncPreviewVideos();
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(section);
+  }
+
+  const setZoom = (zoomed) => {
+    if (!mediaWrap || !zoomBtn || !mediaStage) return;
+    mediaWrap.classList.toggle('is-zoomed', zoomed);
+    zoomBtn.setAttribute('aria-pressed', String(zoomed));
+    zoomBtn.textContent = zoomed ? 'RESET ZOOM' : 'INSPECT PLATE +';
+    if (!zoomed) {
+      mediaStage.scrollTop = 0;
+      mediaStage.scrollLeft = 0;
+    }
+  };
+
+  const renderChapter = (index) => {
+    activeIdx = (index + CHAPTERS.length) % CHAPTERS.length;
+    const ch = CHAPTERS[activeIdx];
+    const total = String(CHAPTERS.length).padStart(2, '0');
+
+    setZoom(false);
+    if (counterEl) counterEl.textContent = `${ch.index} / ${total}`;
+    if (titleEl) titleEl.textContent = ch.title;
+    if (textEl) textEl.textContent = ch.text;
+
+    if (ch.type === 'video') {
+      mediaWrap?.classList.remove('is-plate');
+      if (modalImg) {
+        modalImg.hidden = true;
+        modalImg.removeAttribute('src');
+      }
+      if (zoomBtn) zoomBtn.hidden = true;
+      if (modalVideo) {
+        modalVideo.hidden = false;
+        if (modalVideo.getAttribute('src') !== ch.src) {
+          modalVideo.src = ch.src;
+          modalVideo.poster = ch.poster;
+        }
+        modalVideo.currentTime = 0;
+        modalVideo.muted = true;
+        modalVideo.play().catch(() => {});
+      }
+    } else {
+      mediaWrap?.classList.add('is-plate');
+      if (modalVideo) {
+        modalVideo.pause();
+        modalVideo.hidden = true;
+        modalVideo.removeAttribute('src');
+        modalVideo.load();
+      }
+      if (modalImg) {
+        modalImg.hidden = false;
+        modalImg.src = ch.src;
+        modalImg.alt = ch.alt;
+      }
+      if (zoomBtn) zoomBtn.hidden = false;
+    }
+  };
+
+  const openModal = (index, triggerEl) => {
+    lastTrigger = triggerEl || document.activeElement;
+    renderChapter(index);
+    modal.hidden = false;
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    syncPreviewVideos();
+    requestAnimationFrame(() => {
+      modal.classList.add('is-open');
+      closeBtn?.focus({ preventScroll: true });
+    });
+  };
+
+  const closeModal = () => {
+    if (modal.hidden) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    if (modalVideo) {
+      modalVideo.pause();
+      modalVideo.removeAttribute('src');
+      modalVideo.load();
+    }
+    setZoom(false);
+    document.body.style.overflow = '';
+    setTimeout(() => {
+      if (!modal.classList.contains('is-open')) {
+        modal.hidden = true;
+        syncPreviewVideos();
+        lastTrigger?.focus?.({ preventScroll: true });
+      }
+    }, 280);
+  };
+
+  section.querySelectorAll('.atelier-card').forEach((card) => {
+    card.addEventListener('click', (e) => {
+      if (window.getSelection?.()?.toString()) return;
+      const idx = Number(card.getAttribute('data-atelier-index'));
+      const cta = card.querySelector('[data-atelier-open]') || card;
+      if (!Number.isNaN(idx)) openModal(idx, e.target.closest('button') || cta);
+    });
+  });
+
+  closeBtn?.addEventListener('click', closeModal);
+  modal.querySelector('[data-atelier-close]')?.addEventListener('click', closeModal);
+  prevBtn?.addEventListener('click', () => renderChapter(activeIdx - 1));
+  nextBtn?.addEventListener('click', () => renderChapter(activeIdx + 1));
+  zoomBtn?.addEventListener('click', () => {
+    setZoom(!mediaWrap?.classList.contains('is-zoomed'));
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (modal.hidden) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeModal();
+    } else if (e.key === 'ArrowLeft' && document.activeElement !== modalVideo) {
+      e.preventDefault();
+      renderChapter(activeIdx - 1);
+    } else if (e.key === 'ArrowRight' && document.activeElement !== modalVideo) {
+      e.preventDefault();
+      renderChapter(activeIdx + 1);
+    } else if (e.key === 'Tab') {
+      const focusables = Array.from(
+        modal.querySelectorAll('button:not([hidden]), video[controls]:not([hidden])')
+      ).filter((el) => el.offsetParent !== null);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+}
+
+/* --------------------------------------------------------------------------
+   7. Gold Gallery Carousel
    -------------------------------------------------------------------------- */
 function initGallerySliders() {
   document.querySelectorAll('[data-gallery-row]').forEach((row) => {
@@ -519,7 +747,77 @@ function initGallerySliders() {
 }
 
 /* --------------------------------------------------------------------------
-   7. Contact & Newsletter Forms
+   7. Embedded SC 410 Configurator Bridge (Lazy Load + Color/Modal Sync)
+   -------------------------------------------------------------------------- */
+function initConfiguratorBridge() {
+  const section = document.getElementById('create-your-own');
+  const frame = document.getElementById('configurator-frame');
+  if (!section || !frame) return;
+
+  const baseSrc = frame.getAttribute('data-src') || 'configurateur/index.html?embed=1';
+  const parentBase = window.location.href.split('#')[0].split('?')[0];
+  const params = new URLSearchParams(window.location.search);
+  const paintParam = params.get('paint')?.trim() || '';
+  const selParam = params.get('sel')?.trim() || '';
+
+  let targetHash = '';
+  if (selParam) {
+    targetHash = `#sel=${encodeURIComponent(selParam)}`;
+  } else if (paintParam) {
+    targetHash = `#${encodeURIComponent(paintParam)}`;
+  } else if (window.location.hash.startsWith('#sel=')) {
+    targetHash = window.location.hash;
+  }
+
+  const sep = baseSrc.includes('?') ? '&' : '?';
+  const targetUrl = `${baseSrc}${sep}parent=${encodeURIComponent(parentBase)}${targetHash}`;
+
+  const loadFrame = () => {
+    if (!frame.getAttribute('src')) {
+      frame.src = targetUrl;
+    }
+  };
+
+  if (
+    targetHash ||
+    window.location.hash === '#create-your-own' ||
+    typeof IntersectionObserver === 'undefined'
+  ) {
+    loadFrame();
+    if ((paintParam || selParam) && window.location.hash !== '#create-your-own') {
+      requestAnimationFrame(() => section.scrollIntoView({ behavior: 'auto' }));
+    }
+  } else {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          loadFrame();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '600px 0px' }
+    );
+    observer.observe(section);
+  }
+
+  window.addEventListener('message', (event) => {
+    if (event.source !== frame.contentWindow) return;
+    if (window.location.origin !== 'null' && event.origin !== window.location.origin) return;
+
+    const data = event.data;
+    if (!data || typeof data !== 'object') return;
+
+    if (data.type === 'rodin:bg' && typeof data.color === 'string') {
+      section.style.setProperty('--color-config-top', data.color);
+      section.classList.toggle('is-light-bg', Boolean(data.light));
+    } else if (data.type === 'rodin:modal') {
+      section.classList.toggle('is-modal-open', Boolean(data.open));
+    }
+  });
+}
+
+/* --------------------------------------------------------------------------
+   8. Contact & Newsletter Forms
    -------------------------------------------------------------------------- */
 function initForms() {
   const contactForm = document.getElementById('contact-form');

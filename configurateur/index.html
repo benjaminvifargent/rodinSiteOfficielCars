@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0b">
+<title>SC 410 — Colour chart</title>
+<meta name="description" content="SC 410 — the colour chart: solid and metallic colours, rendered on the car.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/gotham-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=t59">
+</head>
+<body>
+
+<main class="stage" id="stage" aria-label="Showroom: swipe to change colour">
+  <div class="rig" id="rig">
+    <img class="shot" id="shotNext" alt="" draggable="false">
+    <img class="shot rim" id="rimNext" alt="" draggable="false" hidden>
+    <img class="shot rim" id="calNext" alt="" draggable="false" hidden>
+    <img class="shot rim" id="badgeNext" alt="" draggable="false" hidden>
+    <div class="titles" aria-hidden="true"><div class="title" id="titleNext"></div></div>
+    <div class="wipe" id="wipe"><img class="shot" id="shotCur" alt="" draggable="false" fetchpriority="high"><img class="shot rim" id="rimCur" alt="" draggable="false" hidden><img class="shot rim" id="calCur" alt="" draggable="false" hidden><img class="shot rim" id="badgeCur" alt="" draggable="false" hidden></div>
+    <div class="studio" aria-hidden="true"><i id="studioLight"></i></div>
+    <div class="titles" aria-hidden="true"><div class="title" id="titleCur"></div></div>
+    <div class="flash" aria-hidden="true"><i id="flashBand"></i></div>
+  </div>
+</main>
+
+<div class="boot" id="boot" aria-live="polite"><span class="mono">Preparing the showroom…</span><i class="boot-line"></i></div>
+
+<!-- Épreuve d'impression : filet de cadre + traits de coupe -->
+<div class="frame" aria-hidden="true"></div>
+<div class="crops" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="mark"></div>
+</header>
+
+<section class="dock" id="dock" aria-label="Current colour">
+  <div class="dock-row">
+    <div class="spec" id="spec">
+      <div class="sp-n">
+        <span class="ix mono" id="specN"><span aria-hidden="true">Nº</span> <span class="odo" id="specI" aria-hidden="true"></span></span>
+        <i class="sp-rule" aria-hidden="true"></i>
+        <button class="code mono" id="specCode" type="button" title="Copy reference"></button>
+      </div>
+      <i class="sp-top" aria-hidden="true"></i>
+      <h1 class="sp-name" id="specName"><span class="l1" id="specL1"></span><span class="l2" id="specL2"></span></h1>
+      <div class="sp-foot">
+        <i class="sp-rule" aria-hidden="true"></i>
+        <i class="bead" id="bead"></i>
+      </div>
+      <dl class="sp-row">
+        <div><dt class="mono">Family</dt><dd id="specFam"></dd></div>
+        <div><dt class="mono">Finish</dt><dd id="specFinish"></dd></div>
+      </dl>
+      <div class="rimbar" id="rimBar">
+        <span class="rb-l mono" id="rimLbl">Wheels</span>
+        <div class="rb-sw" id="rimRadios" role="radiogroup" aria-labelledby="rimLbl"></div>
+        <span class="rb-val" aria-hidden="true"><span class="rb-name" id="rimName"></span><span class="rb-ix mono" id="rimIx"></span></span>
+      </div>
+      <div class="rimbar" id="calBar">
+        <span class="rb-l mono" id="calLbl">Calipers</span>
+        <div class="rb-sw" id="calRadios" role="radiogroup" aria-labelledby="calLbl"></div>
+        <span class="rb-val" aria-hidden="true"><span class="rb-name" id="calName"></span><span class="rb-ix mono" id="calIx"></span></span>
+      </div>
+      <span class="fampos" id="specFamPos"></span>
+    </div>
+    <div class="ctrls">
+      <div class="rim-wrap">
+        <button class="act" id="btnRims" type="button" aria-label="Wheels" aria-haspopup="menu" aria-controls="rimMenu" aria-expanded="false" title="Wheel colour"><i class="rim-ic" aria-hidden="true"></i><span class="al">Wheels</span></button>
+        <div class="menu rim-menu" id="rimMenu" role="menu" aria-label="Wheel colour"></div>
+      </div>
+      <div class="cart2" role="group" aria-label="Favourites and sharing">
+        <div class="c2-fav">
+          <button class="act" id="fav" type="button" aria-pressed="false" aria-label="Add to favourites" title="Favourite (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 17 10c0 5.6-7 10-7 10z"/><path class="plus" d="M20 1.5v5M17.5 4h5"/></svg><span class="al" id="favL">Favourite</span></button>
+          <button class="act c2-n" id="tFav" type="button" aria-haspopup="dialog" aria-controls="nuPanel" aria-label="Favourites (0)" title="My favourites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span class="tn" id="tFavN">0</span></button>
+        </div>
+        <div class="menu-wrap c2-share">
+        <button class="act" id="btnExport" type="button" aria-label="Share" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 14v6h14v-6"/></svg><span class="al">Share</span></button>
+        <div class="menu" id="menu">
+          <button type="button" data-fmt="story"><i class="fmt" style="--fw:10px;--fh:18px" aria-hidden="true"></i><span>Story</span><small>9:16</small></button>
+          <button type="button" data-fmt="square"><i class="fmt" style="--fw:14px;--fh:14px" aria-hidden="true"></i><span>Square</span><small>1:1</small></button>
+          <button type="button" data-fmt="wide"><i class="fmt" style="--fw:20px;--fh:12px" aria-hidden="true"></i><span>Landscape</span><small>16:9</small></button>
+          <button type="button" data-fmt="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg><span>Copy link</span><small>URL</small></button>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- L'éventail : une lame par teinte autour d'un pivot sous le bord bas -->
+<section class="fan" id="fan" aria-label="Colour fan">
+  <div class="fan-list" id="fanList" role="listbox" tabindex="0" aria-orientation="horizontal" aria-label="Colour fan">
+    <div class="fan-rot" id="fanRot"></div>
+  </div>
+  <i class="fan-gloss" aria-hidden="true"></i>
+  <div class="fan-fams" id="fanFams"></div>
+  <i class="fan-index" aria-hidden="true"></i>
+  <div class="sr" id="fanLive" aria-live="polite"></div>
+</section>
+<p class="fan-hint mono" id="hint" aria-hidden="true"></p>
+<div class="fan-card" id="fanCard" aria-hidden="true"><span class="fc-img lq"><img alt="" width="240" height="96" decoding="async"></span><span class="fc-txt"><b></b><span class="mono"></span></span></div>
+
+<!-- Menu d'une lame (appui long, écrans tactiles) -->
+<div class="menu lp-menu" id="lpMenu" role="menu" aria-label="Colour actions"></div>
+
+<!-- Le Nuancier : toutes les teintes, recherche, favoris -->
+<section class="panel nu" id="nuPanel" role="dialog" aria-modal="true" aria-labelledby="nuTitle">
+  <div class="panel-head nu-head">
+    <h2 id="nuTitle">Rodin SC410 · My favourite configuration</h2>
+    <button class="btn sq" id="closeNu" type="button" aria-label="Close the colour chart"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="nu-tools">
+      <button class="nu-back" id="nuBack" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Back to the configurator</span></button>
+      <span class="nu-count mono" id="nuCount" aria-live="polite"></span>
+      <button class="nu-share" id="shareSel" type="button" hidden><span>Share selection</span></button>
+    </div>
+  </div>
+  <div class="nu-body" id="nuBody"></div>
+  <div class="menu tile-menu" id="tileMenu" role="menu" aria-label="Share this configuration">
+    <button type="button" role="menuitem" data-fmt="story"><i class="fmt" style="--fw:10px;--fh:18px" aria-hidden="true"></i><span>Story</span><small>9:16</small></button>
+    <button type="button" role="menuitem" data-fmt="square"><i class="fmt" style="--fw:14px;--fh:14px" aria-hidden="true"></i><span>Square</span><small>1:1</small></button>
+    <button type="button" role="menuitem" data-fmt="wide"><i class="fmt" style="--fw:20px;--fh:12px" aria-hidden="true"></i><span>Landscape</span><small>16:9</small></button>
+    <button type="button" role="menuitem" data-fmt="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg><span>Copy link</span><small>URL</small></button>
+  </div>
+</section>
+
+<!-- Face à face (retiré de l'interface : aucun point d'entrée, voir COMPARE dans app.js) : 2 à 4 finalistes, trois modes, quatre décors, loupe, repères -->
+<section class="panel cmp" id="cmpPanel" role="dialog" aria-modal="true" aria-labelledby="cmpTitle" data-mode="cote" data-studio="gris">
+  <div class="cx-head">
+    <h2 id="cmpTitle">Face <em>à</em> face</h2>
+    <div class="cx-bar">
+      <div class="cx-seg" role="group" aria-label="Mode">
+        <button type="button" data-m="rideau" aria-pressed="false" aria-keyshortcuts="1">Rideau</button>
+        <button type="button" data-m="cote" aria-pressed="true" aria-keyshortcuts="2">Côte à côte</button>
+        <button type="button" data-m="duel" aria-pressed="false" aria-keyshortcuts="3">Duel</button>
+      </div>
+      <div class="cx-seg" role="group" aria-label="Décor (S)">
+        <button type="button" data-s="studio" aria-pressed="false"><i class="cx-sw"></i>Studio · fond teinté</button>
+        <button type="button" data-s="gris" aria-pressed="true"><i class="cx-sw"></i>Gris neutre</button>
+        <button type="button" data-s="jour" aria-pressed="false"><i class="cx-sw"></i>Plein jour</button>
+        <button type="button" data-s="nuit" aria-pressed="false"><i class="cx-sw"></i>Nuit</button>
+      </div>
+      <button class="cx-chip" id="cxLoupe" type="button" aria-pressed="false" aria-keyshortcuts="L" title="Loupe (L, ou Maj maintenue)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Loupe</button>
+    </div>
+    <button class="btn sq" id="closeCmp" type="button" aria-label="Fermer le face à face"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="cx-prog" id="cxProg" hidden><i></i></div>
+  <div class="cx-view" id="cxView"></div>
+  <div class="cx-foot">
+    <ol class="cx-strip" id="cxStrip" aria-label="Finalistes"></ol>
+    <p class="cx-cap mono" id="cxCap">Seul le décor change : la teinte reste celle du rendu</p>
+  </div>
+  <div class="cx-pop" id="cxPop" role="dialog" aria-label="Ajouter une finaliste" hidden>
+    <label class="cx-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+      <input id="cxQ" type="search" role="combobox" aria-expanded="true" aria-controls="cxList" aria-autocomplete="list" placeholder="Référence, nom ou famille" autocomplete="off" spellcheck="false" aria-label="Chercher une teinte à ajouter"></label>
+    <div class="cx-list" id="cxList" role="listbox" aria-label="Teintes"></div>
+  </div>
+  <p class="sr" id="cxLive" aria-live="polite"></p>
+</section>
+
+<div class="nofav" id="noFav" hidden>
+  <div class="nofav-card" role="dialog" aria-modal="true" aria-labelledby="noFavT">
+    <p id="noFavT">You've got no favorite configuration at that stage. Take a try!</p>
+    <button class="nofav-x" id="noFavX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="app.js?v=t64"></script>
+</body>
+</html>

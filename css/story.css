@@ -1,0 +1,780 @@
+/* ==========================================================================
+   RODIN — Story Page ("The Illuminated Spine")
+   ========================================================================== */
+
+.story-page {
+  --spine-x: 50%;
+  background-color: var(--color-black);
+  color: var(--color-white);
+}
+
+.story-page .nav-link.is-active {
+  color: var(--color-gold-light);
+}
+
+.story-main {
+  position: relative;
+  width: 100%;
+  overflow-x: clip;
+  background: var(--color-black);
+}
+
+/* --------------------------------------------------------------------------
+   1. Side Progress Index (Desktop >= 1280px)
+   -------------------------------------------------------------------------- */
+.story-index {
+  position: fixed;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.story-index__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.28);
+  transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.story-index__label {
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+
+.story-index__item:hover .story-index__label,
+.story-index__item:focus-visible .story-index__label,
+.story-index__item.is-active .story-index__label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.story-index__num {
+  position: relative;
+  padding-right: 14px;
+}
+
+.story-index__num::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 6px;
+  height: 1px;
+  background: currentColor;
+  transform: translateY(-50%);
+}
+
+.story-index__item:hover,
+.story-index__item.is-active {
+  color: var(--color-gold-light);
+}
+
+@media (max-width: 1279px) {
+  .story-index {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Opening Hero
+   -------------------------------------------------------------------------- */
+.story-hero {
+  position: relative;
+  min-height: 76vh;
+  padding: calc(var(--header-height) + 72px) var(--gutter-x) 88px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+}
+
+.story-hero__glow {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: min(760px, 92vw);
+  height: 460px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(162, 141, 91, 0.14) 0%,
+    rgba(162, 141, 91, 0.04) 45%,
+    transparent 74%
+  );
+  pointer-events: none;
+}
+
+.story-hero__inner {
+  position: relative;
+  z-index: 2;
+  max-width: 820px;
+}
+
+.story-hero__eyebrow {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+.story-hero__title {
+  margin-top: 20px;
+  font-size: clamp(52px, 9vw, 120px);
+  font-weight: 900;
+  line-height: 0.94;
+  letter-spacing: -2px;
+  text-transform: uppercase;
+  color: var(--color-white);
+}
+
+.story-hero__chapters {
+  margin-top: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.story-hero__cue {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 96px;
+  display: flex;
+  justify-content: center;
+  z-index: 2;
+}
+
+.story-hero__cue-line {
+  width: 1.5px;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(162, 141, 91, 0.75) 55%,
+    rgba(220, 196, 141, 1) 100%
+  );
+}
+
+/* --------------------------------------------------------------------------
+   3. Timeline & Illuminated Vertical Spine
+   -------------------------------------------------------------------------- */
+.story-timeline {
+  position: relative;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 96px var(--gutter-x) 128px;
+}
+
+.story-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--spine-x);
+  width: 2px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.story-spine__track {
+  position: absolute;
+  inset: 0;
+  width: 1px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.story-spine__fill {
+  position: absolute;
+  inset: 0;
+  width: 2px;
+  transform-origin: top center;
+  transform: scaleY(0);
+  background: linear-gradient(
+    to bottom,
+    rgba(162, 141, 91, 0.25) 0%,
+    var(--color-gold) 65%,
+    var(--color-gold-light) 94%,
+    var(--color-white) 100%
+  );
+  will-change: transform;
+}
+
+.story-spine__head {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-white);
+  transform: translate3d(-50%, -50%, 0);
+  box-shadow:
+    0 0 12px 3px rgba(220, 196, 141, 0.9),
+    0 0 34px 10px rgba(162, 141, 91, 0.45);
+  will-change: transform;
+}
+
+.story-spine__head::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 220px;
+  height: 220px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(220, 196, 141, 0.16) 0%,
+    rgba(162, 141, 91, 0.06) 36%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   4. Story Chapters & Nodes
+   -------------------------------------------------------------------------- */
+.story-chapter {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(64px, 9vw, 152px);
+  align-items: start;
+  padding: 72px 0;
+  scroll-margin-top: calc(var(--header-height) + 24px);
+}
+
+.story-chapter + .story-chapter {
+  margin-top: clamp(48px, 8vh, 96px);
+}
+
+/* Local studio light aura when chapter is reached by the spine */
+.story-chapter::before {
+  content: '';
+  position: absolute;
+  left: var(--spine-x);
+  top: 72px;
+  width: min(820px, 90vw);
+  height: 440px;
+  transform: translate(-50%, -20%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(162, 141, 91, 0.1) 0%,
+    rgba(162, 141, 91, 0.03) 45%,
+    transparent 72%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+
+.story-chapter.is-lit::before {
+  opacity: 1;
+}
+
+.story-node {
+  position: absolute;
+  left: 50%;
+  top: 84px;
+  width: 14px;
+  height: 14px;
+  transform: translateX(-50%);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.story-node__core {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: 1px auto;
+  border-radius: 50%;
+  background: var(--color-black);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  transition: border-color 0.45s ease, background-color 0.45s ease, box-shadow 0.45s ease;
+}
+
+.story-chapter.is-lit .story-node__core {
+  border-color: var(--color-gold-light);
+  background: var(--color-gold-light);
+  box-shadow:
+    0 0 14px rgba(220, 196, 141, 0.85),
+    0 0 28px rgba(162, 141, 91, 0.45);
+}
+
+.story-node__arm {
+  position: absolute;
+  top: 6.5px;
+  width: clamp(24px, 3.2vw, 48px);
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-gold-light), rgba(162, 141, 91, 0.1));
+  opacity: 0;
+  transform: scaleX(0);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.story-node__arm--right {
+  left: calc(100% + 6px);
+  transform-origin: left center;
+}
+
+.story-node__arm--left {
+  right: calc(100% + 6px);
+  background: linear-gradient(270deg, var(--color-gold-light), rgba(162, 141, 91, 0.1));
+  transform-origin: right center;
+}
+
+.story-chapter.is-lit .story-node__arm {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.story-chapter__col {
+  position: relative;
+  z-index: 3;
+}
+
+@media (min-width: 901px) {
+  .story-chapter--flip .story-chapter__col--meta {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .story-chapter--flip .story-chapter__col--body {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+.story-chapter__num {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: rgba(162, 141, 91, 0.45);
+  transition: color 0.5s ease;
+}
+
+.story-chapter.is-lit .story-chapter__num {
+  color: var(--color-gold-light);
+}
+
+.story-chapter__title {
+  margin-top: 14px;
+  font-size: clamp(26px, 3vw, 44px);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  color: var(--color-white);
+}
+
+.story-chapter__kicker {
+  margin-top: 12px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 2.8px;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+.story-chapter__col--body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 6px;
+}
+
+.story-p {
+  font-size: clamp(15px, 1.25vw, 18px);
+  font-weight: 300;
+  line-height: 1.78;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.story-p--accent {
+  font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: var(--color-gold-light);
+}
+
+/* Pull Quote (Chapter 01) */
+.story-quote {
+  margin-top: 28px;
+  padding: 18px 0 18px 22px;
+  border-left: 1.5px solid var(--color-gold);
+}
+
+.story-quote p {
+  font-size: clamp(18px, 1.8vw, 24px);
+  font-weight: 400;
+  line-height: 1.38;
+  letter-spacing: -0.3px;
+  color: var(--color-gold-light);
+}
+
+/* Telemetric Metric Grid (Chapters 02 & 03) */
+.story-metrics {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.story-metrics--tri {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.story-metric {
+  padding: 16px 18px;
+  background: var(--color-surface-dark);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.5s ease;
+}
+
+.story-chapter.is-lit .story-metric {
+  border-color: rgba(162, 141, 91, 0.3);
+}
+
+.story-metric__val {
+  display: block;
+  font-size: clamp(24px, 2.3vw, 34px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.8px;
+  color: var(--color-white);
+  font-variant-numeric: tabular-nums;
+}
+
+.story-metric__label {
+  display: block;
+  margin-top: 6px;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+/* F1 Drivers Roster (Chapter 03) */
+.story-roster {
+  list-style: none;
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.story-roster li {
+  padding: 8px 14px;
+  background: var(--color-surface-dark);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+  transition: border-color 0.45s ease, color 0.45s ease;
+}
+
+.story-chapter.is-lit .story-roster li {
+  border-color: rgba(162, 141, 91, 0.35);
+  color: var(--color-gold-light);
+}
+
+/* UK Spec Card (Chapter 04) */
+.story-spec-card {
+  margin-top: 28px;
+  background: var(--color-surface-dark);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.5s ease;
+}
+
+.story-chapter.is-lit .story-spec-card {
+  border-color: rgba(162, 141, 91, 0.32);
+}
+
+.story-spec-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.story-spec-card__row:last-child {
+  border-bottom: none;
+}
+
+.story-spec-card__row span {
+  color: var(--color-muted);
+}
+
+.story-spec-card__row strong {
+  font-weight: 700;
+  color: var(--color-gold-light);
+  text-align: right;
+}
+
+/* Lineage Cards (Chapter 05: FZED -> FZERO) */
+.story-lineage {
+  margin-top: 28px;
+  display: grid;
+  gap: 12px;
+}
+
+.story-lineage__card {
+  padding: 18px 20px;
+  background: var(--color-surface-dark);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 2px solid var(--color-gold);
+  display: grid;
+  gap: 6px;
+  transition: border-color 0.5s ease;
+}
+
+.story-chapter.is-lit .story-lineage__card {
+  border-color: rgba(162, 141, 91, 0.32);
+  border-left-color: var(--color-gold-light);
+}
+
+.story-lineage__year {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  color: var(--color-gold);
+}
+
+.story-lineage__name {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.4px;
+  text-transform: uppercase;
+  color: var(--color-white);
+}
+
+.story-lineage__spec {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* --------------------------------------------------------------------------
+   5. Convergence Finale
+   -------------------------------------------------------------------------- */
+.story-finale {
+  position: relative;
+  padding: 64px var(--gutter-x) 128px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.story-finale__node {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-gold-light);
+  box-shadow:
+    0 0 16px rgba(220, 196, 141, 0.85),
+    0 0 36px rgba(162, 141, 91, 0.45);
+  margin-bottom: 36px;
+}
+
+.story-finale__eyebrow {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 3.5px;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+.story-finale__title {
+  margin-top: 12px;
+  font-size: clamp(36px, 5vw, 68px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -1.5px;
+  text-transform: uppercase;
+  color: var(--color-white);
+}
+
+.story-finale__actions {
+  margin-top: 36px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.story-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 28px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.story-btn--primary {
+  background: var(--color-gold);
+  color: var(--color-black);
+  border: 1px solid var(--color-gold);
+}
+
+.story-btn--primary:hover {
+  background: var(--color-gold-light);
+  border-color: var(--color-gold-light);
+}
+
+.story-btn--ghost {
+  background: transparent;
+  color: var(--color-white);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.story-btn--ghost:hover {
+  border-color: var(--color-gold-light);
+  color: var(--color-gold-light);
+}
+
+/* --------------------------------------------------------------------------
+   6. Tablet / Mobile Responsive (Spine moves to left rail at 24px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .story-page {
+    --spine-x: 24px;
+  }
+
+  .story-hero {
+    min-height: 62vh;
+    padding: calc(var(--header-height) + 48px) 24px 72px;
+  }
+
+  .story-hero__chapters {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .story-hero__cue {
+    left: var(--spine-x);
+    transform: translateX(-50%);
+  }
+
+  .story-timeline {
+    padding: 56px 24px 88px 56px;
+  }
+
+  .story-chapter {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 40px 0;
+  }
+
+  .story-chapter::before {
+    left: 50%;
+    top: 40px;
+  }
+
+  .story-node {
+    left: -32px;
+    top: 46px;
+  }
+
+  .story-node__arm--left {
+    display: none;
+  }
+
+  .story-node__arm--right {
+    width: 18px;
+  }
+
+  .story-metrics--tri {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .story-finale {
+    padding: 48px 24px 88px;
+  }
+}
+
+@media (max-width: 540px) {
+  .story-metrics,
+  .story-metrics--tri {
+    grid-template-columns: 1fr;
+  }
+
+  .story-spec-card__row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .story-spec-card__row strong {
+    text-align: left;
+  }
+
+  .story-finale__actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .story-btn {
+    width: 100%;
+  }
+}
+
+/* Reduced Motion: everything immediately legible and illuminated */
+@media (prefers-reduced-motion: reduce) {
+  .story-spine__fill {
+    transform: scaleY(1);
+  }
+
+  .story-spine__head {
+    display: none;
+  }
+
+  .story-node__arm {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  .story-chapter::before {
+    opacity: 1;
+  }
+}

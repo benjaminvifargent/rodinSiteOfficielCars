@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RODIN Cars — Story</title>
+    <meta
+      name="description"
+      content="The story of RODIN Cars: founder David Dicker, Mt Lyford headquarters in New Zealand, 500 race victories, the UK Motorsport Department, FZED and FZERO."
+    />
+    <meta property="og:title" content="RODIN Cars — Story" />
+    <meta
+      property="og:description"
+      content="Behind RODIN is founder David Dicker, whose approach has always been driven by curiosity and an appetite for engineering challenges."
+    />
+    <meta property="og:type" content="website" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/styles.css?v=20261203c" />
+    <link rel="stylesheet" href="css/story.css?v=20261203a" />
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"
+      defer
+    ></script>
+    <script src="js/main.js?v=20261203c" defer></script>
+    <script src="js/story.js?v=20261203a" defer></script>
+  </head>
+  <body class="story-page">
+    <!-- Fixed Header -->
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <a href="index.html" class="brand-logo" aria-label="RODIN Home">
+          <img
+            src="assets/svg/rodin-logo-champagne.svg"
+            alt="RODIN"
+            width="136"
+            height="22"
+          />
+        </a>
+
+        <nav class="main-nav" aria-label="Primary Navigation">
+          <a href="index.html#sc410-gt2" class="nav-link nav-link--primary">CARS</a>
+          <a
+            href="https://www.rodinmotorsport.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="nav-link"
+          >
+            MOTORSPORT
+          </a>
+          <a href="story.html" class="nav-link is-active" aria-current="page">STORY</a>
+        </nav>
+
+        <button
+          type="button"
+          class="menu-btn"
+          id="menu-toggle"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="nav-drawer"
+        >
+          <span class="menu-btn__line menu-btn__line--top"></span>
+          <span class="menu-btn__line menu-btn__line--bottom"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Fullscreen Burger Menu -->
+    <div class="nav-drawer" id="nav-drawer" aria-hidden="true">
+      <div class="nav-drawer__line nav-drawer__line--top" aria-hidden="true"></div>
+
+      <button
+        type="button"
+        class="nav-drawer__close"
+        id="menu-close"
+        aria-label="Close navigation menu"
+      >
+        &times;
+      </button>
+
+      <nav class="nav-drawer__nav" aria-label="Menu">
+        <a href="index.html" class="nav-drawer__link">Home</a>
+        <a href="story.html" class="nav-drawer__link">Story</a>
+        <a href="log-press.html" class="nav-drawer__link">Media</a>
+        <a href="index.html#contact" class="nav-drawer__link">Careers</a>
+        <a href="index.html#contact" class="nav-drawer__link">Contact</a>
+      </nav>
+
+      <div class="nav-drawer__line nav-drawer__line--bottom" aria-hidden="true"></div>
+    </div>
+
+    <!-- Side Chapter Progress Index (Desktop >= 1280px) -->
+    <nav class="story-index" id="story-index" aria-label="Story Chapters">
+      <a href="#story-01" class="story-index__item is-active" data-story-link="story-01">
+        <span class="story-index__num">01</span>
+        <span class="story-index__label">Original Thinker</span>
+      </a>
+      <a href="#story-02" class="story-index__item" data-story-link="story-02">
+        <span class="story-index__num">02</span>
+        <span class="story-index__label">Mt Lyford</span>
+      </a>
+      <a href="#story-03" class="story-index__item" data-story-link="story-03">
+        <span class="story-index__num">03</span>
+        <span class="story-index__label">500 Victories</span>
+      </a>
+      <a href="#story-04" class="story-index__item" data-story-link="story-04">
+        <span class="story-index__num">04</span>
+        <span class="story-index__label">Motorsport Dept</span>
+      </a>
+      <a href="#story-05" class="story-index__item" data-story-link="story-05">
+        <span class="story-index__num">05</span>
+        <span class="story-index__label">FZED &amp; FZERO</span>
+      </a>
+    </nav>
+
+    <main class="story-main">
+      <!-- Opening Story Hero -->
+      <section class="story-hero" id="story-hero" aria-labelledby="story-page-title">
+        <div class="story-hero__glow" aria-hidden="true"></div>
+
+        <div class="story-hero__inner">
+          <p class="story-hero__eyebrow">RODIN · ORIGIN &amp; LEGACY</p>
+          <h1 class="story-hero__title" id="story-page-title">STORY</h1>
+          <div class="story-hero__chapters" aria-hidden="true">
+            <span>01 — 05</span>
+            <span>NEW ZEALAND · UNITED KINGDOM</span>
+          </div>
+        </div>
+
+        <a href="#story-01" class="story-hero__cue" aria-label="Scroll to Story chapters">
+          <span class="story-hero__cue-line"></span>
+        </a>
+      </section>
+
+      <!-- Illuminated Vertical Spine Timeline -->
+      <section class="story-timeline" id="story-timeline" aria-label="RODIN Story Timeline">
+        <div class="story-spine" id="story-spine" aria-hidden="true">
+          <div class="story-spine__track"></div>
+          <div class="story-spine__fill" id="story-spine-fill"></div>
+          <div class="story-spine__head" id="story-spine-head"></div>
+        </div>
+
+        <!-- 01 · THE ORIGINAL THINKER -->
+        <article class="story-chapter js-story-chapter" id="story-01">
+          <div class="story-node" aria-hidden="true">
+            <span class="story-node__core"></span>
+            <span class="story-node__arm story-node__arm--left"></span>
+            <span class="story-node__arm story-node__arm--right"></span>
+          </div>
+
+          <div class="story-chapter__col story-chapter__col--meta">
+            <span class="story-chapter__num">01</span>
+            <h2 class="story-chapter__title js-story-reveal">THE ORIGINAL THINKER</h2>
+            <p class="story-chapter__kicker js-story-reveal">FOUNDER · DAVID DICKER</p>
+
+            <blockquote class="story-quote js-story-reveal">
+              <p>“If it’s not impossible, I am not interested”</p>
+            </blockquote>
+          </div>
+
+          <div class="story-chapter__col story-chapter__col--body">
+            <p class="story-p js-story-reveal">
+              Behind RODIN is founder David Dicker, whose approach has always been driven by curiosity and an appetite for engineering challenges.
+            </p>
+            <p class="story-p js-story-reveal">
+              After decades of success as a technology entrepreneur, he established the venture to design and manufacture high-performance track cars. “If it’s not impossible, I am not interested”, as David Dicker would say. He approaches automotive manufacturing where technical boundaries are constantly pushed, as the ultimate test of human ingenuity, transforming bold concepts into reality.
+            </p>
+            <p class="story-p js-story-reveal">
+              Free from outside investors and conventional industry playbooks, he built an environment where engineers can test, build, and refine every solution in-house, letting the results on track speak for themselves.
+            </p>
+          </div>
+        </article>
+
+        <!-- 02 · NOT A COMMON LOCATION (Flipped) -->
+        <article class="story-chapter story-chapter--flip js-story-chapter" id="story-02">
+          <div class="story-node" aria-hidden="true">
+            <span class="story-node__core"></span>
+            <span class="story-node__arm story-node__arm--left"></span>
+            <span class="story-node__arm story-node__arm--right"></span>
+          </div>
+
+          <div class="story-chapter__col story-chapter__col--meta">
+            <span class="story-chapter__num">02</span>
+            <h2 class="story-chapter__title js-story-reveal">NOT A COMMON LOCATION</h2>
+            <p class="story-chapter__kicker js-story-reveal">MT LYFORD · SOUTHERN ALPS · NEW ZEALAND</p>
+
+            <div class="story-metrics js-story-reveal">
+              <div class="story-metric">
+                <span class="story-metric__val" data-count="550">550</span>
+                <span class="story-metric__label">HECTARES</span>
+              </div>
+              <div class="story-metric">
+                <span class="story-metric__val" data-count="900" data-suffix="m">900m</span>
+                <span class="story-metric__label">MAIN STRAIGHT</span>
+              </div>
+              <div class="story-metric">
+                <span class="story-metric__val" data-count="3">3</span>
+                <span class="story-metric__label">TRACK LAYOUTS</span>
+              </div>
+              <div class="story-metric">
+                <span class="story-metric__val">RC.TEN</span>
+                <span class="story-metric__label">V10 · 3D TITANIUM · CNC</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="story-chapter__col story-chapter__col--body">
+            <p class="story-p js-story-reveal">
+              In New Zealand, an ambitious vision took shape. Not just a headquarters, but a purpose-built environment for engineering, manufacturing and testing. A place where ideas could become physical machines, and where no detail was too small to question.
+            </p>
+            <p class="story-p js-story-reveal">
+              Set across 550 hectares beneath the Southern Alps, RODIN’s Mt Lyford headquarters brings the workshop and racetrack together. Pit garaging and three track configurations, from a dedicated handling skid pad to a technical, undulating circuit and a faster layout with a 900-metre straight.
+            </p>
+            <p class="story-p js-story-reveal">
+              The facilities integrate custom engine building, autoclaves for high-spec carbon fibre composite production, and precision CNC machining centres. By consolidating these high-tech capabilities on-site, RODIN can, entirely in-house, prototype, 3D-print complex titanium components among the biggest in the world, and track-test bespoke components like those used in the RC.TEN V10 engine.
+            </p>
+          </div>
+        </article>
+
+        <!-- 03 · 500 RACE VICTORIES -->
+        <article class="story-chapter js-story-chapter" id="story-03">
+          <div class="story-node" aria-hidden="true">
+            <span class="story-node__core"></span>
+            <span class="story-node__arm story-node__arm--left"></span>
+            <span class="story-node__arm story-node__arm--right"></span>
+          </div>
+
+          <div class="story-chapter__col story-chapter__col--meta">
+            <span class="story-chapter__num">03</span>
+            <h2 class="story-chapter__title js-story-reveal">500 RACE VICTORIES</h2>
+            <p class="story-chapter__kicker js-story-reveal">CARLIN &rarr; RODIN · 30+ YEARS</p>
+
+            <div class="story-metrics story-metrics--tri js-story-reveal">
+              <div class="story-metric">
+                <span class="story-metric__val" data-count="500">500</span>
+                <span class="story-metric__label">RACE VICTORIES</span>
+              </div>
+              <div class="story-metric">
+                <span class="story-metric__val" data-count="30" data-suffix="+">30+</span>
+                <span class="story-metric__label">CHAMPIONSHIP TITLES</span>
+              </div>
+              <div class="story-metric">
+                <span class="story-metric__val" data-count="30" data-suffix="+">30+</span>
+                <span class="story-metric__label">F1 DRIVERS</span>
+              </div>
+            </div>
+
+            <ul class="story-roster js-story-reveal" aria-label="Formula 1 alumni drivers">
+              <li>Lando Norris</li>
+              <li>George Russell</li>
+              <li>Carlos Sainz</li>
+              <li>Liam Lawson</li>
+              <li>Daniel Ricciardo</li>
+            </ul>
+          </div>
+
+          <div class="story-chapter__col story-chapter__col--body">
+            <p class="story-p js-story-reveal">
+              While the name has evolved from Carlin to RODIN, over 30 years of competing the team built a formidable reputation across the world of racing, with nearly 500 race victories, more than 30 championship titles and over 30 drivers making their way to Formula 1. Among them? Lando Norris, George Russell, Carlos Sainz, Liam Lawson and Daniel Ricciardo to name only them.
+            </p>
+            <p class="story-p js-story-reveal">
+              Today, that legacy carries under the RODIN name, with the same competitive instinct and ambition to develop the next generation of racing talent.
+            </p>
+          </div>
+        </article>
+
+        <!-- 04 · THE MOTORSPORT DEPARTMENT (Flipped) -->
+        <article class="story-chapter story-chapter--flip js-story-chapter" id="story-04">
+          <div class="story-node" aria-hidden="true">
+            <span class="story-node__core"></span>
+            <span class="story-node__arm story-node__arm--left"></span>
+            <span class="story-node__arm story-node__arm--right"></span>
+          </div>
+
+          <div class="story-chapter__col story-chapter__col--meta">
+            <span class="story-chapter__num">04</span>
+            <h2 class="story-chapter__title js-story-reveal">THE MOTORSPORT DEPARTMENT</h2>
+            <p class="story-chapter__kicker js-story-reveal">UNITED KINGDOM · DRIVER PERFORMANCE CENTRE</p>
+
+            <div class="story-spec-card js-story-reveal">
+              <div class="story-spec-card__row">
+                <span>SIMULATOR</span>
+                <strong>DYNISMA DMG-1 MOTION</strong>
+              </div>
+              <div class="story-spec-card__row">
+                <span>PROGRAMME</span>
+                <strong>CONDITIONING &amp; COACHING</strong>
+              </div>
+              <div class="story-spec-card__row">
+                <span>TELEMETRY</span>
+                <strong>DATA ANALYSIS</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="story-chapter__col story-chapter__col--body">
+            <p class="story-p js-story-reveal">
+              RODIN is also located in the United Kingdom with its motorsport department. A place where our team, engineers and drivers come together.
+            </p>
+            <p class="story-p js-story-reveal">
+              Of course, performance starts long before race day. Thanks to our dedicated Driver Performance Centre providing advanced simulation through our Dynisma DMG-1 Motion Simulator, physical conditioning, coaching and data analysis, our drivers are given the best tools and environment to sharpen their skills.
+            </p>
+          </div>
+        </article>
+
+        <!-- 05 · NOT OUR FIRST TRY -->
+        <article class="story-chapter js-story-chapter" id="story-05">
+          <div class="story-node" aria-hidden="true">
+            <span class="story-node__core"></span>
+            <span class="story-node__arm story-node__arm--left"></span>
+            <span class="story-node__arm story-node__arm--right"></span>
+          </div>
+
+          <div class="story-chapter__col story-chapter__col--meta">
+            <span class="story-chapter__num">05</span>
+            <h2 class="story-chapter__title js-story-reveal">NOT OUR FIRST TRY</h2>
+            <p class="story-chapter__kicker js-story-reveal">2016 FZED &rarr; 2022 RODIN FZERO</p>
+
+            <div class="story-lineage js-story-reveal">
+              <div class="story-lineage__card">
+                <span class="story-lineage__year">2016</span>
+                <strong class="story-lineage__name">FZED</strong>
+                <span class="story-lineage__spec">675 HP · COSWORTH · CARBON-COMPOSITE</span>
+              </div>
+              <div class="story-lineage__card">
+                <span class="story-lineage__year">2022</span>
+                <strong class="story-lineage__name">RODIN FZERO</strong>
+                <span class="story-lineage__spec">1,000+ HP · TWIN-TURBO V10 · ZERO-RESTRICTIONS</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="story-chapter__col story-chapter__col--body">
+            <p class="story-p js-story-reveal">
+              First, in 2016, we took a Lotus T125 and perfected it into a 675-horsepower track weapon that gives purists a true Formula 1-level experience without the crushing complexity of a Grand Prix pit crew. That project taught us how to seamlessly blend carbon-composite chassis dynamics with high-revving Cosworth power, building the perfect foundation for our next chapter.
+            </p>
+            <p class="story-p story-p--accent js-story-reveal">
+              We named it the FZED.
+            </p>
+            <p class="story-p js-story-reveal">
+              Then, we picked up a pen and started sketching our next idea. We took every lesson from the FZED and poured them into the RODIN FZERO, presented in 2022 as a zero-restrictions hypercar built entirely in-house and featuring our own twin-turbo V10 engine, producing over 1,000 horsepower and generating staggering aerodynamic downforce.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Final Convergence Block -->
+      <section class="story-finale js-story-reveal" id="story-finale" aria-label="Next Chapter SC410 / GT2">
+        <div class="story-finale__node" aria-hidden="true"></div>
+        <p class="story-finale__eyebrow">THE NEXT ERA</p>
+        <h2 class="story-finale__title">SC410 / GT2</h2>
+        <div class="story-finale__actions">
+          <a href="index.html#sc410-gt2" class="story-btn story-btn--primary">EXPLORE SC410 / GT2</a>
+          <a href="index.html#create-your-own" class="story-btn story-btn--ghost">CONFIGURE YOUR OWN</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="site-footer" id="footer">
+      <div class="footer-inner">
+        <p class="footer-copy">
+          © RODIN MOTORSPORT MANUFACTURE. ALL RIGHTS RESERVED.
+        </p>
+
+        <div class="footer-right">
+          <form class="newsletter-form" id="newsletter-form" novalidate>
+            <input
+              type="email"
+              name="newsletterEmail"
+              class="newsletter-input"
+              placeholder="Your email for newsletter"
+              aria-label="Your email for newsletter"
+              required
+            />
+            <button type="submit" class="newsletter-btn">Register</button>
+            <span
+              class="newsletter-feedback"
+              id="newsletter-feedback"
+              role="status"
+              aria-live="polite"
+            ></span>
+          </form>
+
+          <div class="footer-links" aria-label="Legal">
+            <a href="terms-of-use.html">TERMS OF USE</a>
+            <a href="privacy.html">PRIVACY</a>
+          </div>
+
+          <div class="footer-social" aria-label="Social Media">
+            <a
+              href="https://www.instagram.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on Instagram"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+                <circle cx="12" cy="12" r="4.2"></circle>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </a>
+            <a
+              href="https://www.youtube.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on YouTube"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="4"></rect>
+                <polygon points="10,9.2 15.8,12 10,14.8" fill="currentColor" stroke="none"></polygon>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
