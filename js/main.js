@@ -506,8 +506,8 @@ function initAtelierShowcase(prefersReducedMotion) {
     },
     {
       index: '02',
-      title: 'OFF-ROAD',
-      text: 'This is the name given to this piece. A kind of starting point for the new era RODIN is entering. An ancestral connection, rooted in New Zealand, our land of origin, through this 38,000-year-old Kauri wood, combined with an unconventional, curved and dynamic perspective, like our upcoming models, crafted according to the finest traditions of automotive craftsmanship.',
+      title: 'ITALIAN TOUCH',
+      text: 'The design of the SC410 was entrusted to Signum Stile, based in Milan, Italy. This brings a dimension that goes beyond mere aesthetics. A combination of elegance, sensual lines, character and emotion, while giving performance its rightful place. The mechanical elements become objects of desire, making the SC410 much more than a machine.',
       type: 'video',
       src: 'assets/videos/manifesto-uno.mp4',
       poster: 'assets/images/manifesto-uno-poster.webp',
@@ -523,11 +523,12 @@ function initAtelierShowcase(prefersReducedMotion) {
     },
     {
       index: '04',
-      title: 'ITALIAN TOUCH',
-      text: 'The design of the SC410 was entrusted to Signum Stile, based in Milan, Italy. This brings a dimension that goes beyond mere aesthetics. A combination of elegance, sensual lines, character and emotion, while giving performance its rightful place. The mechanical elements become objects of desire, making the SC410 much more than a machine.',
+      title: 'OFF-ROAD',
+      text: 'This is the name given to this piece. A kind of starting point for the new era RODIN is entering. An ancestral connection, rooted in New Zealand, our land of origin, through this 38,000-year-old Kauri wood, combined with an unconventional, curved and dynamic perspective, like our upcoming models, crafted according to the finest traditions of automotive craftsmanship.',
       type: 'image',
-      src: 'assets/images/design-sketch-sinuosa.webp',
-      alt: 'Signum Stile rear 3/4 design sketch with Italian styling annotations'
+      src: 'assets/images/Track-35-Dettaglio-Spalla-e-ruota-posteriore.png',
+      alt: 'RODIN SC410 GT2 carbon rear haunch and gold centre-lock wheel detail',
+      darkStage: true
     },
     {
       index: '05',
@@ -600,7 +601,7 @@ function initAtelierShowcase(prefersReducedMotion) {
     if (textEl) textEl.textContent = ch.text;
 
     if (ch.type === 'video') {
-      mediaWrap?.classList.remove('is-plate');
+      mediaWrap?.classList.remove('is-plate', 'is-dark-stage');
       if (modalImg) {
         modalImg.hidden = true;
         modalImg.removeAttribute('src');
@@ -618,6 +619,7 @@ function initAtelierShowcase(prefersReducedMotion) {
       }
     } else {
       mediaWrap?.classList.add('is-plate');
+      mediaWrap?.classList.toggle('is-dark-stage', Boolean(ch.darkStage));
       if (modalVideo) {
         modalVideo.pause();
         modalVideo.hidden = true;

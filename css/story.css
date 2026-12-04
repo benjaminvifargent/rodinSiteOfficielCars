@@ -590,6 +590,254 @@
 }
 
 /* --------------------------------------------------------------------------
+   4b. Chapter Archive Galleries & Lightbox
+   -------------------------------------------------------------------------- */
+.story-gallery {
+  margin-top: 28px;
+  background: var(--color-surface-dark);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 10px;
+  transition: border-color 0.5s ease, box-shadow 0.5s ease;
+}
+
+.story-chapter.is-lit .story-gallery {
+  border-color: rgba(162, 141, 91, 0.36);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+}
+
+.story-gallery__stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #0a0a0c;
+  border: 0;
+  padding: 0;
+  cursor: zoom-in;
+}
+
+.story-gallery--wide .story-gallery__stage {
+  aspect-ratio: 2 / 1;
+}
+
+.story-gallery__stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  filter: brightness(0.84) contrast(1.03);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+}
+
+.story-chapter.is-lit .story-gallery__stage img {
+  filter: brightness(1) contrast(1.02);
+}
+
+.story-gallery__stage:hover img,
+.story-gallery__stage:focus-visible img {
+  transform: scale(1.025);
+}
+
+.story-gallery__count,
+.story-gallery__zoom {
+  position: absolute;
+  bottom: 12px;
+  padding: 5px 10px;
+  background: rgba(7, 7, 7, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
+
+.story-gallery__count {
+  left: 12px;
+  color: var(--color-gold-light);
+}
+
+.story-gallery__zoom {
+  right: 12px;
+  border-color: rgba(162, 141, 91, 0.45);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.story-gallery__stage:hover .story-gallery__zoom,
+.story-gallery__stage:focus-visible .story-gallery__zoom {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.story-gallery__thumbs {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
+}
+
+.story-gallery__thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0a0a0c;
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.22s ease, border-color 0.22s ease;
+}
+
+.story-gallery__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.story-gallery__thumb:hover,
+.story-gallery__thumb:focus-visible {
+  opacity: 0.92;
+  border-color: rgba(220, 196, 141, 0.65);
+}
+
+.story-gallery__thumb.is-active {
+  opacity: 1;
+  border-color: var(--color-gold-light);
+  box-shadow: 0 0 0 1px var(--color-gold-light);
+}
+
+/* Fullscreen Story Lightbox */
+.story-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 3vw, 40px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.story-lightbox[hidden] {
+  display: none;
+}
+
+.story-lightbox.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.story-lightbox__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 5, 7, 0.92);
+  backdrop-filter: blur(8px);
+}
+
+.story-lightbox__dialog {
+  position: relative;
+  z-index: 2;
+  width: min(1160px, 100%);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  background: #0c0c0e;
+  border: 1px solid rgba(162, 141, 91, 0.35);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8);
+}
+
+.story-lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.story-lightbox__title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--color-gold-light);
+}
+
+.story-lightbox__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.story-lightbox__counter {
+  margin-right: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.story-lightbox__btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--color-white);
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.story-lightbox__btn:hover,
+.story-lightbox__btn:focus-visible {
+  background: var(--color-gold);
+  border-color: var(--color-gold);
+  color: var(--color-black);
+}
+
+.story-lightbox__stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #070709;
+  overflow: hidden;
+}
+
+.story-lightbox__img {
+  max-width: 100%;
+  max-height: calc(92vh - 130px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.story-lightbox__caption {
+  padding: 12px 18px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  font-weight: 300;
+  letter-spacing: 0.4px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* --------------------------------------------------------------------------
    5. Convergence Finale
    -------------------------------------------------------------------------- */
 .story-finale {

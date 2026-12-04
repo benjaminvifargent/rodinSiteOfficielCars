@@ -991,6 +991,16 @@ a {
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.atelier-card__media--photo {
+  background: #111113;
+  padding: 0;
+}
+
+.atelier-card__media--photo img {
+  object-fit: cover;
+  object-position: center 62%;
+}
+
 .atelier-card--plate:hover .atelier-card__media--plate img {
   transform: scale(1.025);
 }
@@ -1170,6 +1180,10 @@ a {
 
 .atelier-modal__media.is-plate {
   background: #f4f3ef;
+}
+
+.atelier-modal__media.is-plate.is-dark-stage {
+  background: #0c0c0e;
 }
 
 .atelier-modal__media-stage {
