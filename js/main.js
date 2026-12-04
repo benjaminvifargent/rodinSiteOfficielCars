@@ -210,7 +210,8 @@ function initGroupTextEffetBlur() {
     if (!stage || items.length === 0) return;
 
     gsap.set(items, {
-      y: 110,
+      yPercent: -50,
+      y: 130,
       opacity: 0,
       filter: 'blur(18px)',
       pointerEvents: 'none'
@@ -230,8 +231,9 @@ function initGroupTextEffetBlur() {
     });
 
     items.forEach((item, index) => {
-      const startAt = index === 0 ? 0 : index * 1.15 - 0.35;
+      const startAt = index === 0 ? 0 : index * 1.15 - 0.15;
       const holdEnd = item.getAttribute('data-hold-end') === 'true';
+      const exitDuration = index === 0 ? 0.45 : 0.55;
 
       tl.set(item, { pointerEvents: 'auto' }, startAt + 0.15);
 
@@ -262,20 +264,20 @@ function initGroupTextEffetBlur() {
       );
 
       if (!holdEnd) {
-        // Exit upward with blur
+        // Exit upward with blur (title clears simultaneously as first paragraph enters)
         tl.to(
           item,
           {
-            y: -110,
+            y: -130,
             opacity: 0,
             filter: 'blur(18px)',
-            duration: 0.55,
-            ease: 'power2.in'
+            duration: exitDuration,
+            ease: index === 0 ? 'power2.out' : 'power2.in'
           },
           startAt + 1.0
         );
 
-        tl.set(item, { pointerEvents: 'none' }, startAt + 1.4);
+        tl.set(item, { pointerEvents: 'none' }, startAt + 1.0 + exitDuration);
       }
     });
   });
@@ -526,7 +528,7 @@ function initAtelierShowcase(prefersReducedMotion) {
       title: 'OFF-ROAD',
       text: 'This is the name given to this piece. A kind of starting point for the new era RODIN is entering. An ancestral connection, rooted in New Zealand, our land of origin, through this 38,000-year-old Kauri wood, combined with an unconventional, curved and dynamic perspective, like our upcoming models, crafted according to the finest traditions of automotive craftsmanship.',
       type: 'image',
-      src: 'assets/images/Track-35-Dettaglio-Spalla-e-ruota-posteriore.png',
+      src: 'assets/images/Track-35-Dettaglio-Spalla-e-ruota-posteriore.webp',
       alt: 'RODIN SC410 GT2 carbon rear haunch and gold centre-lock wheel detail',
       darkStage: true
     },
