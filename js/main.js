@@ -209,7 +209,19 @@ function initGroupTextEffetBlur() {
 
     if (!stage || items.length === 0) return;
 
-    gsap.set(items, {
+    const titleItem = items[0];
+    const bodyItems = items.slice(1);
+
+    // Title is immediately visible & sharp so entering the section never shows a blank screen
+    gsap.set(titleItem, {
+      yPercent: -50,
+      y: 0,
+      opacity: 1,
+      filter: 'blur(0px)',
+      pointerEvents: 'auto'
+    });
+
+    gsap.set(bodyItems, {
       yPercent: -50,
       y: 130,
       opacity: 0,
@@ -217,7 +229,7 @@ function initGroupTextEffetBlur() {
       pointerEvents: 'none'
     });
 
-    const scrollDistance = items.length * 800;
+    const scrollDistance = Math.max(1400, (items.length - 0.5) * 760);
 
     const tl = gsap.timeline({
       scrollTrigger: {
@@ -231,9 +243,40 @@ function initGroupTextEffetBlur() {
     });
 
     items.forEach((item, index) => {
-      const startAt = index === 0 ? 0 : index * 1.15 - 0.15;
       const holdEnd = item.getAttribute('data-hold-end') === 'true';
-      const exitDuration = index === 0 ? 0.45 : 0.55;
+
+      if (index === 0) {
+        // Hold title briefly at top of pin, then clear upward as first paragraph enters
+        tl.to(
+          item,
+          {
+            y: 0,
+            opacity: 1,
+            filter: 'blur(0px)',
+            duration: 0.45,
+            ease: 'none'
+          },
+          0
+        );
+
+        if (!holdEnd && items.length > 1) {
+          tl.to(
+            item,
+            {
+              y: -130,
+              opacity: 0,
+              filter: 'blur(18px)',
+              duration: 0.45,
+              ease: 'power2.out'
+            },
+            0.45
+          );
+          tl.set(item, { pointerEvents: 'none' }, 0.9);
+        }
+        return;
+      }
+
+      const startAt = 0.45 + (index - 1) * 1.15;
 
       tl.set(item, { pointerEvents: 'auto' }, startAt + 0.15);
 
@@ -264,20 +307,20 @@ function initGroupTextEffetBlur() {
       );
 
       if (!holdEnd) {
-        // Exit upward with blur (title clears simultaneously as first paragraph enters)
+        // Exit upward with blur
         tl.to(
           item,
           {
             y: -130,
             opacity: 0,
             filter: 'blur(18px)',
-            duration: exitDuration,
-            ease: index === 0 ? 'power2.out' : 'power2.in'
+            duration: 0.55,
+            ease: 'power2.in'
           },
           startAt + 1.0
         );
 
-        tl.set(item, { pointerEvents: 'none' }, startAt + 1.0 + exitDuration);
+        tl.set(item, { pointerEvents: 'none' }, startAt + 1.55);
       }
     });
   });
@@ -427,6 +470,7 @@ function initScrollReveals() {
       duration: 0.75,
       stagger: 0.08,
       ease: 'power2.out',
+      clearProps: 'transform,opacity',
       scrollTrigger: {
         trigger: '#showcase-mosaic',
         start: 'top 80%',
@@ -508,8 +552,8 @@ function initAtelierShowcase(prefersReducedMotion) {
     },
     {
       index: '02',
-      title: 'ITALIAN TOUCH',
-      text: 'The design of the SC410 was entrusted to Signum Stile, based in Milan, Italy. This brings a dimension that goes beyond mere aesthetics. A combination of elegance, sensual lines, character and emotion, while giving performance its rightful place. The mechanical elements become objects of desire, making the SC410 much more than a machine.',
+      title: 'OFF-ROAD',
+      text: 'This is the name given to this piece. A kind of starting point for the new era RODIN is entering. An ancestral connection, rooted in New Zealand, our land of origin, through this 38,000-year-old Kauri wood, combined with an unconventional, curved and dynamic perspective, like our upcoming models, crafted according to the finest traditions of automotive craftsmanship.',
       type: 'video',
       src: 'assets/videos/manifesto-uno.mp4',
       poster: 'assets/images/manifesto-uno-poster.webp',
@@ -525,8 +569,8 @@ function initAtelierShowcase(prefersReducedMotion) {
     },
     {
       index: '04',
-      title: 'OFF-ROAD',
-      text: 'This is the name given to this piece. A kind of starting point for the new era RODIN is entering. An ancestral connection, rooted in New Zealand, our land of origin, through this 38,000-year-old Kauri wood, combined with an unconventional, curved and dynamic perspective, like our upcoming models, crafted according to the finest traditions of automotive craftsmanship.',
+      title: 'ITALIAN TOUCH',
+      text: 'The design of the SC410 was entrusted to Signum Stile, based in Milan, Italy. This brings a dimension that goes beyond mere aesthetics. A combination of elegance, sensual lines, character and emotion, while giving performance its rightful place. The mechanical elements become objects of desire, making the SC410 much more than a machine.',
       type: 'image',
       src: 'assets/images/Track-35-Dettaglio-Spalla-e-ruota-posteriore.webp',
       alt: 'RODIN SC410 GT2 carbon rear haunch and gold centre-lock wheel detail',
@@ -548,7 +592,6 @@ function initAtelierShowcase(prefersReducedMotion) {
   const modalImg = document.getElementById('atelier-modal-img');
   const modalVideo = document.getElementById('atelier-modal-video');
   const zoomBtn = document.getElementById('atelier-modal-zoom');
-  const counterEl = document.getElementById('atelier-modal-counter');
   const titleEl = document.getElementById('atelier-modal-title');
   const textEl = document.getElementById('atelier-modal-text');
   const closeBtn = document.getElementById('atelier-modal-close');
@@ -585,7 +628,7 @@ function initAtelierShowcase(prefersReducedMotion) {
     if (!mediaWrap || !zoomBtn || !mediaStage) return;
     mediaWrap.classList.toggle('is-zoomed', zoomed);
     zoomBtn.setAttribute('aria-pressed', String(zoomed));
-    zoomBtn.textContent = zoomed ? 'RESET ZOOM' : 'INSPECT PLATE +';
+    zoomBtn.setAttribute('aria-label', zoomed ? 'Reset zoom' : 'Zoom image');
     if (!zoomed) {
       mediaStage.scrollTop = 0;
       mediaStage.scrollLeft = 0;
@@ -595,10 +638,8 @@ function initAtelierShowcase(prefersReducedMotion) {
   const renderChapter = (index) => {
     activeIdx = (index + CHAPTERS.length) % CHAPTERS.length;
     const ch = CHAPTERS[activeIdx];
-    const total = String(CHAPTERS.length).padStart(2, '0');
 
     setZoom(false);
-    if (counterEl) counterEl.textContent = `${ch.index} / ${total}`;
     if (titleEl) titleEl.textContent = ch.title;
     if (textEl) textEl.textContent = ch.text;
 
@@ -813,9 +854,6 @@ function initConfiguratorBridge() {
 
     if (data.type === 'rodin:bg' && typeof data.color === 'string') {
       section.style.setProperty('--color-config-top', data.color);
-      section.classList.toggle('is-light-bg', Boolean(data.light));
-    } else if (data.type === 'rodin:modal') {
-      section.classList.toggle('is-modal-open', Boolean(data.open));
     }
   });
 }

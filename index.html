@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RODIN Cars — SC410 / GT2</title>
+    <title>RODIN Cars</title>
     <meta
       name="description"
       content="RODIN Cars — No one expected us. So here we come. Discover the SC410 / GT2, born for competition and crafted for the driver."
@@ -25,7 +25,7 @@
     />
 
     <link rel="stylesheet" href="css/fonts.css" />
-    <link rel="stylesheet" href="css/styles.css?v=20261204b" />
+    <link rel="stylesheet" href="css/styles.css?v=20261208b" />
 
     <!-- GSAP + ScrollTrigger -->
     <script
@@ -36,7 +36,7 @@
       src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"
       defer
     ></script>
-    <script src="js/main.js?v=20261204c" defer></script>
+    <script src="js/main.js?v=20261208c" defer></script>
   </head>
   <body>
     <!-- ===================================================================
@@ -94,6 +94,16 @@
       </button>
 
       <nav class="nav-drawer__nav" aria-label="Menu">
+        <a href="#sc410-gt2" class="nav-drawer__link">Cars</a>
+        <a
+          href="https://www.rodinmotorsport.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="nav-drawer__link"
+        >
+          Motorsports
+        </a>
+        <a href="story.html" class="nav-drawer__link">Story</a>
         <a href="log-press.html" class="nav-drawer__link">Media</a>
         <a
           href="#contact"
@@ -145,14 +155,13 @@
         </div>
 
         <div class="hero-bottom-bar">
-          <a href="#group-text-blur" class="hero-cta">
-            <span class="hero-cta__text">No one expected us. So here we come.</span>
+          <a href="#group-text-blur" class="hero-cta" aria-label="Scroll to next section">
             <span class="hero-cta__circle" aria-hidden="true">
               <img
-                src="assets/svg/arrow-down.svg"
+                src="assets/svg/arrow-down.svg?v=20261207a"
                 alt=""
-                width="8.16667"
-                height="8.16667"
+                width="20"
+                height="20"
               />
             </span>
           </a>
@@ -190,7 +199,7 @@
 
           <div class="blur-text-viewport">
             <h1 class="blur-text-item blur-text-item--headline" data-node-id="37:2638">
-              We exist for the driver.
+              We exist for the driver
             </h1>
 
             <p class="blur-text-item blur-text-item--body" data-node-id="71:10">
@@ -239,42 +248,36 @@
 
           <div class="blur-text-viewport blur-text-viewport--split">
             <div class="blur-text-column">
-              <h2 class="blur-text-item blur-text-item--headline">
-                NOT FROM NOWHERE
-              </h2>
-
-              <p class="blur-text-item blur-text-item--body">
-                We know a thing or two about chasing dreams.
-              </p>
-
-              <p class="blur-text-item blur-text-item--body">
-                We've built our place in motorsport, competing across categories
-                like Formula 2, Formula 3, F1 Academy and others, where tomorrow's
-                champions fight their way up and the dream of Formula 1 gets
-                closer with every lap.
-              </p>
-
-              <p class="blur-text-item blur-text-item--body">
-                In parallel, we don't just build the path for others.<br />
-                We’ve built machines, too.
-              </p>
-
-              <p class="blur-text-item blur-text-item--body">
-                And now, we are entering a brand new era, launching a supercar…
-                which is just the beginning.
-              </p>
+              <div class="blur-text-item blur-text-item--group">
+                <h2 class="blur-text-item__title">NOT FROM NOWHERE</h2>
+                <p>We know a thing or two about chasing dreams.</p>
+                <p>
+                  We've built our place in motorsport, competing across
+                  categories like Formula 2, Formula 3, F1 Academy and others,
+                  where tomorrow's champions fight their way up and the dream of
+                  Formula 1 gets closer with every lap.
+                </p>
+              </div>
 
               <div
-                class="blur-text-item blur-text-item--body blur-text-item--cta"
+                class="blur-text-item blur-text-item--group blur-text-item--cta"
                 data-hold-end="true"
               >
+                <p>
+                  In parallel, we don't just build the path for others. We’ve
+                  built machines, too.
+                </p>
+                <p>
+                  And now, we are entering a brand new era, launching a
+                  supercar… which is just the beginning of the journey.
+                </p>
                 <p>
                   We don't just believe in pushing boundaries, we've built our
                   reputation doing it.
                 </p>
                 <div class="blur-cta-group">
                   <a href="story.html" class="blur-cta-link">
-                    LEARN MORE — STORY
+                    MORE ABOUT OUR STORY
                   </a>
                   <a
                     href="https://www.rodinmotorsport.com/"
@@ -282,7 +285,7 @@
                     rel="noopener noreferrer"
                     class="blur-cta-link"
                   >
-                    LEARN MORE — MOTORSPORT
+                    MORE ABOUT RACING ACTIVITIES
                   </a>
                 </div>
               </div>
@@ -297,7 +300,7 @@
            3. BORN TO RACE / COMPETITION (25:43)
            ================================================================= -->
       <section
-        class="born-section blur-scroll-section blur-scroll-section--split"
+        class="born-section blur-scroll-section--split"
         id="born-to-competition"
         data-node-id="25:43"
         aria-label="Born to Race"
@@ -317,27 +320,29 @@
           <div class="born-line born-line--top" aria-hidden="true"></div>
 
           <div class="blur-text-viewport blur-text-viewport--split">
-            <div class="blur-text-column">
-              <h2 class="blur-text-item blur-text-item--headline" data-node-id="19:285">
-                BORN TO RACE
-              </h2>
+            <div class="blur-text-column born-text-column">
+              <div class="blur-text-item--group born-text-group">
+                <h2 class="blur-text-item__title" data-node-id="19:285">
+                  BORN TO RACE
+                </h2>
 
-              <p class="blur-text-item blur-text-item--body" data-node-id="56:160">
-                So, the story of our supercar begins on the track. A racing car
-                engineered to compete in the GT2 championship.
-              </p>
+                <p data-node-id="56:160">
+                  So, the story of our supercar begins on the track. A racing car
+                  engineered to compete in the GT2 championship.
+                </p>
 
-              <p class="blur-text-item blur-text-item--body">
-                We’ve been building, testing, and pushing boundaries long before
-                the road ever became part of our plan. The track taught us to
-                question everything, to understand every detail and to chase
-                performance without distraction.
-              </p>
+                <p>
+                  We’ve been building, testing, and pushing boundaries long before
+                  the road ever became part of our plan. The track taught us to
+                  question everything, to understand every detail and to chase
+                  performance without distraction.
+                </p>
 
-              <p class="blur-text-item blur-text-item--body">
-                It would have been a shame not taking that thinking beyond the
-                circuit, wouldn’t it?
-              </p>
+                <p>
+                  It would have been a shame not taking that thinking beyond the
+                  circuit, wouldn’t it?
+                </p>
+              </div>
             </div>
           </div>
 
@@ -349,12 +354,12 @@
            4. SC410 / GT2 — ROAD / RACE COMPARISON SLIDER (1:49)
            ================================================================= -->
       <section class="sc410-section" id="sc410-gt2" data-node-id="1:49">
+        <div class="sc410-line" aria-hidden="true"></div>
         <div class="sc410-header js-reveal">
           <h2 class="sc410-title" data-node-id="1:55">
             <span class="sc410-title__model">SC410</span>
-            <span class="sc410-title__trim"> / GT2</span>
+            <span class="sc410-title__trim"> / SC410 GT2</span>
           </h2>
-          <p class="sc410-subtitle" data-node-id="1:57">Follow your heart</p>
         </div>
 
         <div class="sc410-intro js-reveal">
@@ -421,10 +426,9 @@
       <section class="mosaic-section" id="showcase-mosaic" aria-label="Design and Conception">
         <div class="atelier-header js-reveal">
           <div class="atelier-header__copy">
-            <p class="atelier-eyebrow">DESIGN &amp; CONCEPTION</p>
             <h2 class="atelier-heading">CRAFT &amp; ENGINEERING</h2>
           </div>
-          <p class="atelier-header__meta">05 CHAPTERS · CLICK TO EXPLORE</p>
+          <p class="atelier-header__meta">CLICK TO EXPLORE</p>
         </div>
 
         <div class="atelier-grid">
@@ -440,12 +444,8 @@
                 playsinline
                 preload="metadata"
               ></video>
-              <span class="atelier-card__badge">3D EXPLODED</span>
             </div>
             <div class="atelier-card__body">
-              <div class="atelier-card__top">
-                <span class="atelier-card__index">01</span>
-              </div>
               <h3 class="atelier-card__title">NO COMPROMISES</h3>
               <p class="atelier-card__excerpt">
                 Here, competition is not a derivative, it is the starting point. The SC410 GT2 is developed for racing, nothing more, nothing else.
@@ -454,11 +454,13 @@
                 type="button"
                 class="atelier-card__cta"
                 data-atelier-open="0"
+                aria-label="Open NO COMPROMISES"
                 aria-haspopup="dialog"
                 aria-controls="atelier-modal"
               >
-                <span>READ &amp; WATCH</span>
-                <span class="atelier-card__arrow" aria-hidden="true">&rarr;</span>
+                <svg class="atelier-card__plus" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M7 1V13M1 7H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
+                </svg>
               </button>
             </div>
           </article>
@@ -474,25 +476,23 @@
                 playsinline
                 preload="metadata"
               ></video>
-              <span class="atelier-card__badge">ATELIER FILM</span>
             </div>
             <div class="atelier-card__body">
-              <div class="atelier-card__top">
-                <span class="atelier-card__index">02</span>
-              </div>
-              <h3 class="atelier-card__title">ITALIAN TOUCH</h3>
+              <h3 class="atelier-card__title">OFF-ROAD</h3>
               <p class="atelier-card__excerpt">
-                Entrusted to Signum Stile in Milan: sensual lines, elegance and emotion where mechanical elements become objects of desire.
+                An ancestral connection rooted in New Zealand through 38,000-year-old Kauri wood, shaped by automotive craftsmanship.
               </p>
               <button
                 type="button"
                 class="atelier-card__cta"
                 data-atelier-open="1"
+                aria-label="Open OFF-ROAD"
                 aria-haspopup="dialog"
                 aria-controls="atelier-modal"
               >
-                <span>READ &amp; WATCH</span>
-                <span class="atelier-card__arrow" aria-hidden="true">&rarr;</span>
+                <svg class="atelier-card__plus" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M7 1V13M1 7H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
+                </svg>
               </button>
             </div>
           </article>
@@ -507,9 +507,6 @@
               />
             </div>
             <div class="atelier-card__body">
-              <div class="atelier-card__top">
-                <span class="atelier-card__index">03</span>
-              </div>
               <h3 class="atelier-card__title">NO DONOR HERE</h3>
               <p class="atelier-card__excerpt">
                 The freedom to create without a template. Conceived, developed, shaped and produced by RODIN without equal.
@@ -518,11 +515,13 @@
                 type="button"
                 class="atelier-card__cta"
                 data-atelier-open="2"
+                aria-label="Open NO DONOR HERE"
                 aria-haspopup="dialog"
                 aria-controls="atelier-modal"
               >
-                <span>EXPLORE PLATE</span>
-                <span class="atelier-card__arrow" aria-hidden="true">&rarr;</span>
+                <svg class="atelier-card__plus" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M7 1V13M1 7H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
+                </svg>
               </button>
             </div>
           </article>
@@ -537,22 +536,21 @@
               />
             </div>
             <div class="atelier-card__body">
-              <div class="atelier-card__top">
-                <span class="atelier-card__index">04</span>
-              </div>
-              <h3 class="atelier-card__title">OFF-ROAD</h3>
+              <h3 class="atelier-card__title">ITALIAN TOUCH</h3>
               <p class="atelier-card__excerpt">
-                An ancestral connection rooted in New Zealand through 38,000-year-old Kauri wood, shaped by automotive craftsmanship.
+                Entrusted to Signum Stile in Milan: sensual lines, elegance and emotion where mechanical elements become objects of desire.
               </p>
               <button
                 type="button"
                 class="atelier-card__cta"
                 data-atelier-open="3"
+                aria-label="Open ITALIAN TOUCH"
                 aria-haspopup="dialog"
                 aria-controls="atelier-modal"
               >
-                <span>EXPLORE PLATE</span>
-                <span class="atelier-card__arrow" aria-hidden="true">&rarr;</span>
+                <svg class="atelier-card__plus" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M7 1V13M1 7H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
+                </svg>
               </button>
             </div>
           </article>
@@ -566,9 +564,6 @@
               />
             </div>
             <div class="atelier-card__body">
-              <div class="atelier-card__top">
-                <span class="atelier-card__index">05</span>
-              </div>
               <h3 class="atelier-card__title">A CONNOISSEUR'S CHOICE</h3>
               <p class="atelier-card__excerpt">
                 All variants equipped with a V10 engine developed and built by RODIN, placing sound, response and sensation centre stage.
@@ -577,11 +572,13 @@
                 type="button"
                 class="atelier-card__cta"
                 data-atelier-open="4"
+                aria-label="Open A CONNOISSEUR'S CHOICE"
                 aria-haspopup="dialog"
                 aria-controls="atelier-modal"
               >
-                <span>EXPLORE PLATE</span>
-                <span class="atelier-card__arrow" aria-hidden="true">&rarr;</span>
+                <svg class="atelier-card__plus" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M7 1V13M1 7H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
+                </svg>
               </button>
             </div>
           </article>
@@ -616,14 +613,14 @@
             class="gallery-arrow gallery-arrow--prev"
             aria-label="Previous Road photo"
           >
-            <img src="assets/svg/chevron-left.svg" alt="" width="25.5" height="97.4" />
+            <img src="assets/svg/chevron-left.svg?v=20261207k" alt="" width="25.5" height="97.4" />
           </button>
           <button
             type="button"
             class="gallery-arrow gallery-arrow--next"
             aria-label="Next Road photo"
           >
-            <img src="assets/svg/chevron-right.svg" alt="" width="25.5" height="97.4" />
+            <img src="assets/svg/chevron-right.svg?v=20261207k" alt="" width="25.5" height="97.4" />
           </button>
         </div>
 
@@ -652,14 +649,14 @@
             class="gallery-arrow gallery-arrow--prev"
             aria-label="Previous Track photo"
           >
-            <img src="assets/svg/chevron-left.svg" alt="" width="25.5" height="97.4" />
+            <img src="assets/svg/chevron-left.svg?v=20261207k" alt="" width="25.5" height="97.4" />
           </button>
           <button
             type="button"
             class="gallery-arrow gallery-arrow--next"
             aria-label="Next Track photo"
           >
-            <img src="assets/svg/chevron-right.svg" alt="" width="25.5" height="97.4" />
+            <img src="assets/svg/chevron-right.svg?v=20261207k" alt="" width="25.5" height="97.4" />
           </button>
         </div>
       </section>
@@ -670,14 +667,6 @@
            configurator package.
            ================================================================= -->
       <section class="configurator-section" id="create-your-own">
-        <div class="configurator-banner js-reveal">
-          <div class="configurator-heading">
-            <h2 class="configurator-title" data-node-id="56:199">CAUTION: FRESH PAINT!</h2>
-            <p class="configurator-subtitle">Your move. Make it yours.</p>
-          </div>
-          <span class="configurator-badge" data-node-id="56:198">Color Swatches</span>
-        </div>
-
         <div class="configurator-mount js-reveal" id="configurator-mount" data-node-id="32:15">
           <iframe
             id="configurator-frame"
@@ -883,7 +872,6 @@
 
       <div class="atelier-modal__dialog">
         <div class="atelier-modal__topbar">
-          <span class="atelier-modal__counter" id="atelier-modal-counter">01 / 05</span>
           <button
             type="button"
             class="atelier-modal__close"
@@ -917,10 +905,13 @@
               type="button"
               class="atelier-modal__zoom"
               id="atelier-modal-zoom"
+              aria-label="Zoom image"
               aria-pressed="false"
               hidden
             >
-              INSPECT PLATE +
+              <svg class="atelier-modal__zoom-icon" width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M7 1V13M1 7H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
+              </svg>
             </button>
           </div>
 
