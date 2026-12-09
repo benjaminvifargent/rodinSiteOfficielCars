@@ -1,5 +1,5 @@
 /* ==========================================================================
-   RODIN — Story Page ("The Illuminated Spine" Scroll & Light Choreography)
+   RODIN — Story Page (Cinematic Full-Bleed + Illuminated Spine Choreography)
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -7,18 +7,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const spineFill = document.getElementById('story-spine-fill');
   const spineHead = document.getElementById('story-spine-head');
   const chapters = Array.from(document.querySelectorAll('.js-story-chapter'));
-  const indexLinks = Array.from(document.querySelectorAll('[data-story-link]'));
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (!timeline || !chapters.length) return;
 
   initStoryGalleries();
-
-  const setActiveIndex = (id) => {
-    indexLinks.forEach((link) => {
-      link.classList.toggle('is-active', link.getAttribute('data-story-link') === id);
-    });
-  };
 
   const animateCounters = (chapter) => {
     if (chapter.dataset.counted === 'true') return;
@@ -60,19 +53,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (prefersReducedMotion || typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
     illuminateAll();
-
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          const visible = entries
-            .filter((entry) => entry.isIntersecting)
-            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-          if (visible.length) setActiveIndex(visible[0].target.id);
-        },
-        { rootMargin: '-25% 0px -55% 0px' }
-      );
-      chapters.forEach((ch) => observer.observe(ch));
-    }
     return;
   }
 
@@ -84,8 +64,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const tlHeight = timeline.offsetHeight || 1;
     nodeOffsets = chapters.map((ch) => {
       const node = ch.querySelector('.story-node');
-      const y = ch.offsetTop + (node ? node.offsetTop : 84);
-      return { id: ch.id, ch, y, frac: Math.min(1, Math.max(0, y / tlHeight)) };
+      const y = ch.offsetTop + (node ? node.offsetTop : 32);
+      return { ch, y, frac: Math.min(1, Math.max(0, y / tlHeight)) };
     });
   };
   measureNodes();
@@ -98,28 +78,47 @@ document.addEventListener('DOMContentLoaded', () => {
     if (spineFill) spineFill.style.transform = `scaleY(${p.toFixed(4)})`;
     if (spineHead) spineHead.style.transform = `translate3d(-50%, ${beamY.toFixed(1)}px, 0)`;
 
-    let activeId = chapters[0].id;
-    nodeOffsets.forEach(({ id, ch, y }) => {
-      const reached = beamY >= y - 28;
+    nodeOffsets.forEach(({ ch, y }, index) => {
+      const reached = index === 0 ? true : beamY >= y - 28;
       ch.classList.toggle('is-lit', reached);
       if (reached) {
-        activeId = id;
         animateCounters(ch);
       }
     });
-    setActiveIndex(activeId);
   };
+
+  // Initialize opening chapter state
+  updateSpine(0.02);
 
   ScrollTrigger.create({
     trigger: timeline,
-    start: 'top 54%',
-    end: 'bottom 58%',
+    start: 'top top',
+    end: 'bottom 68%',
     scrub: 0.25,
     onRefresh: () => measureNodes(),
     onUpdate: (self) => updateSpine(self.progress)
   });
 
-  // Progressive light & focus reveal for paragraphs, titles, metrics and cards
+  // Subtle parallax depth on full-bleed covers
+  gsap.utils.toArray('.story-cover__media img').forEach((img) => {
+    gsap.fromTo(
+      img,
+      { yPercent: -4, scale: 1.08 },
+      {
+        yPercent: 4,
+        scale: 1.08,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: img.closest('.story-cover'),
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true
+        }
+      }
+    );
+  });
+
+  // Progressive light & focus reveal for titles, paragraphs, metrics and photo grids
   gsap.utils.toArray('.js-story-reveal').forEach((el) => {
     gsap.fromTo(
       el,
@@ -135,8 +134,8 @@ document.addEventListener('DOMContentLoaded', () => {
         ease: 'power2.out',
         scrollTrigger: {
           trigger: el,
-          start: 'top 90%',
-          end: 'top 64%',
+          start: 'top 92%',
+          end: 'top 66%',
           scrub: 0.45
         }
       }
@@ -148,9 +147,13 @@ document.addEventListener('DOMContentLoaded', () => {
     ScrollTrigger.refresh();
   });
 
-  window.addEventListener('resize', () => {
-    measureNodes();
-  }, { passive: true });
+  window.addEventListener(
+    'resize',
+    () => {
+      measureNodes();
+    },
+    { passive: true }
+  );
 });
 
 function initStoryGalleries() {
@@ -214,42 +217,20 @@ function initStoryGalleries() {
   };
 
   galleries.forEach((gallery) => {
-    const stageBtn = gallery.querySelector('.story-gallery__stage');
-    const stageImg = stageBtn?.querySelector('img');
-    const countEl = stageBtn?.querySelector('.story-gallery__count');
-    const thumbs = Array.from(gallery.querySelectorAll('.story-gallery__thumb'));
+    const triggers = Array.from(gallery.querySelectorAll('[data-story-trigger]'));
     const title = gallery.getAttribute('data-gallery-title') || 'RODIN ARCHIVE';
 
-    if (!stageBtn || !stageImg || !thumbs.length) return;
+    if (!triggers.length) return;
 
-    const items = thumbs.map((btn) => ({
+    const items = triggers.map((btn) => ({
       src: btn.getAttribute('data-src') || '',
-      alt: btn.getAttribute('data-alt') || '',
-      pos: btn.getAttribute('data-pos') || 'center'
+      alt: btn.getAttribute('data-alt') || ''
     }));
 
-    let current = 0;
-
-    const selectItem = (idx) => {
-      current = (idx + items.length) % items.length;
-      const item = items[current];
-      stageImg.src = item.src;
-      stageImg.alt = item.alt;
-      stageImg.style.objectPosition = item.pos;
-      if (countEl) countEl.textContent = formatIndex(current, items.length);
-      thumbs.forEach((btn, i) => {
-        const selected = i === current;
-        btn.classList.toggle('is-active', selected);
-        btn.setAttribute('aria-selected', String(selected));
+    triggers.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        openLightbox(items, title, idx, btn);
       });
-    };
-
-    thumbs.forEach((btn, idx) => {
-      btn.addEventListener('click', () => selectItem(idx));
-    });
-
-    stageBtn.addEventListener('click', () => {
-      openLightbox(items, title, current, stageBtn);
     });
   });
 

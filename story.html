@@ -23,8 +23,8 @@
     />
 
     <link rel="stylesheet" href="css/fonts.css" />
-    <link rel="stylesheet" href="css/styles.css?v=20261207i" />
-    <link rel="stylesheet" href="css/story.css?v=20261204a" />
+    <link rel="stylesheet" href="css/styles.css?v=20261209b" />
+    <link rel="stylesheet" href="css/story.css?v=20261209a" />
 
     <script
       src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"
@@ -35,7 +35,7 @@
       defer
     ></script>
     <script src="js/main.js?v=20261207d" defer></script>
-    <script src="js/story.js?v=20261204a" defer></script>
+    <script src="js/story.js?v=20261209a" defer></script>
   </head>
   <body class="story-page">
     <!-- Fixed Header -->
@@ -51,7 +51,7 @@
         </a>
 
         <nav class="main-nav" aria-label="Primary Navigation">
-          <a href="index.html#sc410-gt2" class="nav-link nav-link--primary">CARS</a>
+          <a href="index.html#sc410-gt2" class="nav-link">CARS</a>
           <a
             href="https://www.rodinmotorsport.com/"
             target="_blank"
@@ -103,500 +103,670 @@
         </a>
         <a href="story.html" class="nav-drawer__link">Story</a>
         <a href="log-press.html" class="nav-drawer__link">Media</a>
-        <a href="index.html#contact" class="nav-drawer__link">Careers</a>
-        <a href="index.html#contact" class="nav-drawer__link">Contact</a>
+        <a href="careers.html" class="nav-drawer__link">Careers</a>
+        <a href="contact.html" class="nav-drawer__link">Contact</a>
       </nav>
 
       <div class="nav-drawer__line nav-drawer__line--bottom" aria-hidden="true"></div>
     </div>
 
-    <!-- Side Chapter Progress Index (Desktop >= 1280px) -->
-    <nav class="story-index" id="story-index" aria-label="Story Chapters">
-      <a href="#story-01" class="story-index__item is-active" data-story-link="story-01">
-        <span class="story-index__num">01</span>
-        <span class="story-index__label">Original Thinker</span>
-      </a>
-      <a href="#story-02" class="story-index__item" data-story-link="story-02">
-        <span class="story-index__num">02</span>
-        <span class="story-index__label">Mt Lyford</span>
-      </a>
-      <a href="#story-03" class="story-index__item" data-story-link="story-03">
-        <span class="story-index__num">03</span>
-        <span class="story-index__label">500 Victories</span>
-      </a>
-      <a href="#story-04" class="story-index__item" data-story-link="story-04">
-        <span class="story-index__num">04</span>
-        <span class="story-index__label">Motorsport Dept</span>
-      </a>
-      <a href="#story-05" class="story-index__item" data-story-link="story-05">
-        <span class="story-index__num">05</span>
-        <span class="story-index__label">FZED &amp; FZERO</span>
-      </a>
-    </nav>
-
     <main class="story-main">
-      <!-- Opening Story Hero -->
-      <section class="story-hero" id="story-hero" aria-labelledby="story-page-title">
-        <div class="story-hero__glow" aria-hidden="true"></div>
-
-        <div class="story-hero__inner">
-          <p class="story-hero__eyebrow">RODIN · ORIGIN &amp; LEGACY</p>
-          <h1 class="story-hero__title" id="story-page-title">STORY</h1>
-          <div class="story-hero__chapters" aria-hidden="true">
-            <span>01 — 05</span>
-            <span>NEW ZEALAND · UNITED KINGDOM</span>
-          </div>
-        </div>
-
-        <a href="#story-01" class="story-hero__cue" aria-label="Scroll to Story chapters">
-          <span class="story-hero__cue-line"></span>
-        </a>
-      </section>
-
-      <!-- Illuminated Vertical Spine Timeline -->
-      <section class="story-timeline" id="story-timeline" aria-label="RODIN Story Timeline">
+      <!-- Illuminated Vertical Spine Timeline across full-bleed visuals -->
+      <section class="story-timeline" id="story-timeline" aria-label="RODIN Story">
         <div class="story-spine" id="story-spine" aria-hidden="true">
           <div class="story-spine__track"></div>
           <div class="story-spine__fill" id="story-spine-fill"></div>
           <div class="story-spine__head" id="story-spine-head"></div>
         </div>
 
-        <!-- 01 · THE ORIGINAL THINKER -->
-        <article class="story-chapter js-story-chapter" id="story-01">
-          <div class="story-node" aria-hidden="true">
-            <span class="story-node__core"></span>
-            <span class="story-node__arm story-node__arm--left"></span>
-            <span class="story-node__arm story-node__arm--right"></span>
+        <!-- THE ORIGINAL THINKER -->
+        <article
+          class="story-chapter story-chapter--opening js-story-chapter"
+          id="story-01"
+          data-story-gallery
+          data-gallery-title="THE ORIGINAL THINKER"
+        >
+          <div class="story-cover story-cover--hero">
+            <button
+              type="button"
+              class="story-cover__media story-photo-trigger"
+              data-story-trigger
+              data-src="assets/images/story/01-original-thinker/david-dicker-fzero-manufacturing.jpeg"
+              data-alt="David Dicker inspecting FZERO composite manufacturing"
+              aria-label="Expand photo: David Dicker inspecting FZERO composite manufacturing"
+            >
+              <img
+                src="assets/images/story/01-original-thinker/david-dicker-fzero-manufacturing.jpeg"
+                alt="David Dicker inspecting FZERO composite manufacturing"
+                decoding="async"
+                fetchpriority="high"
+              />
+              <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+            </button>
+            <div class="story-cover__scrim" aria-hidden="true"></div>
+
+            <div class="story-cover__content">
+              <div class="story-cover__col">
+                <h1 class="story-chapter__title">THE ORIGINAL THINKER</h1>
+                <p class="story-chapter__kicker">FOUNDER · DAVID DICKER</p>
+              </div>
+              <div class="story-cover__col">
+                <blockquote class="story-quote">
+                  <p>“If it’s not impossible, I am not interested.”</p>
+                </blockquote>
+              </div>
+            </div>
           </div>
 
-          <div class="story-chapter__col story-chapter__col--meta">
-            <span class="story-chapter__num">01</span>
-            <h2 class="story-chapter__title js-story-reveal">THE ORIGINAL THINKER</h2>
-            <p class="story-chapter__kicker js-story-reveal">FOUNDER · DAVID DICKER</p>
+          <div class="story-band">
+            <div class="story-band__cols">
+              <div class="story-band__text">
+                <p class="story-p js-story-reveal">
+                  Behind RODIN is founder David Dicker, whose approach has always been driven by curiosity and an appetite for engineering challenges.
+                </p>
+                <p class="story-p js-story-reveal">
+                  After decades of success as a technology entrepreneur, he established the venture to design and manufacture high-performance track cars. “If it’s not impossible, I am not interested”, as David Dicker would say. He approaches automotive manufacturing where technical boundaries are constantly pushed, as the ultimate test of human ingenuity, transforming bold concepts into reality.
+                </p>
+                <p class="story-p js-story-reveal">
+                  Free from outside investors and conventional industry playbooks, he built an environment where engineers can test, build, and refine every solution in-house, letting the results on track speak for themselves.
+                </p>
+              </div>
 
-            <blockquote class="story-quote js-story-reveal">
-              <p>“If it’s not impossible, I am not interested”</p>
-            </blockquote>
-
-            <div
-              class="story-gallery js-story-reveal"
-              data-story-gallery
-              data-gallery-title="01 · THE ORIGINAL THINKER"
-            >
-              <button
-                type="button"
-                class="story-gallery__stage"
-                aria-label="Open archive gallery for The Original Thinker"
-              >
-                <img
-                  src="assets/images/story/01-original-thinker/dd.png"
-                  alt="David Dicker alongside a RODIN open-wheel race car"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span class="story-gallery__count">01 / 03</span>
-                <span class="story-gallery__zoom" aria-hidden="true">EXPAND +</span>
-              </button>
-              <div class="story-gallery__thumbs" role="tablist" aria-label="Chapter 01 visuals">
+              <div class="story-diptych js-story-reveal">
                 <button
                   type="button"
-                  class="story-gallery__thumb is-active"
-                  role="tab"
-                  aria-selected="true"
-                  data-src="assets/images/story/01-original-thinker/dd.png"
-                  data-alt="David Dicker alongside a RODIN open-wheel race car"
-                >
-                  <img src="assets/images/story/01-original-thinker/dd.png" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button
-                  type="button"
-                  class="story-gallery__thumb"
-                  role="tab"
-                  aria-selected="false"
+                  class="story-tile story-tile--landscape story-photo-trigger"
+                  data-story-trigger
                   data-src="assets/images/story/01-original-thinker/david-dicker-workshop.jpeg"
                   data-alt="David Dicker inside the RODIN Cars engineering facility"
+                  aria-label="Expand photo: David Dicker inside the RODIN Cars engineering facility"
                 >
-                  <img src="assets/images/story/01-original-thinker/david-dicker-workshop.jpeg" alt="" loading="lazy" decoding="async" />
+                  <img
+                    src="assets/images/story/01-original-thinker/david-dicker-workshop.jpeg"
+                    alt="David Dicker inside the RODIN Cars engineering facility"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
                 </button>
                 <button
                   type="button"
-                  class="story-gallery__thumb"
-                  role="tab"
-                  aria-selected="false"
-                  data-src="assets/images/story/01-original-thinker/david-dicker-fzero-manufacturing.jpeg"
-                  data-alt="David Dicker inspecting FZERO composite manufacturing"
+                  class="story-tile story-tile--landscape story-photo-trigger"
+                  data-story-trigger
+                  data-src="assets/images/story/01-original-thinker/dd.png"
+                  data-alt="David Dicker alongside a RODIN open-wheel race car"
+                  aria-label="Expand photo: David Dicker alongside a RODIN open-wheel race car"
                 >
-                  <img src="assets/images/story/01-original-thinker/david-dicker-fzero-manufacturing.jpeg" alt="" loading="lazy" decoding="async" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="story-chapter__col story-chapter__col--body">
-            <p class="story-p js-story-reveal">
-              Behind RODIN is founder David Dicker, whose approach has always been driven by curiosity and an appetite for engineering challenges.
-            </p>
-            <p class="story-p js-story-reveal">
-              After decades of success as a technology entrepreneur, he established the venture to design and manufacture high-performance track cars. “If it’s not impossible, I am not interested”, as David Dicker would say. He approaches automotive manufacturing where technical boundaries are constantly pushed, as the ultimate test of human ingenuity, transforming bold concepts into reality.
-            </p>
-            <p class="story-p js-story-reveal">
-              Free from outside investors and conventional industry playbooks, he built an environment where engineers can test, build, and refine every solution in-house, letting the results on track speak for themselves.
-            </p>
-          </div>
-        </article>
-
-        <!-- 02 · NOT A COMMON LOCATION (Flipped) -->
-        <article class="story-chapter story-chapter--flip js-story-chapter" id="story-02">
-          <div class="story-node" aria-hidden="true">
-            <span class="story-node__core"></span>
-            <span class="story-node__arm story-node__arm--left"></span>
-            <span class="story-node__arm story-node__arm--right"></span>
-          </div>
-
-          <div class="story-chapter__col story-chapter__col--meta">
-            <span class="story-chapter__num">02</span>
-            <h2 class="story-chapter__title js-story-reveal">NOT A COMMON LOCATION</h2>
-            <p class="story-chapter__kicker js-story-reveal">MT LYFORD · SOUTHERN ALPS · NEW ZEALAND</p>
-
-            <div class="story-metrics js-story-reveal">
-              <div class="story-metric">
-                <span class="story-metric__val" data-count="550">550</span>
-                <span class="story-metric__label">HECTARES</span>
-              </div>
-              <div class="story-metric">
-                <span class="story-metric__val" data-count="900" data-suffix="m">900m</span>
-                <span class="story-metric__label">MAIN STRAIGHT</span>
-              </div>
-              <div class="story-metric">
-                <span class="story-metric__val" data-count="3">3</span>
-                <span class="story-metric__label">TRACK LAYOUTS</span>
-              </div>
-              <div class="story-metric">
-                <span class="story-metric__val">RC.TEN</span>
-                <span class="story-metric__label">V10 · 3D TITANIUM · CNC</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="story-chapter__col story-chapter__col--body">
-            <p class="story-p js-story-reveal">
-              In New Zealand, an ambitious vision took shape. Not just a headquarters, but a purpose-built environment for engineering, manufacturing and testing. A place where ideas could become physical machines, and where no detail was too small to question.
-            </p>
-            <p class="story-p js-story-reveal">
-              Set across 550 hectares beneath the Southern Alps, RODIN’s Mt Lyford headquarters brings the workshop and racetrack together. Pit garaging and three track configurations, from a dedicated handling skid pad to a technical, undulating circuit and a faster layout with a 900-metre straight.
-            </p>
-            <p class="story-p js-story-reveal">
-              The facilities integrate custom engine building, autoclaves for high-spec carbon fibre composite production, and precision CNC machining centres. By consolidating these high-tech capabilities on-site, RODIN can, entirely in-house, prototype, 3D-print complex titanium components among the biggest in the world, and track-test bespoke components like those used in the RC.TEN V10 engine.
-            </p>
-
-            <div
-              class="story-gallery js-story-reveal"
-              data-story-gallery
-              data-gallery-title="02 · NOT A COMMON LOCATION"
-            >
-              <button
-                type="button"
-                class="story-gallery__stage"
-                aria-label="Open archive gallery for Mt Lyford headquarters"
-              >
-                <img
-                  src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-01.webp"
-                  alt="RODIN Mt Lyford headquarters beneath the Southern Alps"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span class="story-gallery__count">01 / 09</span>
-                <span class="story-gallery__zoom" aria-hidden="true">EXPAND +</span>
-              </button>
-              <div class="story-gallery__thumbs" role="tablist" aria-label="Chapter 02 visuals">
-                <button type="button" class="story-gallery__thumb is-active" role="tab" aria-selected="true" data-src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-01.webp" data-alt="RODIN Mt Lyford headquarters beneath the Southern Alps">
-                  <img src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-01.webp" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-13.webp" data-alt="Mt Lyford private circuit and testing grounds">
-                  <img src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-13.webp" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-17.webp" data-alt="Engineering and manufacturing bay at Mt Lyford">
-                  <img src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-17.webp" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/02-not-a-common-location/fzero-manufacturing-01.jpeg" data-alt="FZERO carbon-fibre composite manufacturing">
-                  <img src="assets/images/story/02-not-a-common-location/fzero-manufacturing-01.jpeg" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/02-not-a-common-location/fzero-manufacturing-02.jpeg" data-alt="In-house composite layup and autoclave facility">
-                  <img src="assets/images/story/02-not-a-common-location/fzero-manufacturing-02.jpeg" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/02-not-a-common-location/technology-innovation-02.jpg" data-alt="RODIN 3D titanium additive manufacturing">
-                  <img src="assets/images/story/02-not-a-common-location/technology-innovation-02.jpg" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/02-not-a-common-location/technology-innovation-04.jpg" data-alt="Precision CNC machining centre in New Zealand">
-                  <img src="assets/images/story/02-not-a-common-location/technology-innovation-04.jpg" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/02-not-a-common-location/technology-innovation-06.jpg" data-alt="Bespoke titanium and billet components">
-                  <img src="assets/images/story/02-not-a-common-location/technology-innovation-06.jpg" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/02-not-a-common-location/technology-innovation-07.jpg" data-alt="Custom powertrain and chassis engineering at RODIN">
-                  <img src="assets/images/story/02-not-a-common-location/technology-innovation-07.jpg" alt="" loading="lazy" decoding="async" />
+                  <img
+                    src="assets/images/story/01-original-thinker/dd.png"
+                    alt="David Dicker alongside a RODIN open-wheel race car"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
                 </button>
               </div>
             </div>
           </div>
         </article>
 
-        <!-- 03 · 500 RACE VICTORIES -->
-        <article class="story-chapter js-story-chapter" id="story-03">
+        <!-- NOT A COMMON LOCATION -->
+        <article
+          class="story-chapter js-story-chapter"
+          id="story-02"
+          data-story-gallery
+          data-gallery-title="NOT A COMMON LOCATION"
+        >
           <div class="story-node" aria-hidden="true">
             <span class="story-node__core"></span>
             <span class="story-node__arm story-node__arm--left"></span>
             <span class="story-node__arm story-node__arm--right"></span>
           </div>
 
-          <div class="story-chapter__col story-chapter__col--meta">
-            <span class="story-chapter__num">03</span>
-            <h2 class="story-chapter__title js-story-reveal">500 RACE VICTORIES</h2>
-            <p class="story-chapter__kicker js-story-reveal">CARLIN &rarr; RODIN · 30+ YEARS</p>
+          <div class="story-cover">
+            <button
+              type="button"
+              class="story-cover__media story-photo-trigger"
+              data-story-trigger
+              data-src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-01.webp"
+              data-alt="RODIN Mt Lyford headquarters beneath the Southern Alps"
+              aria-label="Expand photo: RODIN Mt Lyford headquarters beneath the Southern Alps"
+            >
+              <img
+                src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-01.webp"
+                alt="RODIN Mt Lyford headquarters beneath the Southern Alps"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+            </button>
+            <div class="story-cover__scrim" aria-hidden="true"></div>
 
-            <div class="story-metrics story-metrics--tri js-story-reveal">
-              <div class="story-metric">
-                <span class="story-metric__val" data-count="500">500</span>
-                <span class="story-metric__label">RACE VICTORIES</span>
+            <div class="story-cover__content">
+              <div class="story-cover__col">
+                <h2 class="story-chapter__title js-story-reveal">NOT A COMMON LOCATION</h2>
+                <p class="story-chapter__kicker js-story-reveal">MT LYFORD · SOUTHERN ALPS · NEW ZEALAND</p>
               </div>
-              <div class="story-metric">
-                <span class="story-metric__val" data-count="30" data-suffix="+">30+</span>
-                <span class="story-metric__label">CHAMPIONSHIP TITLES</span>
+              <div class="story-cover__col">
+                <div class="story-metrics story-metrics--tri js-story-reveal">
+                  <div class="story-metric">
+                    <span class="story-metric__val" data-count="550">550</span>
+                    <span class="story-metric__label">HECTARES</span>
+                  </div>
+                  <div class="story-metric">
+                    <span class="story-metric__val" data-count="900" data-suffix="m">900m</span>
+                    <span class="story-metric__label">MAIN STRAIGHT</span>
+                  </div>
+                  <div class="story-metric">
+                    <span class="story-metric__val" data-count="3">3</span>
+                    <span class="story-metric__label">TRACK LAYOUTS</span>
+                  </div>
+                </div>
               </div>
-              <div class="story-metric">
-                <span class="story-metric__val" data-count="30" data-suffix="+">30+</span>
-                <span class="story-metric__label">F1 DRIVERS</span>
+            </div>
+          </div>
+
+          <div class="story-band">
+            <div class="story-band__cols story-band__cols--prose">
+              <p class="story-p js-story-reveal">
+                In New Zealand, an ambitious vision took shape. Not just a headquarters, but a purpose-built environment for engineering, manufacturing and testing. A place where ideas could become physical machines, and where no detail was too small to question.
+              </p>
+              <div class="story-band__text">
+                <p class="story-p js-story-reveal">
+                  Set across 550 hectares beneath the Southern Alps, RODIN’s Mt Lyford headquarters brings the workshop and racetrack together. Pit garaging and three track configurations, from a dedicated handling skid pad to a technical, undulating circuit and a faster layout with a 900-metre straight.
+                </p>
+                <p class="story-p js-story-reveal">
+                  The facilities integrate custom engine building, autoclaves for high-spec carbon fibre composite production, and precision CNC machining centres. By consolidating these high-tech capabilities on-site, RODIN can, entirely in-house, prototype, 3D-print complex titanium components among the biggest in the world, and track-test bespoke components like those used in the RC.TEN V10 engine.
+                </p>
               </div>
             </div>
 
-            <ul class="story-roster js-story-reveal" aria-label="Formula 1 alumni drivers">
-              <li>Lando Norris</li>
-              <li>George Russell</li>
-              <li>Carlos Sainz</li>
-              <li>Liam Lawson</li>
-              <li>Daniel Ricciardo</li>
-            </ul>
-          </div>
-
-          <div class="story-chapter__col story-chapter__col--body">
-            <p class="story-p js-story-reveal">
-              While the name has evolved from Carlin to RODIN, over 30 years of competing the team built a formidable reputation across the world of racing, with nearly 500 race victories, more than 30 championship titles and over 30 drivers making their way to Formula 1. Among them? Lando Norris, George Russell, Carlos Sainz, Liam Lawson and Daniel Ricciardo to name only them.
-            </p>
-            <p class="story-p js-story-reveal">
-              Today, that legacy carries under the RODIN name, with the same competitive instinct and ambition to develop the next generation of racing talent.
-            </p>
-
-            <div
-              class="story-gallery js-story-reveal"
-              data-story-gallery
-              data-gallery-title="03 · 500 RACE VICTORIES"
-            >
+            <div class="story-mosaic js-story-reveal">
               <button
                 type="button"
-                class="story-gallery__stage"
-                aria-label="Open archive gallery for 500 Race Victories"
+                class="story-tile story-tile--feature story-photo-trigger"
+                data-story-trigger
+                data-src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-13.webp"
+                data-alt="Mt Lyford private circuit and testing grounds"
+                aria-label="Expand photo: Mt Lyford private circuit and testing grounds"
               >
-                <img
-                  src="assets/images/story/03-500-race-victories/liam-lawson-highlands.jpg"
-                  alt="Liam Lawson driving RODIN single-seater at Highlands"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span class="story-gallery__count">01 / 06</span>
-                <span class="story-gallery__zoom" aria-hidden="true">EXPAND +</span>
+                <img src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-13.webp" alt="Mt Lyford private circuit and testing grounds" loading="lazy" decoding="async" />
+                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
               </button>
-              <div class="story-gallery__thumbs" role="tablist" aria-label="Chapter 03 visuals">
-                <button type="button" class="story-gallery__thumb is-active" role="tab" aria-selected="true" data-src="assets/images/story/03-500-race-victories/liam-lawson-highlands.jpg" data-alt="Liam Lawson driving RODIN single-seater at Highlands">
-                  <img src="assets/images/story/03-500-race-victories/liam-lawson-highlands.jpg" alt="" loading="lazy" decoding="async" />
+              <button
+                type="button"
+                class="story-tile story-photo-trigger"
+                data-story-trigger
+                data-src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-17.webp"
+                data-alt="Engineering and manufacturing bay at Mt Lyford"
+                aria-label="Expand photo: Engineering and manufacturing bay at Mt Lyford"
+              >
+                <img src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-17.webp" alt="Engineering and manufacturing bay at Mt Lyford" loading="lazy" decoding="async" />
+                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+              </button>
+              <button
+                type="button"
+                class="story-tile story-photo-trigger"
+                data-story-trigger
+                data-src="assets/images/story/02-not-a-common-location/fzero-manufacturing-01.jpeg"
+                data-alt="FZERO carbon-fibre composite manufacturing"
+                aria-label="Expand photo: FZERO carbon-fibre composite manufacturing"
+              >
+                <img src="assets/images/story/02-not-a-common-location/fzero-manufacturing-01.jpeg" alt="FZERO carbon-fibre composite manufacturing" loading="lazy" decoding="async" />
+                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+              </button>
+              <button
+                type="button"
+                class="story-tile story-photo-trigger"
+                data-story-trigger
+                data-src="assets/images/story/02-not-a-common-location/fzero-manufacturing-02.jpeg"
+                data-alt="In-house composite layup and autoclave facility"
+                aria-label="Expand photo: In-house composite layup and autoclave facility"
+              >
+                <img src="assets/images/story/02-not-a-common-location/fzero-manufacturing-02.jpeg" alt="In-house composite layup and autoclave facility" loading="lazy" decoding="async" />
+                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+              </button>
+              <button
+                type="button"
+                class="story-tile story-photo-trigger"
+                data-story-trigger
+                data-src="assets/images/story/02-not-a-common-location/technology-innovation-02.jpg"
+                data-alt="RODIN 3D titanium additive manufacturing"
+                aria-label="Expand photo: RODIN 3D titanium additive manufacturing"
+              >
+                <img src="assets/images/story/02-not-a-common-location/technology-innovation-02.jpg" alt="RODIN 3D titanium additive manufacturing" loading="lazy" decoding="async" />
+                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+              </button>
+              <button
+                type="button"
+                class="story-tile story-photo-trigger"
+                data-story-trigger
+                data-src="assets/images/story/02-not-a-common-location/technology-innovation-04.jpg"
+                data-alt="Precision CNC machining centre in New Zealand"
+                aria-label="Expand photo: Precision CNC machining centre in New Zealand"
+              >
+                <img src="assets/images/story/02-not-a-common-location/technology-innovation-04.jpg" alt="Precision CNC machining centre in New Zealand" loading="lazy" decoding="async" />
+                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+              </button>
+              <button
+                type="button"
+                class="story-tile story-photo-trigger"
+                data-story-trigger
+                data-src="assets/images/story/02-not-a-common-location/technology-innovation-06.jpg"
+                data-alt="Bespoke titanium and billet components"
+                aria-label="Expand photo: Bespoke titanium and billet components"
+              >
+                <img src="assets/images/story/02-not-a-common-location/technology-innovation-06.jpg" alt="Bespoke titanium and billet components" loading="lazy" decoding="async" />
+                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+              </button>
+              <button
+                type="button"
+                class="story-tile story-photo-trigger"
+                data-story-trigger
+                data-src="assets/images/story/02-not-a-common-location/technology-innovation-07.jpg"
+                data-alt="Custom powertrain and chassis engineering at RODIN"
+                aria-label="Expand photo: Custom powertrain and chassis engineering at RODIN"
+              >
+                <img src="assets/images/story/02-not-a-common-location/technology-innovation-07.jpg" alt="Custom powertrain and chassis engineering at RODIN" loading="lazy" decoding="async" />
+                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 500 RACE VICTORIES -->
+        <article
+          class="story-chapter js-story-chapter"
+          id="story-03"
+          data-story-gallery
+          data-gallery-title="500 RACE VICTORIES"
+        >
+          <div class="story-node" aria-hidden="true">
+            <span class="story-node__core"></span>
+            <span class="story-node__arm story-node__arm--left"></span>
+            <span class="story-node__arm story-node__arm--right"></span>
+          </div>
+
+          <div class="story-split">
+            <button
+              type="button"
+              class="story-split__media story-photo-trigger"
+              data-story-trigger
+              data-src="assets/images/story/03-500-race-victories/liam-lawson-highlands.jpg"
+              data-alt="Liam Lawson driving RODIN single-seater at Highlands"
+              aria-label="Expand photo: Liam Lawson driving RODIN single-seater at Highlands"
+            >
+              <img
+                src="assets/images/story/03-500-race-victories/liam-lawson-highlands.jpg"
+                alt="Liam Lawson driving RODIN single-seater at Highlands"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+            </button>
+
+            <div class="story-split__body">
+              <h2 class="story-chapter__title js-story-reveal">500 RACE VICTORIES</h2>
+              <p class="story-chapter__kicker js-story-reveal">CARLIN &rarr; RODIN · 30+ YEARS</p>
+
+              <p class="story-p js-story-reveal">
+                While the name has evolved from Carlin to RODIN, over 30 years of competing the team built a formidable reputation across the world of racing, with nearly 500 race victories, more than 30 championship titles and over 30 drivers making their way to Formula 1. Among them? Lando Norris, George Russell, Carlos Sainz, Liam Lawson and Daniel Ricciardo to name only them.
+              </p>
+              <p class="story-p js-story-reveal">
+                Today, that legacy carries under the RODIN name, with the same competitive instinct and ambition to develop the next generation of racing talent.
+              </p>
+
+              <div class="story-metrics story-metrics--tri js-story-reveal">
+                <div class="story-metric">
+                  <span class="story-metric__val" data-count="500">500</span>
+                  <span class="story-metric__label">RACE VICTORIES</span>
+                </div>
+                <div class="story-metric">
+                  <span class="story-metric__val" data-count="30" data-suffix="+">30+</span>
+                  <span class="story-metric__label">CHAMPIONSHIP TITLES</span>
+                </div>
+                <div class="story-metric">
+                  <span class="story-metric__val" data-count="30" data-suffix="+">30+</span>
+                  <span class="story-metric__label">F1 DRIVERS</span>
+                </div>
+              </div>
+
+              <ul class="story-roster js-story-reveal" aria-label="Formula 1 alumni drivers">
+                <li>Lando Norris</li>
+                <li>George Russell</li>
+                <li>Carlos Sainz</li>
+                <li>Liam Lawson</li>
+                <li>Daniel Ricciardo</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="story-band">
+            <div class="story-grid story-grid--racing js-story-reveal">
+              <button
+                type="button"
+                class="story-tile story-tile--wide story-photo-trigger"
+                data-story-trigger
+                data-src="assets/images/story/03-500-race-victories/liam-lawson-01.jpg"
+                data-alt="Liam Lawson with RODIN Motorsport track program"
+                aria-label="Expand photo: Liam Lawson with RODIN Motorsport track program"
+              >
+                <img src="assets/images/story/03-500-race-victories/liam-lawson-01.jpg" alt="Liam Lawson with RODIN Motorsport track program" loading="lazy" decoding="async" />
+                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+              </button>
+              <button
+                type="button"
+                class="story-tile story-tile--wide story-photo-trigger"
+                data-story-trigger
+                data-src="assets/images/story/03-500-race-victories/louis-sharp-barcelona.jpg"
+                data-alt="Louis Sharp during Barcelona pre-season testing with RODIN"
+                aria-label="Expand photo: Louis Sharp during Barcelona pre-season testing with RODIN"
+              >
+                <img src="assets/images/story/03-500-race-victories/louis-sharp-barcelona.jpg" alt="Louis Sharp during Barcelona pre-season testing with RODIN" loading="lazy" decoding="async" />
+                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+              </button>
+              <button
+                type="button"
+                class="story-tile story-photo-trigger"
+                data-story-trigger
+                data-src="assets/images/story/03-500-race-victories/liam-lawson-02.jpg"
+                data-alt="Liam Lawson in cockpit during RODIN testing"
+                aria-label="Expand photo: Liam Lawson in cockpit during RODIN testing"
+              >
+                <img src="assets/images/story/03-500-race-victories/liam-lawson-02.jpg" alt="Liam Lawson in cockpit during RODIN testing" loading="lazy" decoding="async" />
+                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+              </button>
+              <button
+                type="button"
+                class="story-tile story-photo-trigger"
+                data-story-trigger
+                data-src="assets/images/story/03-500-race-victories/liam-lawson-visit.jpeg"
+                data-alt="Liam Lawson visiting RODIN headquarters"
+                aria-label="Expand photo: Liam Lawson visiting RODIN headquarters"
+              >
+                <img src="assets/images/story/03-500-race-victories/liam-lawson-visit.jpeg" alt="Liam Lawson visiting RODIN headquarters" loading="lazy" decoding="async" />
+                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+              </button>
+              <button
+                type="button"
+                class="story-tile story-photo-trigger"
+                data-story-trigger
+                data-src="assets/images/story/03-500-race-victories/louis-sharp-01.jpg"
+                data-alt="RODIN Motorsport driver Louis Sharp"
+                aria-label="Expand photo: RODIN Motorsport driver Louis Sharp"
+              >
+                <img src="assets/images/story/03-500-race-victories/louis-sharp-01.jpg" alt="RODIN Motorsport driver Louis Sharp" loading="lazy" decoding="async" />
+                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- THE MOTORSPORT DEPARTMENT -->
+        <article
+          class="story-chapter js-story-chapter"
+          id="story-04"
+          data-story-gallery
+          data-gallery-title="THE MOTORSPORT DEPARTMENT"
+        >
+          <div class="story-node" aria-hidden="true">
+            <span class="story-node__core"></span>
+            <span class="story-node__arm story-node__arm--left"></span>
+            <span class="story-node__arm story-node__arm--right"></span>
+          </div>
+
+          <div class="story-cover story-cover--panoramic">
+            <button
+              type="button"
+              class="story-cover__media story-photo-trigger"
+              data-story-trigger
+              data-src="assets/images/story/04-motorsport-department/m1.png"
+              data-alt="RODIN Motorsport #24 single-seater and engineering crew in pitlane"
+              aria-label="Expand photo: RODIN Motorsport #24 single-seater and engineering crew in pitlane"
+            >
+              <img
+                src="assets/images/story/04-motorsport-department/m1.png"
+                alt="RODIN Motorsport #24 single-seater and engineering crew in pitlane"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+            </button>
+            <div class="story-cover__scrim" aria-hidden="true"></div>
+
+            <div class="story-cover__content">
+              <div class="story-cover__col">
+                <h2 class="story-chapter__title js-story-reveal">THE MOTORSPORT DEPARTMENT</h2>
+                <p class="story-chapter__kicker js-story-reveal">UNITED KINGDOM · DRIVER PERFORMANCE CENTRE</p>
+              </div>
+              <div class="story-cover__col"></div>
+            </div>
+          </div>
+
+          <div class="story-band">
+            <div class="story-band__cols">
+              <div class="story-band__text">
+                <p class="story-p js-story-reveal">
+                  RODIN is also located in the United Kingdom with its motorsport department. A place where our team, engineers and drivers come together.
+                </p>
+                <p class="story-p js-story-reveal">
+                  Of course, performance starts long before race day. Thanks to our dedicated Driver Performance Centre providing advanced simulation through our Dynisma DMG-1 Motion Simulator, physical conditioning, coaching and data analysis, our drivers are given the best tools and environment to sharpen their skills.
+                </p>
+
+                <div class="story-spec-card js-story-reveal">
+                  <div class="story-spec-card__row">
+                    <span>SIMULATOR</span>
+                    <strong>DYNISMA DMG-1 MOTION</strong>
+                  </div>
+                  <div class="story-spec-card__row">
+                    <span>PROGRAMME</span>
+                    <strong>CONDITIONING &amp; COACHING</strong>
+                  </div>
+                  <div class="story-spec-card__row">
+                    <span>TELEMETRY</span>
+                    <strong>DATA ANALYSIS</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="story-portraits js-story-reveal">
+                <button
+                  type="button"
+                  class="story-tile story-tile--portrait story-photo-trigger"
+                  data-story-trigger
+                  data-src="assets/images/story/04-motorsport-department/m2.png"
+                  data-alt="RODIN Motorsport UK Driver Performance Centre preparation"
+                  data-pos="center 20%"
+                  aria-label="Expand photo: RODIN Motorsport UK Driver Performance Centre preparation"
+                >
+                  <img
+                    src="assets/images/story/04-motorsport-department/m2.png"
+                    alt="RODIN Motorsport UK Driver Performance Centre preparation"
+                    style="object-position: center 20%;"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
                 </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/03-500-race-victories/liam-lawson-01.jpg" data-alt="Liam Lawson with RODIN Motorsport track program">
-                  <img src="assets/images/story/03-500-race-victories/liam-lawson-01.jpg" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/03-500-race-victories/liam-lawson-02.jpg" data-alt="Liam Lawson in cockpit during RODIN testing">
-                  <img src="assets/images/story/03-500-race-victories/liam-lawson-02.jpg" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/03-500-race-victories/liam-lawson-visit.jpeg" data-alt="Liam Lawson visiting RODIN headquarters">
-                  <img src="assets/images/story/03-500-race-victories/liam-lawson-visit.jpeg" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/03-500-race-victories/louis-sharp-01.jpg" data-alt="RODIN Motorsport driver Louis Sharp">
-                  <img src="assets/images/story/03-500-race-victories/louis-sharp-01.jpg" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/03-500-race-victories/louis-sharp-barcelona.jpg" data-alt="Louis Sharp during Barcelona pre-season testing with RODIN">
-                  <img src="assets/images/story/03-500-race-victories/louis-sharp-barcelona.jpg" alt="" loading="lazy" decoding="async" />
+                <button
+                  type="button"
+                  class="story-tile story-tile--portrait story-photo-trigger"
+                  data-story-trigger
+                  data-src="assets/images/story/04-motorsport-department/m3.png"
+                  data-alt="RODIN Motorsport telemetry and coaching session"
+                  data-pos="center 20%"
+                  aria-label="Expand photo: RODIN Motorsport telemetry and coaching session"
+                >
+                  <img
+                    src="assets/images/story/04-motorsport-department/m3.png"
+                    alt="RODIN Motorsport telemetry and coaching session"
+                    style="object-position: center 20%;"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
                 </button>
               </div>
             </div>
           </div>
         </article>
 
-        <!-- 04 · THE MOTORSPORT DEPARTMENT (Flipped) -->
-        <article class="story-chapter story-chapter--flip js-story-chapter" id="story-04">
+        <!-- NOT OUR FIRST TRY -->
+        <article
+          class="story-chapter js-story-chapter"
+          id="story-05"
+          data-story-gallery
+          data-gallery-title="NOT OUR FIRST TRY"
+        >
           <div class="story-node" aria-hidden="true">
             <span class="story-node__core"></span>
             <span class="story-node__arm story-node__arm--left"></span>
             <span class="story-node__arm story-node__arm--right"></span>
           </div>
 
-          <div class="story-chapter__col story-chapter__col--meta">
-            <span class="story-chapter__num">04</span>
-            <h2 class="story-chapter__title js-story-reveal">THE MOTORSPORT DEPARTMENT</h2>
-            <p class="story-chapter__kicker js-story-reveal">UNITED KINGDOM · DRIVER PERFORMANCE CENTRE</p>
+          <div class="story-cover">
+            <button
+              type="button"
+              class="story-cover__media story-photo-trigger"
+              data-story-trigger
+              data-src="assets/images/story/05-not-our-first-try/fzero-mt-lyford-22.jpg"
+              data-alt="RODIN FZERO testing on track at Mt Lyford"
+              aria-label="Expand photo: RODIN FZERO testing on track at Mt Lyford"
+            >
+              <img
+                src="assets/images/story/05-not-our-first-try/fzero-mt-lyford-22.jpg"
+                alt="RODIN FZERO testing on track at Mt Lyford"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+            </button>
+            <div class="story-cover__scrim" aria-hidden="true"></div>
 
-            <div class="story-spec-card js-story-reveal">
-              <div class="story-spec-card__row">
-                <span>SIMULATOR</span>
-                <strong>DYNISMA DMG-1 MOTION</strong>
+            <div class="story-cover__content">
+              <div class="story-cover__col">
+                <h2 class="story-chapter__title js-story-reveal">NOT OUR FIRST TRY</h2>
+                <p class="story-chapter__kicker js-story-reveal">2016 FZED &rarr; 2022 RODIN FZERO</p>
               </div>
-              <div class="story-spec-card__row">
-                <span>PROGRAMME</span>
-                <strong>CONDITIONING &amp; COACHING</strong>
-              </div>
-              <div class="story-spec-card__row">
-                <span>TELEMETRY</span>
-                <strong>DATA ANALYSIS</strong>
+              <div class="story-cover__col">
+                <div class="story-lineage js-story-reveal">
+                  <div class="story-lineage__card">
+                    <span class="story-lineage__year">2016</span>
+                    <strong class="story-lineage__name">FZED</strong>
+                    <span class="story-lineage__spec">675 HP · COSWORTH · CARBON-COMPOSITE</span>
+                  </div>
+                  <div class="story-lineage__card">
+                    <span class="story-lineage__year">2022</span>
+                    <strong class="story-lineage__name">RODIN FZERO</strong>
+                    <span class="story-lineage__spec">1,000+ HP · TWIN-TURBO V10 · ZERO-RESTRICTIONS</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="story-chapter__col story-chapter__col--body">
-            <p class="story-p js-story-reveal">
-              RODIN is also located in the United Kingdom with its motorsport department. A place where our team, engineers and drivers come together.
-            </p>
-            <p class="story-p js-story-reveal">
-              Of course, performance starts long before race day. Thanks to our dedicated Driver Performance Centre providing advanced simulation through our Dynisma DMG-1 Motion Simulator, physical conditioning, coaching and data analysis, our drivers are given the best tools and environment to sharpen their skills.
-            </p>
+          <div class="story-band">
+            <div class="story-band__cols story-band__cols--prose">
+              <p class="story-p js-story-reveal">
+                First, in 2016, we took a Lotus T125 and perfected it into a 675-horsepower track weapon that gives purists a true Formula 1-level experience without the crushing complexity of a Grand Prix pit crew. That project taught us how to seamlessly blend carbon-composite chassis dynamics with high-revving Cosworth power, building the perfect foundation for our next chapter.
+              </p>
+              <div class="story-band__text">
+                <p class="story-p story-p--accent js-story-reveal">
+                  We named it the FZED.
+                </p>
+                <p class="story-p js-story-reveal">
+                  Then, we picked up a pen and started sketching our next idea. We took every lesson from the FZED and poured them into the RODIN FZERO, presented in 2022 as a zero-restrictions hypercar built entirely in-house and featuring our own twin-turbo V10 engine, producing over 1,000 horsepower and generating staggering aerodynamic downforce.
+                </p>
+              </div>
+            </div>
 
-            <div
-              class="story-gallery js-story-reveal"
-              data-story-gallery
-              data-gallery-title="04 · THE MOTORSPORT DEPARTMENT"
+            <button
+              type="button"
+              class="story-tile story-tile--panoramic story-photo-trigger js-story-reveal"
+              data-story-trigger
+              data-src="assets/images/story/05-not-our-first-try/fzed-profile.png"
+              data-alt="RODIN FZED carbon-composite single-seater side profile in New Zealand"
+              aria-label="Expand photo: RODIN FZED carbon-composite single-seater side profile in New Zealand"
             >
+              <img
+                src="assets/images/story/05-not-our-first-try/fzed-profile.png"
+                alt="RODIN FZED carbon-composite single-seater side profile in New Zealand"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+            </button>
+
+            <div class="story-asymmetric js-story-reveal">
               <button
                 type="button"
-                class="story-gallery__stage"
-                aria-label="Open archive gallery for The Motorsport Department"
+                class="story-tile story-tile--engine story-photo-trigger"
+                data-story-trigger
+                data-src="assets/images/story/05-not-our-first-try/rc-ten-engine.jpg"
+                data-alt="RODIN RC.TEN twin-turbo V10 engine built in-house"
+                aria-label="Expand photo: RODIN RC.TEN twin-turbo V10 engine built in-house"
               >
-                <img
-                  src="assets/images/story/04-motorsport-department/m1.png"
-                  alt="RODIN Motorsport #24 single-seater and engineering crew in pitlane"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span class="story-gallery__count">01 / 03</span>
-                <span class="story-gallery__zoom" aria-hidden="true">EXPAND +</span>
+                <img src="assets/images/story/05-not-our-first-try/rc-ten-engine.jpg" alt="RODIN RC.TEN twin-turbo V10 engine built in-house" loading="lazy" decoding="async" />
+                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
               </button>
-              <div class="story-gallery__thumbs" role="tablist" aria-label="Chapter 04 visuals">
-                <button type="button" class="story-gallery__thumb is-active" role="tab" aria-selected="true" data-src="assets/images/story/04-motorsport-department/m1.png" data-alt="RODIN Motorsport #24 single-seater and engineering crew in pitlane">
-                  <img src="assets/images/story/04-motorsport-department/m1.png" alt="" loading="lazy" decoding="async" />
+
+              <div class="story-asymmetric__quad">
+                <button
+                  type="button"
+                  class="story-tile story-photo-trigger"
+                  data-story-trigger
+                  data-src="assets/images/story/05-not-our-first-try/fzero-hypercar.jpg"
+                  data-alt="RODIN FZERO zero-restrictions V10 hypercar"
+                  aria-label="Expand photo: RODIN FZERO zero-restrictions V10 hypercar"
+                >
+                  <img src="assets/images/story/05-not-our-first-try/fzero-hypercar.jpg" alt="RODIN FZERO zero-restrictions V10 hypercar" loading="lazy" decoding="async" />
+                  <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
                 </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/04-motorsport-department/m2.png" data-alt="RODIN Motorsport UK Driver Performance Centre preparation" data-pos="center 22%">
-                  <img src="assets/images/story/04-motorsport-department/m2.png" alt="" loading="lazy" decoding="async" />
+                <button
+                  type="button"
+                  class="story-tile story-photo-trigger"
+                  data-story-trigger
+                  data-src="assets/images/story/05-not-our-first-try/fzed-fzero-engineers.jpg"
+                  data-alt="RODIN engineers working on FZED and FZERO chassis"
+                  aria-label="Expand photo: RODIN engineers working on FZED and FZERO chassis"
+                >
+                  <img src="assets/images/story/05-not-our-first-try/fzed-fzero-engineers.jpg" alt="RODIN engineers working on FZED and FZERO chassis" loading="lazy" decoding="async" />
+                  <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
                 </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/04-motorsport-department/m3.png" data-alt="RODIN Motorsport telemetry and coaching session" data-pos="center 22%">
-                  <img src="assets/images/story/04-motorsport-department/m3.png" alt="" loading="lazy" decoding="async" />
+                <button
+                  type="button"
+                  class="story-tile story-photo-trigger"
+                  data-story-trigger
+                  data-src="assets/images/story/05-not-our-first-try/fzed-track-04.jpg"
+                  data-alt="RODIN FZED in motion on track"
+                  aria-label="Expand photo: RODIN FZED in motion on track"
+                >
+                  <img src="assets/images/story/05-not-our-first-try/fzed-track-04.jpg" alt="RODIN FZED in motion on track" loading="lazy" decoding="async" />
+                  <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+                </button>
+                <button
+                  type="button"
+                  class="story-tile story-photo-trigger"
+                  data-story-trigger
+                  data-src="assets/images/story/05-not-our-first-try/fzed-static-13.jpg"
+                  data-alt="RODIN FZED carbon bodywork static detail"
+                  aria-label="Expand photo: RODIN FZED carbon bodywork static detail"
+                >
+                  <img src="assets/images/story/05-not-our-first-try/fzed-static-13.jpg" alt="RODIN FZED carbon bodywork static detail" loading="lazy" decoding="async" />
+                  <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
                 </button>
               </div>
             </div>
-          </div>
-        </article>
-
-        <!-- 05 · NOT OUR FIRST TRY -->
-        <article class="story-chapter js-story-chapter" id="story-05">
-          <div class="story-node" aria-hidden="true">
-            <span class="story-node__core"></span>
-            <span class="story-node__arm story-node__arm--left"></span>
-            <span class="story-node__arm story-node__arm--right"></span>
-          </div>
-
-          <div class="story-chapter__col story-chapter__col--meta">
-            <span class="story-chapter__num">05</span>
-            <h2 class="story-chapter__title js-story-reveal">NOT OUR FIRST TRY</h2>
-            <p class="story-chapter__kicker js-story-reveal">2016 FZED &rarr; 2022 RODIN FZERO</p>
-
-            <div class="story-lineage js-story-reveal">
-              <div class="story-lineage__card">
-                <span class="story-lineage__year">2016</span>
-                <strong class="story-lineage__name">FZED</strong>
-                <span class="story-lineage__spec">675 HP · COSWORTH · CARBON-COMPOSITE</span>
-              </div>
-              <div class="story-lineage__card">
-                <span class="story-lineage__year">2022</span>
-                <strong class="story-lineage__name">RODIN FZERO</strong>
-                <span class="story-lineage__spec">1,000+ HP · TWIN-TURBO V10 · ZERO-RESTRICTIONS</span>
-              </div>
-            </div>
-
-            <div
-              class="story-gallery story-gallery--wide js-story-reveal"
-              data-story-gallery
-              data-gallery-title="05 · NOT OUR FIRST TRY"
-            >
-              <button
-                type="button"
-                class="story-gallery__stage"
-                aria-label="Open archive gallery for FZED and FZERO"
-              >
-                <img
-                  src="assets/images/story/05-not-our-first-try/fzed-profile.png"
-                  alt="RODIN FZED carbon-composite single-seater side profile in New Zealand"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span class="story-gallery__count">01 / 08</span>
-                <span class="story-gallery__zoom" aria-hidden="true">EXPAND +</span>
-              </button>
-              <div class="story-gallery__thumbs" role="tablist" aria-label="Chapter 05 visuals">
-                <button type="button" class="story-gallery__thumb is-active" role="tab" aria-selected="true" data-src="assets/images/story/05-not-our-first-try/fzed-profile.png" data-alt="RODIN FZED carbon-composite single-seater side profile in New Zealand">
-                  <img src="assets/images/story/05-not-our-first-try/fzed-profile.png" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/05-not-our-first-try/fzero-hypercar.jpg" data-alt="RODIN FZERO zero-restrictions V10 hypercar">
-                  <img src="assets/images/story/05-not-our-first-try/fzero-hypercar.jpg" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/05-not-our-first-try/rc-ten-engine.jpg" data-alt="RODIN RC.TEN twin-turbo V10 engine built in-house">
-                  <img src="assets/images/story/05-not-our-first-try/rc-ten-engine.jpg" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/05-not-our-first-try/fzero-mt-lyford-22.jpg" data-alt="RODIN FZERO testing on track at Mt Lyford">
-                  <img src="assets/images/story/05-not-our-first-try/fzero-mt-lyford-22.jpg" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/05-not-our-first-try/fzero-mt-lyford-16.jpg" data-alt="RODIN FZERO high-speed circuit shakedown">
-                  <img src="assets/images/story/05-not-our-first-try/fzero-mt-lyford-16.jpg" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/05-not-our-first-try/fzed-fzero-engineers.jpg" data-alt="RODIN engineers working on FZED and FZERO chassis">
-                  <img src="assets/images/story/05-not-our-first-try/fzed-fzero-engineers.jpg" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/05-not-our-first-try/fzed-track-04.jpg" data-alt="RODIN FZED in motion on track">
-                  <img src="assets/images/story/05-not-our-first-try/fzed-track-04.jpg" alt="" loading="lazy" decoding="async" />
-                </button>
-                <button type="button" class="story-gallery__thumb" role="tab" aria-selected="false" data-src="assets/images/story/05-not-our-first-try/fzed-static-13.jpg" data-alt="RODIN FZED carbon bodywork static detail">
-                  <img src="assets/images/story/05-not-our-first-try/fzed-static-13.jpg" alt="" loading="lazy" decoding="async" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="story-chapter__col story-chapter__col--body">
-            <p class="story-p js-story-reveal">
-              First, in 2016, we took a Lotus T125 and perfected it into a 675-horsepower track weapon that gives purists a true Formula 1-level experience without the crushing complexity of a Grand Prix pit crew. That project taught us how to seamlessly blend carbon-composite chassis dynamics with high-revving Cosworth power, building the perfect foundation for our next chapter.
-            </p>
-            <p class="story-p story-p--accent js-story-reveal">
-              We named it the FZED.
-            </p>
-            <p class="story-p js-story-reveal">
-              Then, we picked up a pen and started sketching our next idea. We took every lesson from the FZED and poured them into the RODIN FZERO, presented in 2022 as a zero-restrictions hypercar built entirely in-house and featuring our own twin-turbo V10 engine, producing over 1,000 horsepower and generating staggering aerodynamic downforce.
-            </p>
           </div>
         </article>
       </section>
 
       <!-- Final Convergence Block -->
-      <section class="story-finale js-story-reveal" id="story-finale" aria-label="Next Chapter SC410 / GT2">
+      <section class="story-finale js-story-reveal" id="story-finale" aria-label="A New Area — Cars">
         <div class="story-finale__node" aria-hidden="true"></div>
-        <p class="story-finale__eyebrow">THE NEXT ERA</p>
-        <h2 class="story-finale__title">SC410 / GT2</h2>
-        <div class="story-finale__actions">
-          <a href="index.html#sc410-gt2" class="story-btn story-btn--primary">EXPLORE SC410 / GT2</a>
-          <a href="index.html#create-your-own" class="story-btn story-btn--ghost">CONFIGURE YOUR OWN</a>
-        </div>
+        <h2 class="story-finale__title">
+          <a href="index.html#sc410-gt2" class="story-finale__link">A NEW AREA</a>
+        </h2>
       </section>
 
       <!-- Story Lightbox Modal -->
@@ -612,7 +782,7 @@
         <div class="story-lightbox__backdrop" data-lightbox-close></div>
         <div class="story-lightbox__dialog">
           <div class="story-lightbox__bar">
-            <span class="story-lightbox__title" id="story-lightbox-title">01 · ARCHIVE</span>
+            <span class="story-lightbox__title" id="story-lightbox-title">RODIN ARCHIVE</span>
             <div class="story-lightbox__controls">
               <span class="story-lightbox__counter" id="story-lightbox-counter">01 / 03</span>
               <button type="button" class="story-lightbox__btn" id="story-lightbox-prev" aria-label="Previous image">&larr;</button>
@@ -632,7 +802,7 @@
     <footer class="site-footer" id="footer">
       <div class="footer-inner">
         <p class="footer-copy">
-          © RODIN MOTORSPORT MANUFACTURE. ALL RIGHTS RESERVED.
+          © RODIN. ALL RIGHTS RESERVED.
         </p>
 
         <div class="footer-right">
@@ -661,7 +831,7 @@
 
           <div class="footer-social" aria-label="Social Media">
             <a
-              href="https://www.instagram.com/"
+              href="https://www.instagram.com/rodincarsofficial/"
               target="_blank"
               rel="noopener noreferrer"
               class="footer-social__link"
@@ -674,7 +844,7 @@
               </svg>
             </a>
             <a
-              href="https://www.youtube.com/"
+              href="https://www.youtube.com/@RodinCars"
               target="_blank"
               rel="noopener noreferrer"
               class="footer-social__link"
@@ -683,6 +853,41 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="2" y="5" width="20" height="14" rx="4"></rect>
                 <polygon points="10,9.2 15.8,12 10,14.8" fill="currentColor" stroke="none"></polygon>
+              </svg>
+            </a>
+            <a
+              href="https://www.facebook.com/rodincars/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on Facebook"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+              </svg>
+            </a>
+            <a
+              href="https://www.linkedin.com/company/rodin-cars"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on LinkedIn"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                <rect x="2" y="9" width="4" height="12"></rect>
+                <circle cx="4" cy="4" r="2"></circle>
+              </svg>
+            </a>
+            <a
+              href="https://x.com/RodinCars"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on X"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
               </svg>
             </a>
           </div>

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RODIN Cars — Careers</title>
+    <meta
+      name="description"
+      content="Careers at RODIN Motorsport: apply via open vacancies or submit a speculative application. Nearly 500 race victories across FIA Formula 2, Formula 3, FREC, GB3, British F4, F1 Academy and British GT."
+    />
+    <meta property="og:title" content="RODIN Cars — Careers" />
+    <meta
+      property="og:description"
+      content="Apply to work at RODIN Motorsport via open vacancies applications, or contacting us via careers@rodinmotorsport.com."
+    />
+    <meta property="og:type" content="website" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/styles.css?v=20261209b" />
+    <link rel="stylesheet" href="css/careers.css?v=20261209a" />
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"
+      defer
+    ></script>
+    <script src="js/main.js?v=20261207d" defer></script>
+    <script src="js/careers.js?v=20261209a" defer></script>
+  </head>
+  <body class="careers-page">
+    <!-- Fixed Header -->
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <a href="index.html" class="brand-logo" aria-label="RODIN Home">
+          <img
+            src="assets/svg/rodin-logo-champagne.svg"
+            alt="RODIN"
+            width="136"
+            height="22"
+          />
+        </a>
+
+        <nav class="main-nav" aria-label="Primary Navigation">
+          <a href="index.html#sc410-gt2" class="nav-link">CARS</a>
+          <a
+            href="https://www.rodinmotorsport.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="nav-link"
+          >
+            MOTORSPORT
+          </a>
+          <a href="story.html" class="nav-link">STORY</a>
+        </nav>
+
+        <button
+          type="button"
+          class="menu-btn"
+          id="menu-toggle"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="nav-drawer"
+        >
+          <span class="menu-btn__line menu-btn__line--top"></span>
+          <span class="menu-btn__line menu-btn__line--bottom"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Fullscreen Burger Menu -->
+    <div class="nav-drawer" id="nav-drawer" aria-hidden="true">
+      <div class="nav-drawer__line nav-drawer__line--top" aria-hidden="true"></div>
+
+      <button
+        type="button"
+        class="nav-drawer__close"
+        id="menu-close"
+        aria-label="Close navigation menu"
+      >
+        &times;
+      </button>
+
+      <nav class="nav-drawer__nav" aria-label="Menu">
+        <a href="index.html" class="nav-drawer__link">Home</a>
+        <a href="index.html#sc410-gt2" class="nav-drawer__link">Cars</a>
+        <a
+          href="https://www.rodinmotorsport.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="nav-drawer__link"
+        >
+          Motorsports
+        </a>
+        <a href="story.html" class="nav-drawer__link">Story</a>
+        <a href="log-press.html" class="nav-drawer__link">Media</a>
+        <a href="careers.html" class="nav-drawer__link">Careers</a>
+        <a href="contact.html" class="nav-drawer__link">Contact</a>
+      </nav>
+
+      <div class="nav-drawer__line nav-drawer__line--bottom" aria-hidden="true"></div>
+    </div>
+
+    <main class="careers-main">
+      <!-- 1. Fullscreen Hero -->
+      <section class="careers-hero" aria-labelledby="careers-title">
+        <div class="careers-hero__media" aria-hidden="true">
+          <img
+            src="assets/images/story/04-motorsport-department/m1.png"
+            alt=""
+            decoding="async"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="careers-hero__scrim" aria-hidden="true"></div>
+
+        <div class="careers-hero__inner">
+          <p class="careers-eyebrow">RODIN MOTORSPORT · FARNHAM, UNITED KINGDOM</p>
+          <h1 class="careers-hero__title" id="careers-title">CAREERS</h1>
+          <p class="careers-hero__lead">
+            Apply to work at RODIN Motorsport via open vacancies applications, or contacting us via the information below.
+          </p>
+          <div class="careers-hero__actions">
+            <a href="#vacancies" class="careers-btn careers-btn--primary">VIEW VACANCIES</a>
+            <a href="#speculative-apply" class="careers-btn careers-btn--ghost">SPECULATIVE APPLICATION</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. How To Apply & Vacancies -->
+      <section class="careers-section careers-vacancies" id="vacancies" aria-labelledby="vacancies-heading">
+        <div class="careers-container careers-vacancies__grid">
+          <div class="careers-how js-careers-reveal">
+            <p class="careers-eyebrow">RECRUITMENT</p>
+            <h2 class="careers-heading" id="vacancies-heading">HOW TO APPLY</h2>
+
+            <div class="careers-copy">
+              <p>
+                Available vacancies will be published below - outlining the position of the role, alongside key information of what is required in the role.
+              </p>
+              <p>
+                All applicants must ensure they meet the requirements in the advertised vacancy before proceeding with their application for the role.
+              </p>
+              <p>
+                If you wish to apply for a role, please follow the information and send your CV and cover letter, stating which role you are applying for, to
+                <a href="mailto:careers@rodinmotorsport.com" class="careers-inline-link">careers@rodinmotorsport.com</a>.
+              </p>
+              <p>
+                If no vacancies are listed, we do accept Speculative Applications via the link below.
+              </p>
+            </div>
+
+            <div class="careers-contact-card">
+              <div class="careers-contact-card__row">
+                <span>APPLICATIONS</span>
+                <a href="mailto:careers@rodinmotorsport.com">careers@rodinmotorsport.com</a>
+              </div>
+              <div class="careers-contact-card__row">
+                <span>TELEPHONE</span>
+                <a href="tel:+441252322033">01252 322 033</a>
+              </div>
+              <div class="careers-contact-card__row">
+                <span>HEADQUARTERS</span>
+                <strong>7 Coxbridge Business Park, Alton Road, Farnham, Surrey, GU10 5EH</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="careers-board js-careers-reveal">
+            <div class="careers-board__header">
+              <span class="careers-eyebrow">OPEN POSITIONS</span>
+              <span class="careers-status-pill">0 ACTIVE ROLES</span>
+            </div>
+
+            <div class="careers-empty-state">
+              <h3 class="careers-empty-state__title">VACANCIES</h3>
+              <p class="careers-empty-state__text">
+                There are currently no listed vacancies available. Please check back again soon!
+              </p>
+              <p class="careers-empty-state__sub">
+                Alternatively, please send a Speculative Application using the button below:
+              </p>
+              <div class="careers-empty-state__actions">
+                <a href="#speculative-apply" class="careers-btn careers-btn--primary">APPLY NOW</a>
+                <a href="mailto:careers@rodinmotorsport.com?subject=Speculative%20Application%20%E2%80%94%20RODIN%20Motorsport" class="careers-btn careers-btn--ghost">
+                  EMAIL DIRECTLY
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Why Join Us? (Full-Bleed Split) -->
+      <section class="careers-why" aria-labelledby="why-join-heading">
+        <div class="careers-why__media">
+          <img
+            src="assets/images/story/05-not-our-first-try/fzed-fzero-engineers.jpg"
+            alt="RODIN engineers working on race chassis"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="careers-why__media-scrim" aria-hidden="true"></div>
+        </div>
+
+        <div class="careers-why__body">
+          <p class="careers-eyebrow js-careers-reveal">HERITAGE &amp; AMBITION</p>
+          <h2 class="careers-heading js-careers-reveal" id="why-join-heading">WHY JOIN US?</h2>
+
+          <div class="careers-copy js-careers-reveal">
+            <p>
+              Rodin Motorsport is one of the most successful racing teams in the world, taking nearly 500 victories in their history - with some of the greatest drivers to grace the sport.
+            </p>
+            <p>
+              Some of today’s most successful drivers have passed through the doors of the team, including racers in F1, IndyCar, WTCC and DTM.
+            </p>
+            <p>
+              Current F1 drivers such as Lando Norris, George Russell, Kevin Magnussen and Carlos Sainz among others, add up to almost half of the current F1 field who are team alumni.
+            </p>
+            <p>
+              The team became RODIN Motorsport in early 2024 following investment from Australian businessman and entrepreneur David Dicker. Working closely with the New Zealand based car manufacturer RODIN Cars, the team is ready to start a new era of racing under a new name.
+            </p>
+          </div>
+
+          <div class="careers-metrics js-careers-reveal">
+            <div class="careers-metric">
+              <span class="careers-metric__val">~500</span>
+              <span class="careers-metric__label">RACE VICTORIES</span>
+            </div>
+            <div class="careers-metric">
+              <span class="careers-metric__val">~50%</span>
+              <span class="careers-metric__label">F1 GRID ALUMNI</span>
+            </div>
+            <div class="careers-metric">
+              <span class="careers-metric__val">7</span>
+              <span class="careers-metric__label">RACING CATEGORIES</span>
+            </div>
+          </div>
+
+          <ul class="careers-series js-careers-reveal" aria-label="Competing Championships">
+            <li>FIA Formula 2</li>
+            <li>FIA Formula 3</li>
+            <li>FREC</li>
+            <li>GB3</li>
+            <li>British F4</li>
+            <li>F1 Academy</li>
+            <li>British GT</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 4. Speculative Application Form -->
+      <section class="careers-section careers-apply" id="speculative-apply" aria-labelledby="apply-heading">
+        <div class="careers-container careers-apply__wrap">
+          <div class="careers-apply__intro js-careers-reveal">
+            <p class="careers-eyebrow">SPECULATIVE APPLICATION</p>
+            <h2 class="careers-heading" id="apply-heading">SEND YOUR APPLICATION</h2>
+            <p class="careers-copy__lead">
+              Introduce yourself and share your background in motorsport engineering, track operations, composite manufacturing or team support.
+            </p>
+          </div>
+
+          <form class="careers-form js-careers-reveal" id="careers-form" novalidate>
+            <div class="careers-form__row">
+              <div class="careers-field">
+                <label for="careers-name">FULL NAME *</label>
+                <input
+                  type="text"
+                  id="careers-name"
+                  name="fullName"
+                  placeholder="Your full name"
+                  required
+                />
+              </div>
+              <div class="careers-field">
+                <label for="careers-email">EMAIL ADDRESS *</label>
+                <input
+                  type="email"
+                  id="careers-email"
+                  name="email"
+                  placeholder="you@domain.com"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="careers-form__row">
+              <div class="careers-field">
+                <label for="careers-role">DEPARTMENT / ROLE OF INTEREST *</label>
+                <select id="careers-role" name="role" required>
+                  <option value="">Select a department</option>
+                  <option value="Race & Performance Engineering">Race &amp; Performance Engineering</option>
+                  <option value="Mechanics & Trackside Operations">Mechanics &amp; Trackside Operations</option>
+                  <option value="Composite & Manufacturing">Composite &amp; Manufacturing</option>
+                  <option value="Simulation & Data Analysis">Simulation &amp; Data Analysis</option>
+                  <option value="Team Management & Logistics">Team Management &amp; Logistics</option>
+                  <option value="Speculative / Other">Speculative / Other</option>
+                </select>
+              </div>
+              <div class="careers-field">
+                <label for="careers-cv">CV / PORTFOLIO LINK (OPTIONAL)</label>
+                <input
+                  type="url"
+                  id="careers-cv"
+                  name="portfolio"
+                  placeholder="https://linkedin.com/in/..."
+                />
+              </div>
+            </div>
+
+            <div class="careers-field">
+              <label for="careers-message">COVER LETTER / EXPERIENCE *</label>
+              <textarea
+                id="careers-message"
+                name="message"
+                rows="5"
+                placeholder="Tell us about your motorsport experience, qualifications and availability..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="careers-form__footer">
+              <p class="careers-form__note">
+                Submitting prepares your application for <a href="mailto:careers@rodinmotorsport.com" class="careers-inline-link">careers@rodinmotorsport.com</a>. Attach your CV PDF directly in the email window if needed.
+              </p>
+              <button type="submit" class="careers-btn careers-btn--primary">SUBMIT APPLICATION</button>
+            </div>
+
+            <p class="careers-form__feedback" id="careers-feedback" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="site-footer" id="footer">
+      <div class="footer-inner">
+        <p class="footer-copy">
+          © RODIN. ALL RIGHTS RESERVED.
+        </p>
+
+        <div class="footer-right">
+          <form class="newsletter-form" id="newsletter-form" novalidate>
+            <input
+              type="email"
+              name="newsletterEmail"
+              class="newsletter-input"
+              placeholder="Your email for newsletter"
+              aria-label="Your email for newsletter"
+              required
+            />
+            <button type="submit" class="newsletter-btn">Register</button>
+            <span
+              class="newsletter-feedback"
+              id="newsletter-feedback"
+              role="status"
+              aria-live="polite"
+            ></span>
+          </form>
+
+          <div class="footer-links" aria-label="Legal">
+            <a href="terms-of-use.html">TERMS OF USE</a>
+            <a href="privacy.html">PRIVACY</a>
+          </div>
+
+          <div class="footer-social" aria-label="Social Media">
+            <a
+              href="https://www.instagram.com/rodincarsofficial/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on Instagram"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+                <circle cx="12" cy="12" r="4.2"></circle>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </a>
+            <a
+              href="https://www.youtube.com/@RodinCars"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on YouTube"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="4"></rect>
+                <polygon points="10,9.2 15.8,12 10,14.8" fill="currentColor" stroke="none"></polygon>
+              </svg>
+            </a>
+            <a
+              href="https://www.facebook.com/rodincars/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on Facebook"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+              </svg>
+            </a>
+            <a
+              href="https://www.linkedin.com/company/rodin-cars"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on LinkedIn"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                <rect x="2" y="9" width="4" height="12"></rect>
+                <circle cx="4" cy="4" r="2"></circle>
+              </svg>
+            </a>
+            <a
+              href="https://x.com/RodinCars"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on X"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RODIN Cars — Contact</title>
+    <meta
+      name="description"
+      content="Contact RODIN Cars: general interest, purchase interest, marketing, recruitment and media inquiries."
+    />
+    <meta property="og:title" content="RODIN Cars — Contact" />
+    <meta
+      property="og:description"
+      content="What we can do for you — RODIN Cars contact form."
+    />
+    <meta property="og:type" content="website" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/styles.css?v=20261209b" />
+
+    <style>
+      .contact-page .site-header {
+        background: rgba(0, 0, 0, 0.88);
+      }
+
+      .contact-page .contact-section {
+        min-height: calc(100svh - 120px);
+        padding-top: calc(var(--header-height) + 64px);
+      }
+    </style>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"
+      defer
+    ></script>
+    <script src="js/main.js?v=20261207d" defer></script>
+  </head>
+  <body class="contact-page">
+    <!-- Fixed Header -->
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <a href="index.html" class="brand-logo" aria-label="RODIN Home">
+          <img
+            src="assets/svg/rodin-logo-champagne.svg"
+            alt="RODIN"
+            width="136"
+            height="22"
+          />
+        </a>
+
+        <nav class="main-nav" aria-label="Primary Navigation">
+          <a href="index.html#sc410-gt2" class="nav-link">CARS</a>
+          <a
+            href="https://www.rodinmotorsport.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="nav-link"
+          >
+            MOTORSPORT
+          </a>
+          <a href="story.html" class="nav-link">STORY</a>
+        </nav>
+
+        <button
+          type="button"
+          class="menu-btn"
+          id="menu-toggle"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="nav-drawer"
+        >
+          <span class="menu-btn__line menu-btn__line--top"></span>
+          <span class="menu-btn__line menu-btn__line--bottom"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Fullscreen Burger Menu -->
+    <div class="nav-drawer" id="nav-drawer" aria-hidden="true">
+      <div class="nav-drawer__line nav-drawer__line--top" aria-hidden="true"></div>
+
+      <button
+        type="button"
+        class="nav-drawer__close"
+        id="menu-close"
+        aria-label="Close navigation menu"
+      >
+        &times;
+      </button>
+
+      <nav class="nav-drawer__nav" aria-label="Menu">
+        <a href="index.html" class="nav-drawer__link">Home</a>
+        <a href="index.html#sc410-gt2" class="nav-drawer__link">Cars</a>
+        <a
+          href="https://www.rodinmotorsport.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="nav-drawer__link"
+        >
+          Motorsports
+        </a>
+        <a href="story.html" class="nav-drawer__link">Story</a>
+        <a href="log-press.html" class="nav-drawer__link">Media</a>
+        <a href="careers.html" class="nav-drawer__link">Careers</a>
+        <a href="contact.html" class="nav-drawer__link">Contact</a>
+      </nav>
+
+      <div class="nav-drawer__line nav-drawer__line--bottom" aria-hidden="true"></div>
+    </div>
+
+    <main>
+      <!-- =================================================================
+           CONTACT FORM (Identical to Cars / Home #contact)
+           ================================================================= -->
+      <section class="contact-section" id="contact" data-node-id="1:190">
+        <div class="contact-header js-reveal">
+          <p class="contact-eyebrow" data-node-id="1:193">WHAT WE CAN DO FOR YOU</p>
+          <h1 class="contact-title" data-node-id="1:195">IF YOU WANT MORE</h1>
+          <p class="contact-subtitle" data-node-id="1:197">CONTACT FORM</p>
+        </div>
+
+        <div class="contact-card js-reveal" data-node-id="60:94">
+          <form class="contact-form" id="contact-form" novalidate>
+            <div class="form-row form-row--identity">
+              <select
+                name="title"
+                class="field-select field-select--arrow"
+                aria-label="Title"
+              >
+                <option value="Mr.">Mr.</option>
+                <option value="Mrs.">Mrs.</option>
+                <option value="Ms.">Ms.</option>
+                <option value="Mx.">Mx.</option>
+              </select>
+
+              <input
+                type="text"
+                name="givenName"
+                class="field-input"
+                placeholder="GIVEN NAME"
+                required
+              />
+
+              <input
+                type="text"
+                name="lastName"
+                class="field-input"
+                placeholder="LAST NAME"
+                required
+              />
+            </div>
+
+            <div class="form-row form-row--phone">
+              <input
+                type="email"
+                name="email"
+                class="field-input"
+                placeholder="EMAIL ADDRESS"
+                required
+              />
+
+              <select
+                name="countryCode"
+                class="field-select field-select--arrow"
+                aria-label="Phone Country Code"
+              >
+                <option value="+33">+33</option>
+                <option value="+44">+44</option>
+                <option value="+64">+64</option>
+                <option value="+1">+1</option>
+                <option value="+41">+41</option>
+              </select>
+
+              <input
+                type="tel"
+                name="phone"
+                class="field-input"
+                placeholder="PHONE NUMBER"
+              />
+            </div>
+
+            <div class="form-row form-row--selects">
+              <select
+                name="contactMode"
+                class="field-select field-select--arrow"
+                aria-label="Preferred contact mode"
+                required
+              >
+                <option value="" selected disabled>PREFERRED CONTACT MODE</option>
+                <option value="email">Email</option>
+                <option value="phone">Phone</option>
+                <option value="whatsapp">WhatsApp</option>
+              </select>
+
+              <select
+                name="reason"
+                class="field-select field-select--arrow"
+                aria-label="Why are you contacting us"
+                required
+              >
+                <option value="" selected disabled>WHY ARE YOU CONTACTING US?</option>
+                <option value="general-interest">General interest</option>
+                <option value="purchase-interest">Purchase interest</option>
+                <option value="marketing-communication-interest">Marketing/communication interest</option>
+                <option value="recruitment-interest">Recruitment interest</option>
+                <option value="media">Media</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <textarea
+              name="message"
+              class="field-textarea"
+              placeholder="ANY ADDITIONAL INFORMATION YOU'D LIKE TO SHARE?"
+            ></textarea>
+
+            <hr class="form-divider" />
+
+            <div class="form-actions">
+              <button type="submit" class="btn-submit">THANKS IN ADVANCE</button>
+              <span class="form-feedback" id="contact-feedback" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="site-footer" id="footer" data-node-id="1:240">
+      <div class="footer-inner">
+        <p class="footer-copy" data-node-id="57:205">
+          © RODIN. ALL RIGHTS RESERVED.
+        </p>
+
+        <div class="footer-right">
+          <form class="newsletter-form" id="newsletter-form" novalidate>
+            <input
+              type="email"
+              name="newsletterEmail"
+              class="newsletter-input"
+              placeholder="Your email for newsletter"
+              aria-label="Your email for newsletter"
+              required
+            />
+            <button type="submit" class="newsletter-btn">Register</button>
+            <span
+              class="newsletter-feedback"
+              id="newsletter-feedback"
+              role="status"
+              aria-live="polite"
+            ></span>
+          </form>
+
+          <div class="footer-links" aria-label="Legal">
+            <a href="terms-of-use.html">TERMS OF USE</a>
+            <a href="privacy.html">PRIVACY</a>
+          </div>
+
+          <div class="footer-social" aria-label="Social Media">
+            <a
+              href="https://www.instagram.com/rodincarsofficial/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on Instagram"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+                <circle cx="12" cy="12" r="4.2"></circle>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </a>
+            <a
+              href="https://www.youtube.com/@RodinCars"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on YouTube"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="4"></rect>
+                <polygon points="10,9.2 15.8,12 10,14.8" fill="currentColor" stroke="none"></polygon>
+              </svg>
+            </a>
+            <a
+              href="https://www.facebook.com/rodincars/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on Facebook"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+              </svg>
+            </a>
+            <a
+              href="https://www.linkedin.com/company/rodin-cars"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on LinkedIn"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                <rect x="2" y="9" width="4" height="12"></rect>
+                <circle cx="4" cy="4" r="2"></circle>
+              </svg>
+            </a>
+            <a
+              href="https://x.com/RodinCars"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on X"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
