@@ -24,7 +24,7 @@
 
     <link rel="stylesheet" href="css/fonts.css" />
     <link rel="stylesheet" href="css/styles.css?v=20261209b" />
-    <link rel="stylesheet" href="css/careers.css?v=20261209a" />
+    <link rel="stylesheet" href="css/careers.css?v=20261214a" />
 
     <script
       src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"
@@ -34,8 +34,8 @@
       src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"
       defer
     ></script>
-    <script src="js/main.js?v=20261207d" defer></script>
-    <script src="js/careers.js?v=20261209a" defer></script>
+    <script src="js/main.js?v=20261214a" defer></script>
+    <script src="js/careers.js?v=20261214a" defer></script>
   </head>
   <body class="careers-page">
     <!-- Fixed Header -->
@@ -326,6 +326,18 @@
                 placeholder="Tell us about your motorsport experience, qualifications and availability..."
                 required
               ></textarea>
+            </div>
+
+            <div class="careers-field">
+              <label for="careers-attachments">ATTACHMENTS — CV, PROJECT PHOTOS (PDF / JPG, OPTIONAL)</label>
+              <input
+                type="file"
+                id="careers-attachments"
+                name="attachments"
+                accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"
+                multiple
+              />
+              <span class="careers-field__hint" id="careers-attachments-list">Accepted formats: PDF, JPG / JPEG. You can select multiple files.</span>
             </div>
 
             <div class="careers-form__footer">

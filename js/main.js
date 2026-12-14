@@ -492,7 +492,9 @@ function initComparisonSlider() {
 
   const setPosition = (pct) => {
     currentPct = Math.max(2, Math.min(98, pct));
+    const edgeScale = Math.max(0, Math.min((currentPct - 2) / 10, (98 - currentPct) / 10, 1));
     slider.style.setProperty('--split', `${currentPct}%`);
+    slider.style.setProperty('--fade-scale', edgeScale.toFixed(3));
     slider.setAttribute('aria-valuenow', String(Math.round(currentPct)));
   };
 
@@ -552,7 +554,7 @@ function initAtelierShowcase(prefersReducedMotion) {
     },
     {
       index: '02',
-      title: 'OFF-ROAD',
+      title: 'OFF-TRACK',
       text: 'This is the name given to this piece. A kind of starting point for the new era RODIN is entering. An ancestral connection, rooted in New Zealand, our land of origin, through this 38,000-year-old Kauri wood, combined with an unconventional, curved and dynamic perspective, like our upcoming models, crafted according to the finest traditions of automotive craftsmanship.',
       type: 'video',
       src: 'assets/videos/manifesto-uno.mp4',
@@ -564,8 +566,9 @@ function initAtelierShowcase(prefersReducedMotion) {
       title: 'NO DONOR HERE',
       text: 'The freedom to create without a template, the boldness to follow no formula. The SC410 GT2 is conceived, developed, shaped and produced by RODIN, according to our own unique vision. An approach in which independence and mastery of craftsmanship give rise to a truly unique car. Without equal.',
       type: 'image',
-      src: 'assets/images/design-sketch-speedform.webp',
-      alt: 'RODIN SC410 Speedform and dynamic side profile design sketches'
+      src: 'assets/GT2-Track-63-Telaio-Alto.png',
+      alt: 'RODIN SC410 GT2 bespoke carbon chassis architecture',
+      darkStage: true
     },
     {
       index: '04',
@@ -580,9 +583,9 @@ function initAtelierShowcase(prefersReducedMotion) {
       index: '05',
       title: 'A CONNOISSEUR\'S CHOICE',
       text: 'All variants of the SC410 will be equipped with a V10 engine developed and built by RODIN. This significant choice goes beyond the simple pursuit of power. It embodies a passionate vision of the automobile, where mechanical refinement, character and sensations take centre stage. Its distinctive sound, its climb through the rev range and its immediate response to throttle input create an incomparable sensory experience. A connoisseur’s choice, against the prevailing trends of the times…',
-      type: 'image',
-      src: 'assets/images/design-render-champagne.webp',
-      alt: 'RODIN SC410 Champagne rear 3/4 sculptural rendering'
+      type: 'video',
+      src: 'assets/GT2-Track-67-Motore-LightBlade-4K.mp4',
+      alt: 'RODIN SC410 GT2 V10 engine and rear light blade film'
     }
   ];
 
@@ -654,7 +657,11 @@ function initAtelierShowcase(prefersReducedMotion) {
         modalVideo.hidden = false;
         if (modalVideo.getAttribute('src') !== ch.src) {
           modalVideo.src = ch.src;
-          modalVideo.poster = ch.poster;
+          if (ch.poster) {
+            modalVideo.poster = ch.poster;
+          } else {
+            modalVideo.removeAttribute('poster');
+          }
         }
         modalVideo.currentTime = 0;
         modalVideo.muted = true;
@@ -864,6 +871,17 @@ function initConfiguratorBridge() {
 function initForms() {
   const contactForm = document.getElementById('contact-form');
   const contactFeedback = document.getElementById('contact-feedback');
+
+  if (contactForm) {
+    const reasonParam = new URLSearchParams(window.location.search).get('reason');
+    const reasonSelect = contactForm.querySelector('select[name="reason"]');
+    if (reasonParam && reasonSelect) {
+      const hasOption = Array.from(reasonSelect.options).some(
+        (opt) => opt.value === reasonParam
+      );
+      if (hasOption) reasonSelect.value = reasonParam;
+    }
+  }
 
   if (contactForm && contactFeedback) {
     contactForm.addEventListener('submit', (e) => {

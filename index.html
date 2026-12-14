@@ -25,7 +25,7 @@
     />
 
     <link rel="stylesheet" href="css/fonts.css" />
-    <link rel="stylesheet" href="css/styles.css?v=20261209b" />
+    <link rel="stylesheet" href="css/styles.css?v=20261214c" />
 
     <!-- GSAP + ScrollTrigger -->
     <script
@@ -36,7 +36,7 @@
       src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"
       defer
     ></script>
-    <script src="js/main.js?v=20261208c" defer></script>
+    <script src="js/main.js?v=20261214c" defer></script>
   </head>
   <body>
     <!-- ===================================================================
@@ -390,10 +390,10 @@
 
           <div class="comparison-layer comparison-layer--road">
             <img
-              src="assets/images/sc410-road-champagne.webp"
+              src="assets/images/sc410-road-champagne.png"
               alt="RODIN Road Spec Champagne (SC410)"
-              width="2400"
-              height="1600"
+              width="1024"
+              height="682"
               decoding="async"
             />
           </div>
@@ -472,7 +472,7 @@
               ></video>
             </div>
             <div class="atelier-card__body">
-              <h3 class="atelier-card__title">OFF-ROAD</h3>
+              <h3 class="atelier-card__title">OFF-TRACK</h3>
               <p class="atelier-card__excerpt">
                 An ancestral connection rooted in New Zealand through 38,000-year-old Kauri wood, shaped by automotive craftsmanship.
               </p>
@@ -480,7 +480,7 @@
                 type="button"
                 class="atelier-card__cta"
                 data-atelier-open="1"
-                aria-label="Open OFF-ROAD"
+                aria-label="Open OFF-TRACK"
                 aria-haspopup="dialog"
                 aria-controls="atelier-modal"
               >
@@ -493,11 +493,12 @@
 
           <!-- Row 2: 3 equal columns (Design Plates) -->
           <article class="atelier-card atelier-card--plate js-mosaic-item" data-atelier-index="2">
-            <div class="atelier-card__media atelier-card__media--plate">
+            <div class="atelier-card__media atelier-card__media--plate atelier-card__media--photo">
               <img
-                src="assets/images/design-sketch-speedform.webp"
-                alt="RODIN SC410 Speedform and dynamic side profile design sketches"
+                src="assets/GT2-Track-63-Telaio-Alto.png"
+                alt="RODIN SC410 GT2 bespoke carbon chassis architecture"
                 loading="lazy"
+                decoding="async"
               />
             </div>
             <div class="atelier-card__body">
@@ -550,12 +551,15 @@
           </article>
 
           <article class="atelier-card atelier-card--plate js-mosaic-item" data-atelier-index="4">
-            <div class="atelier-card__media atelier-card__media--plate">
-              <img
-                src="assets/images/design-render-champagne.webp"
-                alt="RODIN SC410 Champagne rear 3/4 sculptural rendering"
-                loading="lazy"
-              />
+            <div class="atelier-card__media atelier-card__media--plate atelier-card__media--photo">
+              <video
+                class="atelier-video js-atelier-video"
+                src="assets/GT2-Track-67-Motore-LightBlade-4K.mp4"
+                muted
+                loop
+                playsinline
+                preload="metadata"
+              ></video>
             </div>
             <div class="atelier-card__body">
               <h3 class="atelier-card__title">A CONNOISSEUR'S CHOICE</h3>

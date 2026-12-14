@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html class="dark" lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>RODIN — Médiathèque Presse</title>
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Geist:wght@200;300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700;1,900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'on-tertiary-container': '#33280b',
+              'surface-container-low': '#1c1b1b',
+              'inverse-primary': '#6e5c2f',
+              'surface-dim': '#131313',
+              'surface-tint': '#dcc48d',
+              'surface-container-high': '#2a2a2a',
+              'surface-container': '#201f1f',
+              primary: '#A28D5B',
+              'on-background': '#e5e2e1',
+              outline: '#989082',
+              'on-primary-fixed': '#251a00',
+              'surface-container-lowest': '#0e0e0e',
+              'on-primary-fixed-variant': '#55451a',
+              'surface-bright': '#3a3939',
+              'primary-container': '#a48f5c',
+              'primary-fixed': '#dcc48d',
+              'primary-fixed-dim': '#A28D5B',
+              'surface-variant': '#353534',
+              'on-secondary-fixed': '#241a00',
+              'tertiary-fixed': '#f5e0b6',
+              'titanium-border': '#333333',
+              tertiary: '#d8c59b',
+              'on-secondary-fixed-variant': '#534523',
+              'on-error': '#690005',
+              error: '#ffb4ab',
+              'surface-container-highest': '#353534',
+              'on-tertiary-fixed-variant': '#524526',
+              surface: '#131313',
+              secondary: '#d8c598',
+              background: '#131313',
+              'absolute-black': '#000000',
+              'on-primary': '#3d2e05',
+              'secondary-fixed-dim': '#d8c598',
+              'tertiary-fixed-dim': '#d8c59b',
+              'inverse-on-surface': '#313030',
+              'pure-white': '#FFFFFF',
+              'inverse-surface': '#e5e2e1',
+              'carbon-weave': '#171717',
+              'error-container': '#93000a',
+              'ghost-silver': '#E5E5E5',
+              'titanium-slate': '#262626',
+              'outline-variant': '#4c463b',
+              'secondary-container': '#554825',
+              'on-surface-variant': '#cec5b6',
+              'on-error-container': '#ffdad6',
+              'on-tertiary': '#3b2f11',
+              'carbon-dark': '#121212',
+              'on-tertiary-fixed': '#241a02',
+              'tertiary-container': '#a08f69',
+              'on-surface': '#e5e2e1',
+              'on-primary-container': '#362801',
+              'secondary-fixed': '#f5e1b2',
+              'on-secondary-container': '#cab78b',
+              'muted-silver': '#8C8C8C',
+              'on-secondary': '#3b2f0e',
+            },
+            borderRadius: {
+              DEFAULT: '0.25rem',
+              lg: '0.5rem',
+              xl: '0.75rem',
+              full: '9999px',
+            },
+            fontFamily: {
+              'display-hero': ['Bodoni Moda', 'serif'],
+              'headline-sm': ['Geist', 'Gotham', 'Montserrat', 'sans-serif'],
+              'headline-lg': ['Bodoni Moda', 'serif'],
+              'label-technical': ['Space Grotesk', 'Gotham', 'sans-serif'],
+              'title-md': ['Geist', 'Gotham', 'Montserrat', 'sans-serif'],
+              'body-lg': ['Geist', 'Gotham', 'Montserrat', 'sans-serif'],
+              'display-hero-mobile': ['Bodoni Moda', 'serif'],
+              'label-sm': ['Space Grotesk', 'Gotham', 'sans-serif'],
+              'headline-md': ['Bodoni Moda', 'serif'],
+              'body-md': ['Geist', 'Gotham', 'Montserrat', 'sans-serif'],
+              'headline-lg-mobile': ['Bodoni Moda', 'serif'],
+            },
+            fontSize: {
+              'display-hero': ['72px', { lineHeight: '80px', letterSpacing: '-0.02em', fontWeight: '400' }],
+              'headline-sm': ['22px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '500' }],
+              'headline-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.01em', fontWeight: '400' }],
+              'label-technical': ['12px', { lineHeight: '16px', letterSpacing: '0.15em', fontWeight: '500' }],
+              'title-md': ['18px', { lineHeight: '26px', fontWeight: '500' }],
+              'body-lg': ['16px', { lineHeight: '26px', fontWeight: '300' }],
+              'display-hero-mobile': ['42px', { lineHeight: '48px', letterSpacing: '-0.01em', fontWeight: '400' }],
+              'label-sm': ['10px', { lineHeight: '14px', letterSpacing: '0.2em', fontWeight: '600' }],
+              'headline-md': ['32px', { lineHeight: '40px', fontWeight: '400' }],
+              'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+              'headline-lg-mobile': ['32px', { lineHeight: '38px', fontWeight: '400' }],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      .specular-border {
+        border: 1px solid rgba(162, 141, 91, 0.25);
+        box-shadow: inset 0 1px 0 0 rgba(162, 141, 91, 0.15);
+      }
+      .carbon-card {
+        background: #121212;
+        border: 1px solid #262626;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .carbon-card:hover {
+        border-color: #a28d5b;
+      }
+      body,
+      * {
+        font-family: 'Gotham', 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+          sans-serif !important;
+      }
+      h1,
+      h2,
+      h3,
+      .font-display-hero,
+      .font-headline-lg,
+      .font-headline-md,
+      .font-headline-sm,
+      .font-title-lg {
+        font-family: 'Gotham', 'Montserrat', sans-serif !important;
+        font-weight: 900 !important;
+        letter-spacing: -0.02em;
+      }
+      .font-label-technical,
+      .font-label-sm,
+      .font-label-md,
+      .uppercase {
+        font-family: 'Gotham', 'Montserrat', sans-serif !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.1em;
+      }
+      .material-symbols-outlined,
+      .material-icons {
+        font-family: 'Material Symbols Outlined', 'Material Icons' !important;
+        font-weight: normal !important;
+        font-style: normal !important;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-block;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        -webkit-font-feature-settings: 'liga';
+        -webkit-font-smoothing: antialiased;
+      }
+    </style>
+    <link rel="stylesheet" href="css/press-chrome.css?v=20261214a" />
+    <script src="js/press-portal.js?v=20261214a" defer></script>
+  </head>
+  <body
+    class="bg-surface-container-lowest text-on-surface font-body-md text-body-md selection:bg-primary selection:text-absolute-black antialiased min-h-screen flex flex-col justify-between"
+  >
+    <!-- Top Header (matching log-press.html) -->
+    <header class="press-header">
+      <div class="press-header__inner">
+        <a href="index.html" class="brand-logo" aria-label="RODIN Home">
+          <img
+            src="assets/svg/rodin-logo-champagne.svg"
+            alt="RODIN"
+            width="136"
+            height="22"
+          />
+        </a>
+
+        <nav class="press-header__nav" aria-label="Press Navigation">
+          <a href="index.html#sc410-gt2" class="press-header__link">CARS</a>
+          <a
+            href="https://www.rodinmotorsport.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="press-header__link"
+          >
+            MOTORSPORT
+          </a>
+          <a href="story.html" class="press-header__link">STORY</a>
+          <a href="press-models.html" class="press-header__link is-active">PRESS</a>
+        </nav>
+
+        <div class="press-header__actions">
+          <a href="press-models.html" class="press-gate-btn">PRESS GATE</a>
+          <button type="button" class="rodin-gate-btn js-press-logout">LOGOUT</button>
+          <a href="index.html" class="rodin-gate-btn">RODIN GATE</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN EDITORIAL & ASSET CANVAS -->
+    <main class="w-full flex-grow bg-surface pt-[75px]">
+      <!-- COMPACT PAGE HEADER & FILTER DOCK -->
+      <section class="bg-surface-container-lowest border-b border-titanium-border/50 pt-10 pb-6 px-6 sm:px-8 lg:px-16">
+        <div class="max-w-[1600px] mx-auto">
+          <div class="mb-5">
+            <a
+              href="press-models.html"
+              class="inline-flex items-center gap-2 font-label-technical text-label-technical uppercase tracking-widest text-muted-silver hover:text-primary transition-colors"
+            >
+              <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+              <span>Changer de modèle</span>
+            </a>
+          </div>
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="font-label-technical text-label-technical text-primary uppercase tracking-widest block mb-1">
+                // ESPACE PRESSE ACCRÉDITÉ
+              </span>
+              <h1
+                id="media-page-heading"
+                class="font-headline-lg text-headline-lg-mobile lg:text-headline-lg text-pure-white"
+              >
+                Médiathèque Presse
+              </h1>
+            </div>
+            <span
+              id="model-badge"
+              class="font-label-sm text-label-sm text-muted-silver uppercase"
+            >
+              RODIN GT HYPERCAR • RESSOURCES OFFICIELLES 2025
+            </span>
+          </div>
+
+          <!-- Filter & Search Bar -->
+          <div
+            class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-4 border-t border-titanium-border/30"
+          >
+            <div
+              class="flex items-center overflow-x-auto space-x-2 pb-2 lg:pb-0 scrollbar-none"
+              id="categoryFilterContainer"
+            >
+              <button
+                type="button"
+                class="filter-tab active px-4 py-2 text-label-technical font-label-technical uppercase tracking-widest bg-primary text-absolute-black font-semibold whitespace-nowrap"
+                data-filter="all"
+              >
+                Tous les contenus
+              </button>
+              <button
+                type="button"
+                class="filter-tab px-4 py-2 text-label-technical font-label-technical uppercase tracking-widest bg-surface-container-low text-muted-silver hover:text-pure-white hover:bg-surface-container transition-colors whitespace-nowrap"
+                data-filter="press-kit"
+              >
+                Dossier de Presse
+              </button>
+              <button
+                type="button"
+                class="filter-tab px-4 py-2 text-label-technical font-label-technical uppercase tracking-widest bg-surface-container-low text-muted-silver hover:text-pure-white hover:bg-surface-container transition-colors whitespace-nowrap"
+                data-filter="photo"
+              >
+                Photos HD
+              </button>
+              <button
+                type="button"
+                class="filter-tab px-4 py-2 text-label-technical font-label-technical uppercase tracking-widest bg-surface-container-low text-muted-silver hover:text-pure-white hover:bg-surface-container transition-colors whitespace-nowrap"
+                data-filter="video"
+              >
+                Vidéos 4K
+              </button>
+              <button
+                type="button"
+                class="filter-tab px-4 py-2 text-label-technical font-label-technical uppercase tracking-widest bg-surface-container-low text-muted-silver hover:text-pure-white hover:bg-surface-container transition-colors whitespace-nowrap"
+                data-filter="telemetry"
+              >
+                Fiches Techniques
+              </button>
+            </div>
+            <div class="relative w-full lg:w-80">
+              <span class="material-symbols-outlined absolute left-3 top-2.5 text-muted-silver text-[18px]">
+                search
+              </span>
+              <input
+                class="w-full bg-carbon-dark border border-titanium-border/70 pl-10 pr-4 py-2 text-body-md font-body-md text-on-surface placeholder:text-muted-silver focus:outline-none focus:border-primary transition-colors"
+                id="assetSearchInput"
+                placeholder="Rechercher un visuel, document..."
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTENT SECTIONS -->
+      <div class="max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-16 py-12 space-y-16">
+        <!-- SECTION 1: COMPACT GLOBAL PRESS KIT -->
+        <section class="asset-group" data-category="press-kit">
+          <div
+            class="carbon-card p-6 lg:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 border-l-2 border-l-primary"
+          >
+            <div class="flex items-start gap-5 max-w-3xl">
+              <div
+                class="w-14 h-16 bg-surface-container-lowest border border-titanium-border flex flex-col items-center justify-center flex-shrink-0"
+              >
+                <span class="material-symbols-outlined text-primary text-2xl">picture_as_pdf</span>
+                <span class="font-label-sm text-label-sm text-muted-silver mt-0.5">PDF</span>
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-3 mb-1.5">
+                  <span
+                    id="presskit-tag"
+                    class="bg-primary/20 text-primary px-2 py-0.5 text-label-sm font-label-sm uppercase tracking-wider"
+                  >
+                    DOSSIER DE PRESSE MONDIAL 2025
+                  </span>
+                  <span id="presskit-meta" class="text-muted-silver font-label-technical text-label-technical">
+                    84 PAGES • FR / EN • 28 MB
+                  </span>
+                </div>
+                <h2 id="presskit-title" class="font-headline-sm text-headline-sm text-pure-white mb-1">
+                  Rodin Cars Atelier — Genèse, Télémétrie GT &amp; Vision Hypercar
+                </h2>
+                <p id="presskit-desc" class="font-body-md text-body-md text-muted-silver">
+                  Document officiel complet : développement aérodynamique, impression 3D titane et
+                  déclarations de David Dicker.
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full lg:w-auto">
+              <button
+                type="button"
+                id="presskit-preview-btn"
+                class="w-full sm:w-auto px-5 py-2.5 border border-titanium-border text-pure-white font-label-technical text-label-technical uppercase tracking-widest hover:border-primary hover:text-primary transition-colors whitespace-nowrap"
+              >
+                Aperçu
+              </button>
+              <button
+                type="button"
+                id="presskit-download-btn"
+                class="w-full sm:w-auto px-5 py-2.5 bg-primary text-absolute-black font-label-technical text-label-technical uppercase tracking-widest font-semibold hover:bg-primary-fixed transition-colors whitespace-nowrap flex items-center justify-center gap-2"
+              >
+                <span class="material-symbols-outlined text-[16px]">download</span>
+                <span>Télécharger</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: HIGH RESOLUTION PHOTOGRAPHY (6 KEY VISUALS) -->
+        <section class="asset-group" data-category="photo">
+          <div
+            class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 border-b border-titanium-border/40 pb-3 gap-2"
+          >
+            <div>
+              <span class="font-label-technical text-label-technical text-primary uppercase tracking-widest">
+                // PHOTOTHÈQUE OFFICIELLE
+              </span>
+              <h2 class="font-headline-md text-headline-md text-pure-white mt-0.5">
+                Shootings Photographiques Officiels
+              </h2>
+            </div>
+            <span class="font-label-sm text-label-sm text-muted-silver uppercase">
+              ADOBE RGB 1998 / 300 DPI • JPG &amp; RAW
+            </span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="photos-grid"></div>
+        </section>
+
+        <!-- SECTION 3: CONCISE B-ROLL 4K & AUDIO V10 -->
+        <section class="asset-group" data-category="video">
+          <div
+            class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 border-b border-titanium-border/40 pb-3 gap-2"
+          >
+            <div>
+              <span class="font-label-technical text-label-technical text-primary uppercase tracking-widest">
+                // FLUX AUDIOVISUELS
+              </span>
+              <h2 class="font-headline-md text-headline-md text-pure-white mt-0.5">
+                Vidéos B-Roll 4K &amp; Audio Moteur V10
+              </h2>
+            </div>
+            <span class="font-label-sm text-label-sm text-muted-silver uppercase">
+              PRORES 422 HQ • WAV 96 KHZ / 24-BIT
+            </span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" id="videos-grid">
+            <!-- Audio V10 Card -->
+            <div class="carbon-card p-5 flex flex-col justify-between" id="audio-v10-card">
+              <div class="space-y-4">
+                <div class="flex items-center gap-3 pb-3 border-b border-titanium-border/40">
+                  <span
+                    class="w-10 h-10 rounded-full bg-primary/10 border border-primary flex items-center justify-center text-primary flex-shrink-0"
+                  >
+                    <span class="material-symbols-outlined text-[20px]">graphic_eq</span>
+                  </span>
+                  <div>
+                    <h3 class="font-headline-sm text-[17px] text-pure-white">Audio Moteur Rodin V10</h3>
+                    <span class="font-label-sm text-label-sm text-muted-silver uppercase">
+                      Captation Binaurale WAV / FLAC
+                    </span>
+                  </div>
+                </div>
+                <div class="space-y-3">
+                  <div
+                    class="bg-surface-container-lowest p-3 border border-titanium-border/40 flex items-center justify-between"
+                  >
+                    <div>
+                      <span class="block text-pure-white font-medium text-sm">
+                        Montée 0 à 10 200 tr/min
+                      </span>
+                      <span class="text-muted-silver text-xs font-label-technical">00:48 • 38.2 MB</span>
+                    </div>
+                    <button
+                      type="button"
+                      class="p-2 border border-titanium-border hover:border-primary text-pure-white hover:text-primary js-download-audio"
+                      data-audio-file="Rodin_V10_10200RPM_Master.wav"
+                      title="Télécharger WAV"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">download</span>
+                    </button>
+                  </div>
+                  <div
+                    class="bg-surface-container-lowest p-3 border border-titanium-border/40 flex items-center justify-between"
+                  >
+                    <div>
+                      <span class="block text-pure-white font-medium text-sm">
+                        Rétrogradages Piste (Blip)
+                      </span>
+                      <span class="text-muted-silver text-xs font-label-technical">01:14 • 54.1 MB</span>
+                    </div>
+                    <button
+                      type="button"
+                      class="p-2 border border-titanium-border hover:border-primary text-pure-white hover:text-primary js-download-audio"
+                      data-audio-file="Rodin_Downshift_Blip.wav"
+                      title="Télécharger WAV"
+                    >
+                      <span class="material-symbols-outlined text-[16px]">download</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-4 mt-4 border-t border-titanium-border/40">
+                <span class="font-label-sm text-label-sm text-primary uppercase block">
+                  Libres de droits éditoriaux TV/Radio
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: TELEMETRY & TECHNICAL DATA SHEETS -->
+        <section class="asset-group" data-category="telemetry">
+          <div
+            class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 border-b border-titanium-border/40 pb-3 gap-2"
+          >
+            <div>
+              <span class="font-label-technical text-label-technical text-primary uppercase tracking-widest">
+                // SPÉCIFICATIONS CERTIFIÉES
+              </span>
+              <h2 class="font-headline-md text-headline-md text-pure-white mt-0.5">
+                Fiches Techniques &amp; Télémétrie
+              </h2>
+            </div>
+            <span class="font-label-sm text-label-sm text-muted-silver uppercase">
+              PDF VECTORIEL &amp; CSV
+            </span>
+          </div>
+          <div class="carbon-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface-container-lowest border-b border-titanium-border">
+                    <th class="p-4 font-label-technical text-label-technical text-primary uppercase">
+                      DOCUMENT
+                    </th>
+                    <th class="p-4 font-label-technical text-label-technical text-muted-silver uppercase">
+                      VALEUR CERTIFIÉE
+                    </th>
+                    <th class="p-4 font-label-technical text-label-technical text-muted-silver uppercase">
+                      FORMAT / POIDS
+                    </th>
+                    <th class="p-4 font-label-technical text-label-technical text-primary uppercase text-right">
+                      ACTION
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="telemetry-body" class="divide-y divide-titanium-border/30"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: PRESS RELATIONS CONTACT & TEST DRIVE LOAN REQUEST -->
+        <section class="carbon-card p-8 lg:p-12 specular-border">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-7">
+              <span class="font-label-technical text-label-technical text-primary uppercase tracking-widest">
+                // RELATIONS PRESSE MONDIALES
+              </span>
+              <h2 class="font-headline-lg text-headline-lg-mobile lg:text-headline-lg text-pure-white mt-1 mb-4">
+                Contact &amp; Demande de Prêt d'Essai
+              </h2>
+              <p class="font-body-lg text-body-lg text-ghost-silver mb-8 leading-relaxed">
+                Pour organiser une interview exclusive de David Dicker, planifier un essai piste sur
+                notre tracé d'essai privé ou solliciter des formats spécifiques (ProRes RAW 8K,
+                maquettes techniques 3D CAD), contactez le département relations presse.
+              </p>
+              <div class="space-y-4">
+                <div class="flex items-center gap-4">
+                  <span class="material-symbols-outlined text-primary">person</span>
+                  <div>
+                    <span class="block text-pure-white font-headline-sm text-[16px]">
+                      Julian Armstrong
+                    </span>
+                    <span class="text-muted-silver text-xs font-label-technical uppercase">
+                      Directeur Mondial de la Communication Rodin Cars
+                    </span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-4">
+                  <span class="material-symbols-outlined text-primary">mail</span>
+                  <a
+                    href="mailto:press@rodincars.com"
+                    class="font-label-technical text-pure-white hover:text-primary tracking-wider transition-colors"
+                  >
+                    press@rodincars.com
+                  </a>
+                </div>
+                <div class="flex items-center gap-4">
+                  <span class="material-symbols-outlined text-primary">call</span>
+                  <span class="font-label-technical text-muted-silver tracking-wider">
+                    +44 (0) 20 7946 0880 (Bureau Presse Londres / UK)
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Direct Request Form Box -->
+            <div class="lg:col-span-5 bg-surface-container-lowest p-6 lg:p-8 border border-titanium-border">
+              <h3 class="font-headline-sm text-headline-sm text-pure-white mb-2">
+                Demande de Session Track Test
+              </h3>
+              <p class="font-body-md text-body-md text-muted-silver mb-6">
+                Formulaire réservé aux essayeurs et journalistes titulaires d'une accréditation
+                reconnue.
+              </p>
+              <form class="space-y-4" id="track-request-form">
+                <div>
+                  <label class="block font-label-sm text-label-sm text-muted-silver uppercase mb-1">
+                    Média / Publication
+                  </label>
+                  <input
+                    class="w-full bg-carbon-dark border border-titanium-border px-3 py-2 text-pure-white text-body-md focus:border-primary focus:outline-none"
+                    placeholder="Ex: Top Gear, EVO, Motorsport Magazine"
+                    required
+                    type="text"
+                  />
+                </div>
+                <div>
+                  <label class="block font-label-sm text-label-sm text-muted-silver uppercase mb-1">
+                    Nom &amp; Titre du Journaliste
+                  </label>
+                  <input
+                    class="w-full bg-carbon-dark border border-titanium-border px-3 py-2 text-pure-white text-body-md focus:border-primary focus:outline-none"
+                    placeholder="Votre nom complet"
+                    required
+                    type="text"
+                  />
+                </div>
+                <div>
+                  <label class="block font-label-sm text-label-sm text-muted-silver uppercase mb-1">
+                    Circuit Souhaité
+                  </label>
+                  <select
+                    class="w-full bg-carbon-dark border border-titanium-border px-3 py-2 text-pure-white text-body-md focus:border-primary focus:outline-none"
+                  >
+                    <option>Circuit d'Essai Privé Rodin (Nouvelle-Zélande)</option>
+                    <option>Donington Park Circuit (Royaume-Uni)</option>
+                    <option>Autódromo Internacional do Algarve (Portugal)</option>
+                  </select>
+                </div>
+                <button
+                  class="w-full mt-4 bg-primary text-absolute-black py-3 font-label-technical text-label-technical uppercase tracking-widest font-semibold hover:bg-primary-fixed transition-colors"
+                  type="submit"
+                >
+                  Soumettre l'Accréditation Essai
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- FLOATING MEDIA SELECTION BASKET -->
+    <aside
+      class="fixed bottom-6 right-6 z-40 bg-carbon-dark/95 backdrop-blur-xl border border-primary/50 shadow-2xl p-4 sm:p-5 w-80 sm:w-96 transition-all duration-300"
+      id="pressBasketDrawer"
+    >
+      <div class="flex items-center justify-between pb-3 border-b border-titanium-border/60 gap-2">
+        <div class="flex items-center space-x-2">
+          <span class="material-symbols-outlined text-primary text-[20px]">folder_zip</span>
+          <span class="font-headline-sm text-[16px] text-pure-white">Ma Sélection Presse</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span
+            class="bg-primary text-absolute-black px-2 py-0.5 font-label-sm text-label-sm font-bold whitespace-nowrap"
+            id="basketCountBadge"
+          >
+            2 ASSETS
+          </span>
+          <button
+            type="button"
+            id="toggleBasketBtn"
+            aria-label="Réduire ou agrandir la sélection"
+            class="text-muted-silver hover:text-pure-white p-0.5"
+          >
+            <span class="material-symbols-outlined text-[18px]">expand_more</span>
+          </button>
+        </div>
+      </div>
+      <div class="py-3 space-y-2 max-h-48 overflow-y-auto pr-1" id="basketItemsContainer"></div>
+      <div
+        id="basketFooter"
+        class="pt-3 border-t border-titanium-border/60 flex items-center justify-between"
+      >
+        <span class="font-label-technical text-label-technical text-muted-silver">
+          TOTAL : <strong class="text-primary font-normal" id="basketTotalWeight">0.0 MB</strong>
+        </span>
+        <button
+          type="button"
+          id="downloadBatchBtn"
+          class="bg-primary text-absolute-black px-4 py-2 font-label-technical text-label-technical uppercase tracking-widest font-semibold hover:bg-primary-fixed transition-colors flex items-center gap-1.5 whitespace-nowrap"
+        >
+          <span class="material-symbols-outlined text-[16px]">download</span>
+          <span>Télécharger le Lot</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- QUICK PREVIEW MODAL -->
+    <div
+      class="fixed inset-0 z-50 bg-absolute-black/90 backdrop-blur-md hidden items-center justify-center p-4"
+      id="previewModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+    >
+      <div class="carbon-card max-w-3xl w-full p-6 relative">
+        <button
+          type="button"
+          class="absolute top-4 right-4 text-muted-silver hover:text-pure-white js-close-preview"
+          aria-label="Fermer l'aperçu"
+        >
+          <span class="material-symbols-outlined text-2xl">close</span>
+        </button>
+        <span
+          id="modalTag"
+          class="font-label-technical text-label-technical text-primary uppercase tracking-widest"
+        >
+          // APERÇU DOCUMENT PRESSE
+        </span>
+        <h3 class="font-headline-sm text-headline-sm text-pure-white mt-2 mb-4" id="modalTitle">
+          Aperçu du Dossier
+        </h3>
+        <div id="modalBody"></div>
+        <div class="mt-6 flex justify-end gap-3">
+          <button
+            type="button"
+            class="px-5 py-2 border border-titanium-border font-label-technical text-label-technical uppercase text-muted-silver hover:text-pure-white js-close-preview"
+          >
+            Fermer
+          </button>
+          <button
+            type="button"
+            id="modalDownloadBtn"
+            class="px-5 py-2 bg-primary text-absolute-black font-label-technical text-label-technical uppercase font-semibold hover:bg-primary-fixed transition-colors"
+          >
+            Télécharger l'original
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer (matching log-press.html) -->
+    <footer class="press-footer">
+      <div class="press-footer__inner">
+        <p class="press-footer__copy">
+          © RODIN. ALL RIGHTS RESERVED.
+        </p>
+        <div class="footer-meta">
+          <div class="press-footer__links">
+            <a href="terms-of-use.html">TERMS OF USE</a>
+            <a href="privacy.html">PRIVACY</a>
+          </div>
+
+          <div class="footer-social" aria-label="Social Media">
+            <a
+              href="https://www.instagram.com/rodincarsofficial/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on Instagram"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+                <circle cx="12" cy="12" r="4.2"></circle>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </a>
+            <a
+              href="https://www.youtube.com/@RodinCars"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on YouTube"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="4"></rect>
+                <polygon points="10,9.2 15.8,12 10,14.8" fill="currentColor" stroke="none"></polygon>
+              </svg>
+            </a>
+            <a
+              href="https://www.facebook.com/rodincars/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on Facebook"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+              </svg>
+            </a>
+            <a
+              href="https://www.linkedin.com/company/rodin-cars"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on LinkedIn"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                <rect x="2" y="9" width="4" height="12"></rect>
+                <circle cx="4" cy="4" r="2"></circle>
+              </svg>
+            </a>
+            <a
+              href="https://x.com/RodinCars"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on X"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

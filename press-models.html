@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>RODIN — Accredited Press Portal • Model Selection</title>
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Geist:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600&family=Montserrat:wght@300;400;600;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'outline-variant': '#4c463b',
+              'on-primary-fixed': '#251a00',
+              'inverse-on-surface': '#313030',
+              'secondary-container': '#554825',
+              'on-primary-container': '#362801',
+              'on-secondary-fixed-variant': '#534523',
+              'surface-container-high': '#2a2a2a',
+              surface: '#131313',
+              'on-primary': '#3d2e05',
+              'primary-container': '#a48f5c',
+              'titanium-border': '#333333',
+              'error-container': '#93000a',
+              'surface-container': '#201f1f',
+              'surface-container-low': '#1c1b1b',
+              'on-tertiary-fixed-variant': '#524526',
+              'on-error-container': '#ffdad6',
+              'on-secondary-fixed': '#241a00',
+              'tertiary-container': '#a08f69',
+              'tertiary-fixed-dim': '#d8c59b',
+              'secondary-fixed-dim': '#d8c598',
+              'on-error': '#690005',
+              'carbon-dark': '#121212',
+              'primary-fixed-dim': '#dcc48d',
+              'on-surface-variant': '#cec5b6',
+              'tertiary-fixed': '#f5e0b6',
+              tertiary: '#d8c59b',
+              outline: '#989082',
+              'absolute-black': '#000000',
+              'surface-variant': '#353534',
+              primary: '#dcc48d',
+              'primary-fixed': '#f9e0a7',
+              'secondary-fixed': '#f5e1b2',
+              'surface-bright': '#3a3939',
+              'carbon-weave': '#171717',
+              'titanium-slate': '#262626',
+              'ghost-silver': '#E5E5E5',
+              'on-tertiary-container': '#33280b',
+              'surface-tint': '#dcc48d',
+              'on-primary-fixed-variant': '#55451a',
+              'on-secondary': '#3b2f0e',
+              'surface-container-highest': '#353534',
+              'on-tertiary': '#3b2f11',
+              'surface-container-lowest': '#0e0e0e',
+              'inverse-surface': '#e5e2e1',
+              'surface-dim': '#131313',
+              'on-background': '#e5e2e1',
+              error: '#ffb4ab',
+              background: '#131313',
+              'on-surface': '#e5e2e1',
+              'pure-white': '#FFFFFF',
+              'on-secondary-container': '#cab78b',
+              'inverse-primary': '#6e5c2f',
+              'on-tertiary-fixed': '#241a02',
+              secondary: '#d8c598',
+              'muted-silver': '#8C8C8C',
+            },
+            borderRadius: {
+              DEFAULT: '0.25rem',
+              lg: '0.5rem',
+              xl: '0.75rem',
+              full: '9999px',
+            },
+            fontFamily: {
+              'title-md': ['Gotham', 'Montserrat', 'sans-serif'],
+              'headline-md': ['Gotham', 'Montserrat', 'sans-serif'],
+              'label-sm': ['Gotham', 'Montserrat', 'sans-serif'],
+              'label-technical': ['Gotham', 'Montserrat', 'sans-serif'],
+              'headline-sm': ['Gotham', 'Montserrat', 'sans-serif'],
+              'display-hero': ['Gotham', 'Montserrat', 'sans-serif'],
+              'body-lg': ['Gotham', 'Montserrat', 'sans-serif'],
+              'headline-lg': ['Gotham', 'Montserrat', 'sans-serif'],
+              'display-hero-mobile': ['Gotham', 'Montserrat', 'sans-serif'],
+              'headline-lg-mobile': ['Gotham', 'Montserrat', 'sans-serif'],
+              'body-md': ['Gotham', 'Montserrat', 'sans-serif'],
+            },
+            fontSize: {
+              'title-md': ['18px', { lineHeight: '26px', fontWeight: '500' }],
+              'headline-md': ['32px', { lineHeight: '40px', fontWeight: '400' }],
+              'label-sm': ['10px', { lineHeight: '14px', letterSpacing: '0.2em', fontWeight: '600' }],
+              'label-technical': ['12px', { lineHeight: '16px', letterSpacing: '0.15em', fontWeight: '500' }],
+              'headline-sm': ['22px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '500' }],
+              'display-hero': ['72px', { lineHeight: '80px', letterSpacing: '-0.02em', fontWeight: '400' }],
+              'body-lg': ['16px', { lineHeight: '26px', fontWeight: '300' }],
+              'headline-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.01em', fontWeight: '400' }],
+              'display-hero-mobile': ['42px', { lineHeight: '48px', letterSpacing: '-0.01em', fontWeight: '400' }],
+              'headline-lg-mobile': ['32px', { lineHeight: '38px', fontWeight: '400' }],
+              'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body,
+      * {
+        font-family: 'Gotham', 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+          sans-serif !important;
+      }
+      h1,
+      h2,
+      h3,
+      .font-display-hero,
+      .font-headline-lg,
+      .font-headline-md,
+      .font-headline-sm,
+      .font-title-lg {
+        font-family: 'Gotham', 'Montserrat', sans-serif !important;
+        font-weight: 900 !important;
+        letter-spacing: -0.02em;
+      }
+      .font-label-technical,
+      .font-label-sm,
+      .font-label-md,
+      .uppercase {
+        font-family: 'Gotham', 'Montserrat', sans-serif !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.1em;
+      }
+      .material-symbols-outlined,
+      .material-icons {
+        font-family: 'Material Symbols Outlined', 'Material Icons' !important;
+        font-weight: normal !important;
+        font-style: normal !important;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-block;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        -webkit-font-feature-settings: 'liga';
+        -webkit-font-smoothing: antialiased;
+      }
+    </style>
+    <link rel="stylesheet" href="css/press-chrome.css?v=20261214a" />
+    <script src="js/press-portal.js?v=20261214a" defer></script>
+  </head>
+  <body
+    class="bg-surface-container-lowest text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-fixed min-h-screen flex flex-col"
+  >
+    <!-- Top Header (matching log-press.html) -->
+    <header class="press-header">
+      <div class="press-header__inner">
+        <a href="index.html" class="brand-logo" aria-label="RODIN Home">
+          <img
+            src="assets/svg/rodin-logo-champagne.svg"
+            alt="RODIN"
+            width="136"
+            height="22"
+          />
+        </a>
+
+        <nav class="press-header__nav" aria-label="Press Navigation">
+          <a href="index.html#sc410-gt2" class="press-header__link">CARS</a>
+          <a
+            href="https://www.rodinmotorsport.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="press-header__link"
+          >
+            MOTORSPORT
+          </a>
+          <a href="story.html" class="press-header__link">STORY</a>
+          <a href="press-models.html" class="press-header__link is-active">PRESS</a>
+        </nav>
+
+        <div class="press-header__actions">
+          <a href="press-models.html" class="press-gate-btn">PRESS GATE</a>
+          <button type="button" class="rodin-gate-btn js-press-logout">LOGOUT</button>
+          <a href="index.html" class="rodin-gate-btn">RODIN GATE</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full px-5 md:px-10 lg:px-16 pt-[123px] lg:pt-[155px] pb-12 lg:pb-20 max-w-full">
+      <!-- 1. Editorial Header -->
+      <section class="mb-12 lg:mb-16">
+        <div
+          class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 pb-10 border-b border-titanium-slate"
+        >
+          <div class="max-w-3xl">
+            <h1
+              class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-pure-white mb-4"
+            >
+              Select a Model
+            </h1>
+            <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
+              Select a vehicle to access press kits, HD photography, 4K videos, audio recordings and
+              technical data sheets.
+            </p>
+          </div>
+          <!-- Filter & quick search -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+            <div
+              aria-label="Filter by category"
+              class="inline-flex border border-titanium-slate bg-carbon-dark p-1"
+              role="tablist"
+            >
+              <button
+                class="filter-btn px-4 py-2 font-label-sm text-label-sm uppercase bg-primary-container text-on-primary-fixed transition-colors whitespace-nowrap"
+                data-filter="all"
+                type="button"
+              >
+                All Models
+              </button>
+              <button
+                class="filter-btn px-4 py-2 font-label-sm text-label-sm uppercase text-muted-silver hover:text-on-surface transition-colors whitespace-nowrap"
+                data-filter="route"
+                type="button"
+              >
+                Road
+              </button>
+              <button
+                class="filter-btn px-4 py-2 font-label-sm text-label-sm uppercase text-muted-silver hover:text-on-surface transition-colors whitespace-nowrap"
+                data-filter="piste"
+                type="button"
+              >
+                Track
+              </button>
+            </div>
+            <div class="relative">
+              <span
+                class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-muted-silver text-base pointer-events-none"
+              >
+                search
+              </span>
+              <input
+                class="w-full sm:w-56 bg-carbon-dark border border-titanium-slate pl-10 pr-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-muted-silver focus:border-primary focus:outline-none focus:ring-0 transition-colors"
+                id="model-search"
+                placeholder="Search a model..."
+                type="text"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. GT Model Selection Grid -->
+      <section aria-label="GT Model Selection" class="mb-20 lg:mb-28">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8" id="models-grid">
+          <!-- Card 1: RODIN SINTURA ROAD -->
+          <article
+            class="model-card group cursor-pointer bg-carbon-dark border border-titanium-slate hover:border-primary/60 transition-colors duration-300 flex flex-col"
+            data-category="route"
+            data-title="RODIN SINTURA ROAD"
+          >
+            <div class="relative aspect-[3/2] w-full overflow-hidden bg-absolute-black border-b border-titanium-slate">
+              <img
+                alt="RODIN SINTURA ROAD — Satin Gold Livery"
+                class="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-700 ease-out"
+                src="assets/images/sc410-road-champagne.webp"
+              />
+              <div
+                class="absolute inset-0 bg-gradient-to-t from-carbon-dark/80 via-transparent to-transparent pointer-events-none"
+              ></div>
+            </div>
+            <div class="p-8 lg:p-10 flex flex-col flex-1 justify-between gap-8">
+              <div>
+                <h2 class="font-headline-md text-headline-md text-pure-white tracking-wide mb-3">
+                  RODIN SINTURA ROAD
+                </h2>
+                <p class="font-body-lg text-body-lg text-on-surface-variant mb-6">
+                  Grand touring automotive sculpture. Satin gold livery and carbon monocoque.
+                </p>
+                <p
+                  class="font-label-technical text-label-technical text-primary uppercase pt-4 border-t border-titanium-slate/70"
+                >
+                  24 HD Photos • 4 4K Videos • V10 Audio • PDF Press Kit
+                </p>
+              </div>
+              <div>
+                <a
+                  class="inline-flex items-center justify-center w-full sm:w-auto px-8 py-4 bg-primary-container text-on-primary-fixed font-label-technical text-label-technical uppercase hover:bg-primary transition-colors duration-200 whitespace-nowrap"
+                  href="press-media.html?model=sintura-road"
+                >
+                  ACCESS MEDIA LIBRARY →
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: RODIN FZERO TRACK -->
+          <article
+            class="model-card group cursor-pointer bg-carbon-dark border border-titanium-slate hover:border-primary/60 transition-colors duration-300 flex flex-col"
+            data-category="piste"
+            data-title="RODIN FZERO TRACK"
+          >
+            <div class="relative aspect-[3/2] w-full overflow-hidden bg-absolute-black border-b border-titanium-slate">
+              <img
+                alt="RODIN FZERO TRACK — Exposed Carbon"
+                class="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-700 ease-out"
+                src="assets/images/sc410-race-carbone.webp"
+              />
+              <div
+                class="absolute inset-0 bg-gradient-to-t from-carbon-dark/80 via-transparent to-transparent pointer-events-none"
+              ></div>
+            </div>
+            <div class="p-8 lg:p-10 flex flex-col flex-1 justify-between gap-8">
+              <div>
+                <h2 class="font-headline-md text-headline-md text-pure-white tracking-wide mb-3">
+                  RODIN FZERO TRACK
+                </h2>
+                <p class="font-body-lg text-body-lg text-on-surface-variant mb-6">
+                  Pure track hypercar. Exposed carbon fibre and extreme aerodynamics.
+                </p>
+                <p
+                  class="font-label-technical text-label-technical text-primary uppercase pt-4 border-t border-titanium-slate/70"
+                >
+                  32 HD Photos • 6 4K Videos • V10 Audio • Telemetry Sheets
+                </p>
+              </div>
+              <div>
+                <a
+                  class="inline-flex items-center justify-center w-full sm:w-auto px-8 py-4 bg-primary-container text-on-primary-fixed font-label-technical text-label-technical uppercase hover:bg-primary transition-colors duration-200 whitespace-nowrap"
+                  href="press-media.html?model=fzero-track"
+                >
+                  ACCESS MEDIA LIBRARY →
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <p id="models-empty" class="hidden mt-8 font-body-lg text-muted-silver">
+          No models match your search.
+        </p>
+      </section>
+    </main>
+
+    <!-- Footer (matching log-press.html) -->
+    <footer class="press-footer">
+      <div class="press-footer__inner">
+        <p class="press-footer__copy">
+          © RODIN. ALL RIGHTS RESERVED.
+        </p>
+        <div class="footer-meta">
+          <div class="press-footer__links">
+            <a href="terms-of-use.html">TERMS OF USE</a>
+            <a href="privacy.html">PRIVACY</a>
+          </div>
+
+          <div class="footer-social" aria-label="Social Media">
+            <a
+              href="https://www.instagram.com/rodincarsofficial/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on Instagram"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+                <circle cx="12" cy="12" r="4.2"></circle>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </a>
+            <a
+              href="https://www.youtube.com/@RodinCars"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on YouTube"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="4"></rect>
+                <polygon points="10,9.2 15.8,12 10,14.8" fill="currentColor" stroke="none"></polygon>
+              </svg>
+            </a>
+            <a
+              href="https://www.facebook.com/rodincars/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on Facebook"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+              </svg>
+            </a>
+            <a
+              href="https://www.linkedin.com/company/rodin-cars"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on LinkedIn"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                <rect x="2" y="9" width="4" height="12"></rect>
+                <circle cx="4" cy="4" r="2"></circle>
+              </svg>
+            </a>
+            <a
+              href="https://x.com/RodinCars"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social__link"
+              aria-label="RODIN on X"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
