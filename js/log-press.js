@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (form && statusEl) {
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!form.checkValidity()) {
         form.reportValidity();
@@ -47,7 +47,20 @@ document.addEventListener('DOMContentLoaded', () => {
       const key = keyInput ? keyInput.value.trim().toUpperCase() : '';
       const remember = Boolean(form.rememberSession && form.rememberSession.checked);
 
-      if (email && VALID_PRESS_KEYS.includes(key)) {
+      let authenticated = false;
+      try {
+        const res = await fetch('/api/press/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, key }),
+        });
+        authenticated = res.ok;
+      } catch {
+        // Fallback if opened without Node server
+        authenticated = Boolean(email && VALID_PRESS_KEYS.includes(key));
+      }
+
+      if (authenticated) {
         sessionStorage.setItem('rodin_press_auth', '1');
         sessionStorage.setItem('rodin_press_user', email);
         if (remember) {

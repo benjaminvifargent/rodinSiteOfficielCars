@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html class="dark" lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>RODIN — Connexion Administration Presse</title>
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              background: '#131313',
+              'carbon-dark': '#121212',
+              'surface-container': '#1c1b1b',
+              'titanium-slate': '#2b2b2b',
+              primary: '#A28D5B',
+              'primary-light': '#dcc48d',
+              'on-surface': '#e5e2e1',
+              'muted-silver': '#8C8C8C',
+            },
+            fontFamily: {
+              serif: ['Gotham', 'Montserrat', 'sans-serif'],
+              sans: ['Gotham', 'Montserrat', 'sans-serif'],
+              mono: ['Gotham', 'Montserrat', 'sans-serif'],
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-background text-on-surface font-sans min-h-screen flex flex-col justify-between antialiased selection:bg-primary selection:text-black">
+    <header class="border-b border-titanium-slate bg-carbon-dark/90 backdrop-blur">
+      <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+        <a href="index.html" class="flex items-center gap-3 text-white">
+          <img src="assets/svg/rodin-logo-champagne.svg" alt="RODIN" class="h-6 w-auto" />
+          <span class="font-mono text-[11px] tracking-[0.22em] text-primary uppercase border-l border-titanium-slate pl-3">
+            Admin Presse
+          </span>
+        </a>
+        <a href="log-press.html" class="font-mono text-xs tracking-[0.15em] uppercase text-muted-silver hover:text-primary-light transition-colors">
+          Portail Journalistes →
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center px-6 py-16">
+      <div class="w-full max-w-md bg-surface-container border border-titanium-slate p-8 sm:p-10 shadow-2xl">
+        <p class="font-mono text-[11px] tracking-[0.22em] uppercase text-primary mb-3">
+          Accès Restreint • RODIN Cars
+        </p>
+        <h1 class="font-serif text-3xl text-white mb-2">Administration Presse</h1>
+        <p class="text-sm text-muted-silver mb-8">
+          Connectez-vous pour gérer les modèles, dossiers de presse, photos HD, vidéos 4K, télémétries et clés d’accréditation.
+        </p>
+
+        <form id="admin-login-form" class="space-y-5">
+          <div>
+            <label for="admin-email" class="block font-mono text-[11px] tracking-[0.16em] uppercase text-muted-silver mb-2">
+              Email Administrateur
+            </label>
+            <input
+              id="admin-email"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="admin@rodincars.com"
+              class="w-full bg-carbon-dark border border-titanium-slate px-4 py-3 text-sm text-white placeholder:text-muted-silver/60 focus:border-primary focus:ring-0"
+            />
+          </div>
+
+          <div>
+            <label for="admin-password" class="block font-mono text-[11px] tracking-[0.16em] uppercase text-muted-silver mb-2">
+              Mot de passe
+            </label>
+            <input
+              id="admin-password"
+              name="password"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="••••••••••••"
+              class="w-full bg-carbon-dark border border-titanium-slate px-4 py-3 text-sm text-white placeholder:text-muted-silver/60 focus:border-primary focus:ring-0"
+            />
+          </div>
+
+          <p id="admin-login-error" class="hidden text-xs text-red-400 bg-red-950/40 border border-red-900/60 px-3 py-2"></p>
+
+          <button
+            type="submit"
+            id="admin-login-submit"
+            class="w-full py-3.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold tracking-[0.18em] uppercase transition-colors"
+          >
+            Se connecter
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <footer class="border-t border-titanium-slate py-6 text-center">
+      <p class="font-mono text-[11px] tracking-[0.18em] text-muted-silver uppercase">
+        © RODIN CARS — ESPACE PRIVÉ D’ADMINISTRATION
+      </p>
+    </footer>
+
+    <script>
+      (async () => {
+        try {
+          const check = await fetch('/api/admin/me');
+          if (check.ok) {
+            window.location.replace('press-admin.html');
+            return;
+          }
+        } catch {}
+
+        const form = document.getElementById('admin-login-form');
+        const errEl = document.getElementById('admin-login-error');
+        const submitBtn = document.getElementById('admin-login-submit');
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          errEl.classList.add('hidden');
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Connexion...';
+
+          try {
+            const res = await fetch('/api/admin/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                email: document.getElementById('admin-email').value.trim(),
+                password: document.getElementById('admin-password').value,
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              throw new Error(data.error || 'Identifiants invalides');
+            }
+            window.location.href = 'press-admin.html';
+          } catch (err) {
+            errEl.textContent = err.message;
+            errEl.classList.remove('hidden');
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Se connecter';
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

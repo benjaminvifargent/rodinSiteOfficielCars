@@ -1,0 +1,15 @@
+{
+  "name": "rodin-site-v2",
+  "version": "1.0.0",
+  "description": "RODIN Cars website with Press Portal & Private Admin CMS",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "sharp": "^0.33.5"
+  }
+}

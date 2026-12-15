@@ -3,7 +3,11 @@
    ========================================================================== */
 
 (() => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const isPreviewMode = urlParams.get('preview') === '1';
+
   const isAuthenticated =
+    isPreviewMode ||
     sessionStorage.getItem('rodin_press_auth') === '1' ||
     localStorage.getItem('rodin_press_auth') === '1';
 
@@ -287,9 +291,69 @@
     }
   }
 
-  function initModelsPage() {
+  async function initModelsPage() {
     const grid = document.getElementById('models-grid');
     if (!grid) return;
+
+    const previewQuery = isPreviewMode ? '?preview=1' : '';
+    try {
+      const res = await fetch(`/api/press/models${previewQuery}`);
+      if (res.ok) {
+        const data = await res.json();
+        const models = data.models || [];
+        if (data.preview) {
+          const banner = document.createElement('div');
+          banner.className =
+            'bg-primary text-black text-center py-2 px-4 font-mono text-xs uppercase tracking-widest';
+          banner.textContent = 'Mode Aperçu Administrateur — Les modèles et médias en brouillon sont visibles';
+          document.body.prepend(banner);
+        }
+        grid.innerHTML = models
+          .map(
+            (m) => `
+          <article
+            class="model-card group cursor-pointer bg-carbon-dark border border-titanium-slate hover:border-primary/60 transition-colors duration-300 flex flex-col"
+            data-category="${m.category}" data-title="${m.name}">
+            <div class="relative aspect-[3/2] w-full overflow-hidden bg-absolute-black border-b border-titanium-slate">
+              <img alt="${m.coverAlt || m.name}"
+                class="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-700 ease-out"
+                src="${m.coverImage}" />
+              ${
+                m.status === 'draft'
+                  ? '<span class="absolute top-3 left-3 px-2.5 py-1 bg-amber-500 text-black font-mono text-[10px] font-semibold uppercase tracking-wider">Brouillon</span>'
+                  : ''
+              }
+              <div
+                class="absolute inset-0 bg-gradient-to-t from-carbon-dark/80 via-transparent to-transparent pointer-events-none">
+              </div>
+            </div>
+            <div class="p-8 lg:p-10 flex flex-col flex-1 justify-between gap-8">
+              <div>
+                <h2 class="font-headline-md text-headline-md text-pure-white tracking-wide mb-3">
+                  ${m.name}
+                </h2>
+                <p class="font-body-lg text-body-lg text-on-surface-variant mb-6">
+                  ${m.subtitle || ''}
+                </p>
+                <p
+                  class="font-label-technical text-label-technical text-primary uppercase pt-4 border-t border-titanium-slate/70">
+                  ${m.summaryStats || ''}
+                </p>
+              </div>
+              <div>
+                <a class="inline-flex items-center justify-center w-full sm:w-auto px-8 py-4 bg-primary-container text-on-primary-fixed font-label-technical text-label-technical uppercase hover:bg-primary transition-colors duration-200 whitespace-nowrap"
+                  href="press-media.html?model=${encodeURIComponent(m.id)}${isPreviewMode ? '&preview=1' : ''}">
+                  ACCESS MEDIA LIBRARY →
+                </a>
+              </div>
+            </div>
+          </article>`
+          )
+          .join('');
+      }
+    } catch {
+      // Fallback to static HTML cards if API is unavailable
+    }
 
     const filterButtons = document.querySelectorAll('.filter-btn');
     const searchInput = document.getElementById('model-search');
@@ -342,12 +406,38 @@
     });
   }
 
-  function initMediaPage() {
+  async function initMediaPage() {
     const photosGrid = document.getElementById('photos-grid');
     if (!photosGrid) return;
 
-    const modelParam = new URLSearchParams(window.location.search).get('model');
-    const model = PRESS_MODELS[modelParam] || PRESS_MODELS['sintura-road'];
+    const modelParam = urlParams.get('model');
+    const previewQuery = isPreviewMode ? '?preview=1' : '';
+    let model = PRESS_MODELS[modelParam] || PRESS_MODELS['sintura-road'];
+
+    try {
+      if (modelParam) {
+        const res = await fetch(`/api/press/models/${encodeURIComponent(modelParam)}${previewQuery}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.model) model = data.model;
+          if (data.preview) {
+            const banner = document.createElement('div');
+            banner.className =
+              'bg-primary text-black text-center py-2 px-4 font-mono text-xs uppercase tracking-widest';
+            banner.textContent = 'Mode Aperçu Administrateur — Éléments en brouillon inclus';
+            document.body.prepend(banner);
+          }
+        }
+      } else {
+        const res = await fetch(`/api/press/models${previewQuery}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.models && data.models[0]) model = data.models[0];
+        }
+      }
+    } catch {
+      // Fallback to static PRESS_MODELS
+    }
 
     // Update model headers & press kit
     const badgeEl = document.getElementById('model-badge');
@@ -451,14 +541,21 @@
     }
 
     // Basket state
-    const basket = [
-      { name: model.pressKit.basketName, type: 'PDF', weight: parseFloat(model.pressKit.weight) || 28.0 },
-      {
+    const basket = [];
+    if (model.pressKit && model.pressKit.basketName) {
+      basket.push({
+        name: model.pressKit.basketName,
+        type: 'PDF',
+        weight: parseFloat(model.pressKit.weight) || 28.0,
+      });
+    }
+    if (model.photos && model.photos[0]) {
+      basket.push({
         name: model.photos[0].title,
         type: model.photos[0].type,
         weight: parseFloat(model.photos[0].weight) || 42.8,
-      },
-    ];
+      });
+    }
 
     function updateBasketUI() {
       const container = document.getElementById('basketItemsContainer');
@@ -612,7 +709,7 @@
             </div>
             <p class="mt-3 text-xs font-label-technical text-primary uppercase">${photo.meta}</p>`,
           onDownload: () => {
-            triggerLocalDownload(photo.src, photo.downloadName);
+            triggerLocalDownload(photo.downloadSrc || photo.src, photo.downloadName);
             showToast(`Téléchargement lancé : ${photo.downloadName}`);
           },
         });
@@ -630,7 +727,7 @@
       if (dlBtn) {
         const photo = model.photos[Number(dlBtn.dataset.photoIdx)];
         if (photo) {
-          triggerLocalDownload(photo.src, photo.downloadName);
+          triggerLocalDownload(photo.downloadSrc || photo.src, photo.downloadName);
           showToast(`Téléchargement lancé : ${photo.downloadName}`);
         }
       }

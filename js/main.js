@@ -548,9 +548,9 @@ function initAtelierShowcase(prefersReducedMotion) {
       title: 'NO COMPROMISES',
       text: 'Here, competition is not a derivative, it is the starting point. The SC410 GT2 is developed for racing, nothing more, nothing else. Its road-going version, the SC410, derives from this DNA. A philosophy that goes against conventional practices, where the road adapts to competition, not the other way around. No compromises in the design, no concessions in development. And so that the enjoyment can be multiplied, several variants of the SC410 will be brought to market, offering different levels of driving pleasure!',
       type: 'video',
-      src: 'assets/videos/sc410-exploded.mp4',
-      poster: 'assets/images/sc410-exploded-poster.webp',
-      alt: 'RODIN SC410 GT2 3D exploded carbon chassis and aerodynamics animation'
+      src: 'assets/videos/sc410-seethrough.mp4',
+      poster: 'assets/images/sc410-seethrough-poster.webp',
+      alt: 'RODIN SC410 GT2 see-through carbon chassis and engineering animation'
     },
     {
       index: '02',
@@ -780,17 +780,23 @@ function initGallerySliders() {
 
     const updateTrack = () => {
       const maxOffset = Math.max(0, track.scrollWidth - row.clientWidth);
-      const offset = activeIndex === 0 ? 0 : maxOffset;
+      const slideOffset = slides[activeIndex].offsetLeft - slides[0].offsetLeft;
+      const offset =
+        activeIndex === 0
+          ? 0
+          : activeIndex === slides.length - 1
+            ? maxOffset
+            : Math.min(slideOffset, maxOffset);
       track.style.transform = `translate3d(-${offset}px, 0, 0)`;
     };
 
     prevBtn.addEventListener('click', () => {
-      activeIndex = activeIndex === 0 ? 1 : 0;
+      activeIndex = (activeIndex - 1 + slides.length) % slides.length;
       updateTrack();
     });
 
     nextBtn.addEventListener('click', () => {
-      activeIndex = activeIndex === 1 ? 0 : 1;
+      activeIndex = (activeIndex + 1) % slides.length;
       updateTrack();
     });
 
