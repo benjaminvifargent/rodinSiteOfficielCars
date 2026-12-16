@@ -1709,6 +1709,89 @@ a {
 }
 
 /* ==========================================================================
+   9B. CONTACT INQUIRY CONFIRMATION POPUP
+   ========================================================================== */
+
+.inquiry-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0s linear 0.28s;
+}
+
+.inquiry-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s ease, visibility 0s;
+}
+
+.inquiry-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.inquiry-modal__dialog {
+  position: relative;
+  z-index: 2;
+  width: 90vw;
+  height: 90vh;
+  height: 90dvh;
+  background: var(--color-black);
+  border: 1px solid rgba(162, 141, 91, 0.35);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.85);
+  display: grid;
+  place-items: center;
+  padding: clamp(24px, 5vw, 64px);
+  transform: translateY(14px);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.inquiry-modal.is-open .inquiry-modal__dialog {
+  transform: translateY(0);
+}
+
+.inquiry-modal__close {
+  position: absolute;
+  top: clamp(16px, 2.5vw, 28px);
+  right: clamp(16px, 2.5vw, 28px);
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--color-white);
+  font-size: 26px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.inquiry-modal__close:hover,
+.inquiry-modal__close:focus-visible {
+  outline: none;
+  border-color: var(--color-gold);
+  color: var(--color-gold-light);
+}
+
+.inquiry-modal__message {
+  color: var(--color-white);
+  text-align: center;
+  font-size: clamp(20px, 2.4vw, 34px);
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  max-width: 720px;
+}
+
+/* ==========================================================================
    10. FOOTER
    ========================================================================== */
 

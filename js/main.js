@@ -874,6 +874,88 @@ function initConfiguratorBridge() {
 /* --------------------------------------------------------------------------
    8. Contact & Newsletter Forms
    -------------------------------------------------------------------------- */
+function createInquiryModal() {
+  const modal = document.createElement('div');
+  modal.className = 'inquiry-modal';
+  modal.id = 'inquiry-modal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'inquiry-modal-message');
+  modal.setAttribute('aria-hidden', 'true');
+  modal.hidden = true;
+
+  modal.innerHTML = `
+    <div class="inquiry-modal__backdrop" data-inquiry-close></div>
+    <div class="inquiry-modal__dialog">
+      <button
+        type="button"
+        class="inquiry-modal__close"
+        aria-label="Close and return to homepage"
+      >&times;</button>
+      <p class="inquiry-modal__message" id="inquiry-modal-message">
+        Thank you. Your private inquiry has been recorded.
+      </p>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  const closeBtn = modal.querySelector('.inquiry-modal__close');
+  const backdrop = modal.querySelector('[data-inquiry-close]');
+
+  const closeModal = () => {
+    if (modal.hidden) return;
+    const isHomepage =
+      !document.body.classList.contains('contact-page') &&
+      (window.location.pathname === '/' ||
+        window.location.pathname.endsWith('/index.html'));
+
+    if (!isHomepage) {
+      window.location.href = 'index.html';
+      return;
+    }
+
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+
+    if (window.location.hash) {
+      history.replaceState(
+        null,
+        '',
+        window.location.pathname + window.location.search
+      );
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    setTimeout(() => {
+      if (!modal.classList.contains('is-open')) {
+        modal.hidden = true;
+      }
+    }, 280);
+  };
+
+  const openModal = () => {
+    modal.hidden = false;
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => {
+      modal.classList.add('is-open');
+      closeBtn?.focus({ preventScroll: true });
+    });
+  };
+
+  closeBtn?.addEventListener('click', closeModal);
+  backdrop?.addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) {
+      closeModal();
+    }
+  });
+
+  return { openModal, closeModal };
+}
+
 function initForms() {
   const contactForm = document.getElementById('contact-form');
   const contactFeedback = document.getElementById('contact-feedback');
@@ -890,14 +972,16 @@ function initForms() {
   }
 
   if (contactForm && contactFeedback) {
+    const inquiryModal = createInquiryModal();
     contactForm.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!contactForm.checkValidity()) {
         contactForm.reportValidity();
         return;
       }
-      contactFeedback.textContent = 'Thank you. Your private inquiry has been recorded.';
+      contactFeedback.textContent = '';
       contactForm.reset();
+      inquiryModal.openModal();
     });
   }
 
