@@ -973,15 +973,47 @@ function initForms() {
 
   if (contactForm && contactFeedback) {
     const inquiryModal = createInquiryModal();
-    contactForm.addEventListener('submit', (e) => {
+    const submitBtn = contactForm.querySelector('button[type="submit"]');
+    contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!contactForm.checkValidity()) {
         contactForm.reportValidity();
         return;
       }
+
+      const payload = {
+        title: contactForm.title?.value || '',
+        givenName: contactForm.givenName?.value?.trim() || '',
+        lastName: contactForm.lastName?.value?.trim() || '',
+        email: contactForm.email?.value?.trim() || '',
+        countryCode: contactForm.countryCode?.value || '',
+        phone: contactForm.phone?.value?.trim() || '',
+        contactMode: contactForm.contactMode?.value || '',
+        reason: contactForm.reason?.value || '',
+        message: contactForm.message?.value?.trim() || '',
+        source: document.body.classList.contains('contact-page') ? 'contact' : 'homepage',
+      };
+
+      if (submitBtn) submitBtn.disabled = true;
       contactFeedback.textContent = '';
-      contactForm.reset();
-      inquiryModal.openModal();
+
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || 'Unable to submit your inquiry right now.');
+        }
+        contactForm.reset();
+        inquiryModal.openModal();
+      } catch (err) {
+        contactFeedback.textContent = err.message || 'Submission failed. Please try again.';
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     });
   }
 
@@ -989,14 +1021,40 @@ function initForms() {
   const newsletterFeedback = document.getElementById('newsletter-feedback');
 
   if (newsletterForm && newsletterFeedback) {
-    newsletterForm.addEventListener('submit', (e) => {
+    const nlBtn = newsletterForm.querySelector('button[type="submit"]');
+    newsletterForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!newsletterForm.checkValidity()) {
         newsletterForm.reportValidity();
         return;
       }
-      newsletterFeedback.textContent = 'Subscribed.';
-      newsletterForm.reset();
+
+      const emailInput = newsletterForm.querySelector('input[type="email"]');
+      const email = emailInput ? emailInput.value.trim() : '';
+      if (nlBtn) nlBtn.disabled = true;
+
+      try {
+        const res = await fetch('/api/newsletter/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email,
+            source: window.location.pathname || '/',
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || 'Subscription failed.');
+        }
+        newsletterFeedback.textContent = data.alreadySubscribed
+          ? 'Already subscribed.'
+          : 'Subscribed.';
+        newsletterForm.reset();
+      } catch (err) {
+        newsletterFeedback.textContent = err.message || 'Subscription failed.';
+      } finally {
+        if (nlBtn) nlBtn.disabled = false;
+      }
     });
   }
 }

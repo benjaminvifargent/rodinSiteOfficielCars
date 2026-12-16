@@ -6,16 +6,33 @@
   const state = {
     models: [],
     pressKeys: [],
+    submissions: [],
+    subscribers: [],
+    newsletters: [],
+    mailStatus: null,
     selectedModelId: null,
-    activeView: 'model', // 'model' | 'keys'
+    selectedNewsletterId: null,
+    activeView: 'model', // 'model' | 'keys' | 'submissions' | 'newsletters' | 'subscribers'
     activeTab: 'info', // 'info' | 'photos' | 'videos' | 'telemetry'
+    subChannelFilter: 'all',
+    subStatusFilter: 'all',
+    subSearch: '',
+    subscriberStatusFilter: 'all',
+    subscriberSearch: '',
+    nlViewport: 'desktop',
   };
 
   // DOM refs
   const sidebarModelsList = document.getElementById('sidebar-models-list');
   const keysCountBadge = document.getElementById('keys-count-badge');
+  const submissionsCountBadge = document.getElementById('submissions-count-badge');
+  const newslettersCountBadge = document.getElementById('newsletters-count-badge');
+  const subscribersCountBadge = document.getElementById('subscribers-count-badge');
   const viewModelEditor = document.getElementById('view-model-editor');
   const viewKeys = document.getElementById('view-keys');
+  const viewSubmissions = document.getElementById('view-submissions');
+  const viewNewsletters = document.getElementById('view-newsletters');
+  const viewSubscribers = document.getElementById('view-subscribers');
 
   const modalEl = document.getElementById('admin-modal');
   const modalTitle = document.getElementById('modal-title');
@@ -88,36 +105,92 @@
     return state.models.find((m) => m.id === state.selectedModelId) || null;
   }
 
+  function getSelectedNewsletter() {
+    return state.newsletters.find((n) => n.id === state.selectedNewsletterId) || null;
+  }
+
+  function renderMailStatusPill() {
+    const pill = document.getElementById('mail-status-pill');
+    if (!pill || !state.mailStatus) return;
+    if (state.mailStatus.configured) {
+      pill.textContent = `SMTP Actif (${state.mailStatus.host})`;
+      pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-emerald-500/50 bg-emerald-950/30 font-mono text-[10px] tracking-[0.12em] uppercase text-emerald-300';
+    } else {
+      pill.textContent = 'SMTP Simulation (Coolify)';
+      pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-amber-500/50 bg-amber-950/30 font-mono text-[10px] tracking-[0.12em] uppercase text-amber-300';
+      pill.title = 'Ajoutez SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS dans Coolify pour activer les envois réels.';
+    }
+  }
+
   async function loadAll(preserveSelection = true) {
-    const data = await api('/api/admin/press');
-    state.models = data.models || [];
-    state.pressKeys = data.pressKeys || [];
+    const [pressData, subData, subscriberData, nlData, mailStatus] = await Promise.all([
+      api('/api/admin/press'),
+      api('/api/admin/submissions'),
+      api('/api/admin/subscribers'),
+      api('/api/admin/newsletters'),
+      api('/api/admin/mail-status'),
+    ]);
+
+    state.models = pressData.models || [];
+    state.pressKeys = pressData.pressKeys || [];
+    state.submissions = subData.submissions || [];
+    state.subscribers = subscriberData.subscribers || [];
+    state.newsletters = nlData.newsletters || [];
+    state.mailStatus = mailStatus;
+
     if (!preserveSelection || !getSelectedModel()) {
       state.selectedModelId = state.models[0]?.id || null;
     }
+    if (!preserveSelection || !getSelectedNewsletter()) {
+      state.selectedNewsletterId = state.newsletters[0]?.id || null;
+    }
+    renderMailStatusPill();
     render();
   }
 
   function render() {
     renderSidebar();
+    viewModelEditor.classList.add('hidden');
+    viewKeys.classList.add('hidden');
+    viewSubmissions?.classList.add('hidden');
+    viewNewsletters?.classList.add('hidden');
+    viewSubscribers?.classList.add('hidden');
+
     if (state.activeView === 'keys') {
-      viewModelEditor.classList.add('hidden');
       viewKeys.classList.remove('hidden');
       renderKeys();
+    } else if (state.activeView === 'submissions') {
+      viewSubmissions?.classList.remove('hidden');
+      renderSubmissions();
+    } else if (state.activeView === 'newsletters') {
+      viewNewsletters?.classList.remove('hidden');
+      renderNewsletterEditor();
+    } else if (state.activeView === 'subscribers') {
+      viewSubscribers?.classList.remove('hidden');
+      renderSubscribers();
     } else {
-      viewKeys.classList.add('hidden');
       const model = getSelectedModel();
       if (model) {
         viewModelEditor.classList.remove('hidden');
         renderModelEditor(model);
-      } else {
-        viewModelEditor.classList.add('hidden');
       }
     }
   }
 
   function renderSidebar() {
-    keysCountBadge.textContent = String(state.pressKeys.filter((k) => k.active).length);
+    const activeKeysCount = state.pressKeys.filter((k) => k.active).length;
+    keysCountBadge.textContent = String(activeKeysCount);
+    if (submissionsCountBadge) {
+      const newSubs = state.submissions.filter((s) => s.status === 'new').length;
+      submissionsCountBadge.textContent = `${newSubs}/${state.submissions.length}`;
+    }
+    if (newslettersCountBadge) {
+      newslettersCountBadge.textContent = String(state.newsletters.length);
+    }
+    if (subscribersCountBadge) {
+      const activeSubs = state.subscribers.filter((s) => s.status === 'active').length;
+      subscribersCountBadge.textContent = String(activeSubs);
+    }
 
     sidebarModelsList.innerHTML = state.models
       .map((m, idx) => {
@@ -173,11 +246,19 @@
       });
     });
 
-    const navKeysBtn = document.getElementById('btn-nav-keys');
-    if (navKeysBtn) {
-      navKeysBtn.classList.toggle('border-primary', state.activeView === 'keys');
-      navKeysBtn.classList.toggle('bg-surface-high', state.activeView === 'keys');
-    }
+    const navMap = [
+      ['btn-nav-keys', 'keys'],
+      ['btn-nav-submissions', 'submissions'],
+      ['btn-nav-newsletters', 'newsletters'],
+      ['btn-nav-subscribers', 'subscribers'],
+    ];
+    navMap.forEach(([id, viewName]) => {
+      const btn = document.getElementById(id);
+      if (btn) {
+        btn.classList.toggle('border-primary', state.activeView === viewName);
+        btn.classList.toggle('bg-surface-high', state.activeView === viewName);
+      }
+    });
   }
 
   function renderModelEditor(model) {
@@ -725,7 +806,12 @@
             </div>
             <p class="text-sm text-muted-silver mt-1">${escapeHtml(k.label)}</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            ${k.active ? `
+            <button type="button" class="inline-flex items-center gap-1 px-3 py-1.5 border border-primary/60 text-primary-light hover:bg-primary hover:text-black font-mono text-xs uppercase transition-colors js-send-key-email" data-code="${escapeHtml(k.code)}" data-label="${escapeHtml(k.label)}">
+              <span class="material-symbols-outlined text-[14px]">mail</span>
+              Envoyer par email
+            </button>` : ''}
             <button type="button" class="px-3 py-1.5 border border-titanium-slate hover:border-primary font-mono text-xs uppercase js-toggle-key" data-id="${escapeHtml(k.id)}" data-active="${!k.active}">
               ${k.active ? 'Révoquer' : 'Activer'}
             </button>
@@ -750,12 +836,611 @@
       });
     });
 
+    list.querySelectorAll('.js-send-key-email').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        openPressTokenModal({
+          tokenCode: btn.dataset.code,
+          scopeLabel: btn.dataset.label || 'Full Master 8K + Dossiers Presse',
+        });
+      });
+    });
+
     list.querySelectorAll('.js-delete-key').forEach((btn) => {
       btn.addEventListener('click', async () => {
         if (!confirm('Supprimer définitivement cette clé d’accréditation ?')) return;
         await api(`/api/admin/keys/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
         await loadAll();
         showToast('Clé supprimée.');
+      });
+    });
+  }
+
+  /* ========================================================================
+     6e MODÈLE STITCH : ENVOI ACCÈS CONFIDENTIELS & CLÉS TOKEN PRESSE
+     ======================================================================== */
+  function openPressTokenModal(defaults = {}) {
+    const activeKeys = state.pressKeys.filter((k) => k.active);
+    const defaultToken = defaults.tokenCode || activeKeys[0]?.code || 'RODIN2025';
+    const keyOptions = activeKeys.length > 0
+      ? activeKeys
+          .map((k) => `<option value="${escapeHtml(k.code)}" ${k.code === defaultToken ? 'selected' : ''}>${escapeHtml(k.code)} — ${escapeHtml(k.label)}</option>`)
+          .join('')
+      : `<option value="${escapeHtml(defaultToken)}">${escapeHtml(defaultToken)}</option>`;
+
+    openModal(
+      'Envoyer les accès confidentiels & clé Token (Modèle Stitch)',
+      `
+      <form id="modal-press-token-form" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Nom du journaliste / Destinataire</label>
+            <input id="pt-name" type="text" required value="${escapeHtml(defaults.recipientName || '')}" placeholder="Ex: M. Julien Courbet" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Email du journaliste *</label>
+            <input id="pt-email" type="email" required value="${escapeHtml(defaults.recipientEmail || '')}" placeholder="journalist@media.com" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Clé Token Presse</label>
+            <select id="pt-token" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">${keyOptions}</select>
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Périmètre accrédité</label>
+            <input id="pt-scope" type="text" value="${escapeHtml(defaults.scopeLabel || 'Full Master 8K + Dossiers Presse')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Validité</label>
+            <input id="pt-validity" type="text" value="${escapeHtml(defaults.validity || '72 heures')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button type="button" id="pt-btn-preview" class="px-4 py-2 border border-titanium-slate hover:border-primary text-xs font-mono uppercase text-primary-light">
+            Aperçu email Stitch
+          </button>
+          <button type="submit" class="px-5 py-2.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase tracking-wider">
+            Envoyer l'email Token
+          </button>
+        </div>
+        <div id="pt-preview-wrap" class="hidden border border-titanium-slate bg-black">
+          <iframe id="pt-preview-frame" title="Aperçu email Token" class="w-full h-[380px] bg-[#050505]"></iframe>
+        </div>
+      </form>
+      `,
+      (root) => {
+        const readPayload = () => ({
+          recipientName: root.querySelector('#pt-name').value.trim(),
+          recipientEmail: root.querySelector('#pt-email').value.trim(),
+          tokenCode: root.querySelector('#pt-token').value,
+          scopeLabel: root.querySelector('#pt-scope').value.trim(),
+          validity: root.querySelector('#pt-validity').value.trim(),
+          submissionId: defaults.submissionId || null,
+        });
+
+        root.querySelector('#pt-btn-preview').addEventListener('click', async () => {
+          const res = await api('/api/admin/press-token/preview', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(readPayload()),
+          });
+          root.querySelector('#pt-preview-wrap').classList.remove('hidden');
+          root.querySelector('#pt-preview-frame').srcdoc = res.html;
+        });
+
+        root.querySelector('#modal-press-token-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const res = await api('/api/admin/press-token/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(readPayload()),
+          });
+          closeModal();
+          await loadAll();
+          const st = res.result?.status;
+          showToast(
+            st === 'sent'
+              ? `Accès Token envoyé à ${res.result.to}.`
+              : `Email Token généré (${st || 'simulé'}) pour ${res.result?.to || ''}.`
+          );
+        });
+      }
+    );
+  }
+
+  /* ========================================================================
+     FORMULAIRES REÇUS (SITE, MÉDIA & CARRIÈRES)
+     ======================================================================== */
+  const STATUS_LABELS = {
+    new: { label: 'Nouveau', cls: 'border-primary text-primary-light bg-primary/10' },
+    in_progress: { label: 'En cours', cls: 'border-amber-500/60 text-amber-300 bg-amber-950/30' },
+    handled: { label: 'Traité', cls: 'border-emerald-500/60 text-emerald-300 bg-emerald-950/30' },
+    archived: { label: 'Archivé', cls: 'border-titanium-slate text-muted-silver bg-carbon-dark' },
+  };
+
+  const CHANNEL_LABELS = {
+    site: { label: 'Site', cls: 'border-sky-500/40 text-sky-300' },
+    media: { label: 'Média', cls: 'border-primary/60 text-primary-light' },
+    careers: { label: 'Carrières', cls: 'border-purple-500/50 text-purple-300' },
+  };
+
+  function formatDateFR(iso) {
+    if (!iso) return '—';
+    try {
+      return new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+    } catch {
+      return iso;
+    }
+  }
+
+  function renderSubmissions() {
+    document.querySelectorAll('.sub-channel-btn').forEach((btn) => {
+      const active = btn.dataset.channel === state.subChannelFilter;
+      btn.className = `sub-channel-btn px-3 py-1.5 border font-mono text-[11px] uppercase tracking-wider ${
+        active
+          ? 'border-primary bg-surface-high text-primary-light'
+          : 'border-titanium-slate bg-carbon-dark text-muted-silver hover:text-white'
+      }`;
+    });
+
+    const term = state.subSearch.trim().toLowerCase();
+    const filtered = state.submissions.filter((s) => {
+      if (state.subChannelFilter !== 'all' && s.channel !== state.subChannelFilter) return false;
+      if (state.subStatusFilter !== 'all' && s.status !== state.subStatusFilter) return false;
+      if (term) {
+        const hay = [
+          s.reference,
+          s.fullName,
+          s.email,
+          s.publication,
+          s.role,
+          s.reason,
+          s.message,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        if (!hay.includes(term)) return false;
+      }
+      return true;
+    });
+
+    const list = document.getElementById('list-submissions');
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="bg-surface-container border border-titanium-slate p-8 text-center text-sm text-muted-silver">Aucune demande ne correspond à ces filtres.</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered
+      .map((s) => {
+        const st = STATUS_LABELS[s.status] || STATUS_LABELS.new;
+        const ch = CHANNEL_LABELS[s.channel] || CHANNEL_LABELS.site;
+        const subtitle = s.publication || s.role || s.reason || s.source;
+        const mailBadges = [
+          s.emails?.client ? `Client: ${s.emails.client.status}` : null,
+          s.emails?.admin ? `Admin: ${s.emails.admin.status}` : null,
+        ]
+          .filter(Boolean)
+          .join(' • ');
+
+        return `
+          <div class="bg-surface-container border border-titanium-slate hover:border-primary/60 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 transition-colors">
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <code class="font-mono text-xs text-primary-light">${escapeHtml(s.reference)}</code>
+                <span class="px-2 py-0.5 border font-mono text-[10px] uppercase ${ch.cls}">${escapeHtml(ch.label)}</span>
+                <span class="px-2 py-0.5 border font-mono text-[10px] uppercase ${st.cls}">${escapeHtml(st.label)}</span>
+                <span class="font-mono text-[11px] text-muted-silver">${escapeHtml(formatDateFR(s.createdAt))}</span>
+              </div>
+              <div class="text-white font-medium text-sm truncate">
+                ${escapeHtml(s.fullName || 'Sans nom')} <span class="text-muted-silver font-normal">— ${escapeHtml(s.email || 'Pas d’email')}</span>
+              </div>
+              <div class="text-xs text-muted-silver truncate">
+                ${escapeHtml(subtitle)}${mailBadges ? ` • <span class="font-mono text-[10px]">${escapeHtml(mailBadges)}</span>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <button type="button" class="px-3.5 py-2 bg-surface-high hover:bg-primary hover:text-black font-mono text-xs uppercase tracking-wider transition-colors js-open-sub" data-id="${escapeHtml(s.id)}">
+                Ouvrir &amp; Emails
+              </button>
+              <button type="button" class="p-2 border border-red-900/50 text-red-400 hover:bg-red-950/60 js-del-sub" data-id="${escapeHtml(s.id)}" title="Supprimer">
+                <span class="material-symbols-outlined text-[16px]">delete</span>
+              </button>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    list.querySelectorAll('.js-open-sub').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sub = state.submissions.find((x) => x.id === btn.dataset.id);
+        if (sub) openSubmissionDetailModal(sub);
+      });
+    });
+
+    list.querySelectorAll('.js-del-sub').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Supprimer définitivement cette soumission ?')) return;
+        await api(`/api/admin/submissions/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+        await loadAll();
+        showToast('Soumission supprimée.');
+      });
+    });
+  }
+
+  function openSubmissionDetailModal(sub) {
+    const phone = sub.phone ? [sub.countryCode, sub.phone].filter(Boolean).join(' ') : '—';
+    const attachmentsHtml = Array.isArray(sub.attachments) && sub.attachments.length > 0
+      ? `<div>
+           <span class="block font-mono text-[10px] uppercase text-muted-silver mb-1">Pièces jointes</span>
+           <div class="flex flex-wrap gap-2">
+             ${sub.attachments.map((a) => `<a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 border border-primary/50 text-primary-light text-xs font-mono hover:bg-primary hover:text-black">${escapeHtml(a.filename)} (${escapeHtml(a.weight || '')})</a>`).join('')}
+           </div>
+         </div>`
+      : '';
+
+    openModal(
+      `Demande ${sub.reference}`,
+      `
+      <div class="space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-carbon-dark border border-titanium-slate p-4 text-xs">
+          <div><span class="text-muted-silver block uppercase text-[10px]">Demandeur</span><strong class="text-white text-sm">${escapeHtml(sub.fullName)}</strong></div>
+          <div><span class="text-muted-silver block uppercase text-[10px]">Email</span><a href="mailto:${escapeHtml(sub.email || '')}" class="text-primary-light underline">${escapeHtml(sub.email || '—')}</a></div>
+          <div><span class="text-muted-silver block uppercase text-[10px]">Téléphone</span><span class="text-white font-mono">${escapeHtml(phone)}</span></div>
+          <div><span class="text-muted-silver block uppercase text-[10px]">Canal / Source</span><span class="text-white">${escapeHtml(sub.contactMode || '—')} (${escapeHtml(sub.source || '')})</span></div>
+          <div><span class="text-muted-silver block uppercase text-[10px]">Motif / Département</span><span class="text-primary-light">${escapeHtml(sub.reason || sub.role || '—')}</span></div>
+          <div><span class="text-muted-silver block uppercase text-[10px]">Média / Circuit</span><span class="text-white">${escapeHtml(sub.publication || sub.circuit || '—')}</span></div>
+        </div>
+
+        <div class="bg-carbon-dark border border-titanium-slate p-4">
+          <span class="block font-mono text-[10px] uppercase text-muted-silver mb-1">Message</span>
+          <p class="text-sm text-white whitespace-pre-wrap leading-relaxed">${escapeHtml(sub.message || 'Aucun message.')}</p>
+        </div>
+
+        ${attachmentsHtml}
+
+        <form id="sub-update-form" class="bg-carbon-dark border border-titanium-slate p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-mono text-[10px] uppercase text-muted-silver mb-1">Statut de suivi</label>
+              <select id="sub-modal-status" class="w-full bg-surface-container border border-titanium-slate px-3 py-2 text-sm text-white">
+                <option value="new" ${sub.status === 'new' ? 'selected' : ''}>Nouveau</option>
+                <option value="in_progress" ${sub.status === 'in_progress' ? 'selected' : ''}>En cours</option>
+                <option value="handled" ${sub.status === 'handled' ? 'selected' : ''}>Traité</option>
+                <option value="archived" ${sub.status === 'archived' ? 'selected' : ''}>Archivé</option>
+              </select>
+            </div>
+            <div class="flex items-end justify-end">
+              <button type="submit" class="px-5 py-2 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase">
+                Enregistrer le suivi
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] uppercase text-muted-silver mb-1">Notes internes</label>
+            <textarea id="sub-modal-notes" rows="2" class="w-full bg-surface-container border border-titanium-slate px-3 py-2 text-sm text-white" placeholder="Notes de l'équipe RODIN...">${escapeHtml(sub.notes || '')}</textarea>
+          </div>
+        </form>
+
+        <div class="border-t border-titanium-slate pt-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-primary">Emails générés (Modèles Stitch)</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="px-3 py-1.5 border border-titanium-slate hover:border-primary font-mono text-[11px] uppercase js-sub-preview" data-kind="client">
+                Aperçu email Client
+              </button>
+              <button type="button" class="px-3 py-1.5 border border-titanium-slate hover:border-primary font-mono text-[11px] uppercase js-sub-preview" data-kind="admin">
+                Aperçu email Admin
+              </button>
+              ${sub.channel === 'media' && sub.email ? `
+              <button type="button" id="sub-send-token-btn" class="px-3 py-1.5 bg-primary/20 border border-primary text-primary-light hover:bg-primary hover:text-black font-mono text-[11px] uppercase">
+                Envoyer une clé Token
+              </button>` : ''}
+            </div>
+          </div>
+          <div id="sub-email-preview-wrap" class="hidden border border-titanium-slate bg-black">
+            <iframe id="sub-email-preview-frame" title="Aperçu email Stitch" class="w-full h-[420px] bg-[#080808]"></iframe>
+          </div>
+        </div>
+      </div>
+      `,
+      (root) => {
+        root.querySelector('#sub-update-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          await api(`/api/admin/submissions/${encodeURIComponent(sub.id)}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              status: root.querySelector('#sub-modal-status').value,
+              notes: root.querySelector('#sub-modal-notes').value,
+            }),
+          });
+          await loadAll();
+          showToast('Suivi mis à jour.');
+        });
+
+        root.querySelectorAll('.js-sub-preview').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const wrap = root.querySelector('#sub-email-preview-wrap');
+            const frame = root.querySelector('#sub-email-preview-frame');
+            wrap.classList.remove('hidden');
+            frame.src = `/api/admin/submissions/${encodeURIComponent(sub.id)}/email/${encodeURIComponent(btn.dataset.kind)}`;
+          });
+        });
+
+        const tokenBtn = root.querySelector('#sub-send-token-btn');
+        if (tokenBtn) {
+          tokenBtn.addEventListener('click', () => {
+            openPressTokenModal({
+              recipientName: sub.fullName,
+              recipientEmail: sub.email,
+              submissionId: sub.id,
+              scopeLabel: sub.publication ? `${sub.publication} — Full Master 8K + Dossiers Presse` : 'Full Master 8K + Dossiers Presse',
+            });
+          });
+        }
+      }
+    );
+  }
+
+  /* ========================================================================
+     ÉDITEUR DE NEWSLETTER (MODÈLE STITCH CHRONICLES)
+     ======================================================================== */
+  let nlPreviewTimer = null;
+
+  function populateNewsletterFields(nl) {
+    const c = nl.content || {};
+    const h = c.hero || {};
+    const d = c.duality || {};
+    const road = d.road || {};
+    const track = d.track || {};
+    const cr = c.craft || {};
+    const inv = c.invitation || {};
+
+    document.getElementById('nl-subject').value = nl.subject || '';
+    document.getElementById('nl-editionLabel').value = c.editionLabel || '';
+    document.getElementById('nl-brandDescriptor').value = c.brandDescriptor || '';
+
+    document.getElementById('nl-hero-enabled').checked = h.enabled !== false;
+    document.getElementById('nl-hero-badge').value = h.badge || '';
+    document.getElementById('nl-hero-title').value = h.title || '';
+    document.getElementById('nl-hero-image').value = h.image || '';
+    document.getElementById('nl-hero-body').value = h.body || '';
+    document.getElementById('nl-hero-ctaLabel').value = h.ctaLabel || '';
+    document.getElementById('nl-hero-ctaUrl').value = h.ctaUrl || '';
+
+    document.getElementById('nl-duality-enabled').checked = d.enabled !== false;
+    document.getElementById('nl-duality-eyebrow').value = d.eyebrow || '';
+    document.getElementById('nl-duality-title').value = d.title || '';
+    document.getElementById('nl-road-title').value = road.title || '';
+    document.getElementById('nl-road-accent').value = road.accent || '';
+    document.getElementById('nl-road-subtitle').value = road.subtitle || '';
+    document.getElementById('nl-road-image').value = road.image || '';
+    document.getElementById('nl-road-body').value = road.body || '';
+    document.getElementById('nl-road-specLeft').value = road.specLeft || '';
+    document.getElementById('nl-road-specRight').value = road.specRight || '';
+
+    document.getElementById('nl-track-title').value = track.title || '';
+    document.getElementById('nl-track-accent').value = track.accent || '';
+    document.getElementById('nl-track-subtitle').value = track.subtitle || '';
+    document.getElementById('nl-track-image').value = track.image || '';
+    document.getElementById('nl-track-body').value = track.body || '';
+    document.getElementById('nl-track-specLeft').value = track.specLeft || '';
+    document.getElementById('nl-track-specRight').value = track.specRight || '';
+    document.getElementById('nl-duality-ctaLabel').value = d.ctaLabel || '';
+    document.getElementById('nl-duality-ctaUrl').value = d.ctaUrl || '';
+
+    document.getElementById('nl-craft-enabled').checked = cr.enabled !== false;
+    document.getElementById('nl-craft-eyebrow').value = cr.eyebrow || '';
+    document.getElementById('nl-craft-title').value = cr.title || '';
+    document.getElementById('nl-craft-image').value = cr.image || '';
+    document.getElementById('nl-craft-captionLeft').value = cr.captionLeft || '';
+    document.getElementById('nl-craft-captionRight').value = cr.captionRight || '';
+    document.getElementById('nl-craft-body1').value = cr.body1 || '';
+    document.getElementById('nl-craft-body2').value = cr.body2 || '';
+    document.getElementById('nl-craft-ctaLabel').value = cr.ctaLabel || '';
+    document.getElementById('nl-craft-ctaUrl').value = cr.ctaUrl || '';
+
+    document.getElementById('nl-invitation-enabled').checked = inv.enabled !== false;
+    document.getElementById('nl-inv-badge').value = inv.badge || '';
+    document.getElementById('nl-inv-title').value = inv.title || '';
+    document.getElementById('nl-inv-dates').value = inv.dates || '';
+    document.getElementById('nl-inv-location').value = inv.location || '';
+    document.getElementById('nl-inv-body').value = inv.body || '';
+    document.getElementById('nl-inv-ctaLabel').value = inv.ctaLabel || '';
+    document.getElementById('nl-inv-ctaUrl').value = inv.ctaUrl || '';
+    document.getElementById('nl-inv-note').value = inv.note || '';
+
+    document.getElementById('nl-footerNote').value = c.footerNote || '';
+  }
+
+  function readNewsletterFields() {
+    return {
+      subject: document.getElementById('nl-subject').value.trim(),
+      preheader: document.getElementById('nl-editionLabel').value.trim(),
+      content: {
+        editionLabel: document.getElementById('nl-editionLabel').value.trim(),
+        brandDescriptor: document.getElementById('nl-brandDescriptor').value.trim(),
+        hero: {
+          enabled: document.getElementById('nl-hero-enabled').checked,
+          badge: document.getElementById('nl-hero-badge').value.trim(),
+          title: document.getElementById('nl-hero-title').value.trim(),
+          image: document.getElementById('nl-hero-image').value.trim(),
+          body: document.getElementById('nl-hero-body').value.trim(),
+          ctaLabel: document.getElementById('nl-hero-ctaLabel').value.trim(),
+          ctaUrl: document.getElementById('nl-hero-ctaUrl').value.trim(),
+        },
+        duality: {
+          enabled: document.getElementById('nl-duality-enabled').checked,
+          eyebrow: document.getElementById('nl-duality-eyebrow').value.trim(),
+          title: document.getElementById('nl-duality-title').value.trim(),
+          road: {
+            title: document.getElementById('nl-road-title').value.trim(),
+            accent: document.getElementById('nl-road-accent').value.trim(),
+            subtitle: document.getElementById('nl-road-subtitle').value.trim(),
+            image: document.getElementById('nl-road-image').value.trim(),
+            body: document.getElementById('nl-road-body').value.trim(),
+            specLeft: document.getElementById('nl-road-specLeft').value.trim(),
+            specRight: document.getElementById('nl-road-specRight').value.trim(),
+          },
+          track: {
+            title: document.getElementById('nl-track-title').value.trim(),
+            accent: document.getElementById('nl-track-accent').value.trim(),
+            subtitle: document.getElementById('nl-track-subtitle').value.trim(),
+            image: document.getElementById('nl-track-image').value.trim(),
+            body: document.getElementById('nl-track-body').value.trim(),
+            specLeft: document.getElementById('nl-track-specLeft').value.trim(),
+            specRight: document.getElementById('nl-track-specRight').value.trim(),
+          },
+          ctaLabel: document.getElementById('nl-duality-ctaLabel').value.trim(),
+          ctaUrl: document.getElementById('nl-duality-ctaUrl').value.trim(),
+        },
+        craft: {
+          enabled: document.getElementById('nl-craft-enabled').checked,
+          eyebrow: document.getElementById('nl-craft-eyebrow').value.trim(),
+          title: document.getElementById('nl-craft-title').value.trim(),
+          image: document.getElementById('nl-craft-image').value.trim(),
+          captionLeft: document.getElementById('nl-craft-captionLeft').value.trim(),
+          captionRight: document.getElementById('nl-craft-captionRight').value.trim(),
+          body1: document.getElementById('nl-craft-body1').value.trim(),
+          body2: document.getElementById('nl-craft-body2').value.trim(),
+          ctaLabel: document.getElementById('nl-craft-ctaLabel').value.trim(),
+          ctaUrl: document.getElementById('nl-craft-ctaUrl').value.trim(),
+        },
+        invitation: {
+          enabled: document.getElementById('nl-invitation-enabled').checked,
+          badge: document.getElementById('nl-inv-badge').value.trim(),
+          title: document.getElementById('nl-inv-title').value.trim(),
+          dates: document.getElementById('nl-inv-dates').value.trim(),
+          location: document.getElementById('nl-inv-location').value.trim(),
+          body: document.getElementById('nl-inv-body').value.trim(),
+          ctaLabel: document.getElementById('nl-inv-ctaLabel').value.trim(),
+          ctaUrl: document.getElementById('nl-inv-ctaUrl').value.trim(),
+          note: document.getElementById('nl-inv-note').value.trim(),
+        },
+        footerNote: document.getElementById('nl-footerNote').value.trim(),
+      },
+    };
+  }
+
+  async function refreshNewsletterPreview() {
+    const nl = getSelectedNewsletter();
+    if (!nl) return;
+    const res = await api(`/api/admin/newsletters/${encodeURIComponent(nl.id)}/preview`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(readNewsletterFields()),
+    });
+    const frame = document.getElementById('nl-preview-frame');
+    if (frame) frame.srcdoc = res.html;
+  }
+
+  function scheduleNewsletterPreview() {
+    clearTimeout(nlPreviewTimer);
+    nlPreviewTimer = setTimeout(() => {
+      refreshNewsletterPreview().catch(() => {});
+    }, 280);
+  }
+
+  function renderNewsletterEditor() {
+    const select = document.getElementById('nl-select');
+    select.innerHTML = state.newsletters
+      .map((n) => `<option value="${escapeHtml(n.id)}" ${n.id === state.selectedNewsletterId ? 'selected' : ''}>${escapeHtml(n.subject || n.id)}</option>`)
+      .join('');
+
+    const activeSubs = state.subscribers.filter((s) => s.status === 'active').length;
+    document.getElementById('nl-active-sub-count').textContent = String(activeSubs);
+
+    const nl = getSelectedNewsletter();
+    if (!nl) return;
+
+    const pill = document.getElementById('nl-status-pill');
+    const isSent = nl.status === 'sent';
+    pill.textContent = isSent ? `Envoyée (${nl.sentCount || 0} / sim ${nl.simulatedCount || 0})` : 'Brouillon';
+    pill.className = `px-2.5 py-1 font-mono text-[10px] uppercase border ${
+      isSent ? 'border-emerald-500/60 text-emerald-300 bg-emerald-950/30' : 'border-amber-500/60 text-amber-300 bg-amber-950/30'
+    }`;
+
+    document.querySelectorAll('.nl-vp-btn').forEach((btn) => {
+      const active = btn.dataset.nlViewport === state.nlViewport;
+      btn.className = `nl-vp-btn px-2.5 py-1 border font-mono text-[10px] uppercase ${
+        active ? 'border-primary text-primary-light' : 'border-titanium-slate text-muted-silver'
+      }`;
+    });
+    const frame = document.getElementById('nl-preview-frame');
+    if (frame) {
+      frame.style.width = state.nlViewport === 'mobile' ? '375px' : '100%';
+    }
+
+    populateNewsletterFields(nl);
+    refreshNewsletterPreview().catch(() => {});
+  }
+
+  /* ========================================================================
+     GESTION DES ABONNÉS NEWSLETTER
+     ======================================================================== */
+  function renderSubscribers() {
+    const term = state.subscriberSearch.trim().toLowerCase();
+    const filtered = state.subscribers.filter((s) => {
+      if (state.subscriberStatusFilter !== 'all' && s.status !== state.subscriberStatusFilter) return false;
+      if (term && !s.email.toLowerCase().includes(term)) return false;
+      return true;
+    });
+
+    const list = document.getElementById('list-subscribers');
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="bg-surface-container border border-titanium-slate p-8 text-center text-sm text-muted-silver">Aucun abonné enregistré pour le moment.</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered
+      .map((s) => {
+        const isActive = s.status === 'active';
+        return `
+          <div class="bg-surface-container border border-titanium-slate p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="text-sm font-medium text-white">${escapeHtml(s.email)}</span>
+                <span class="px-2 py-0.5 border font-mono text-[10px] uppercase ${
+                  isActive ? 'border-emerald-500/60 text-emerald-300' : 'border-red-500/60 text-red-300'
+                }">${isActive ? 'Actif' : 'Désinscrit'}</span>
+              </div>
+              <div class="text-xs text-muted-silver font-mono mt-1">
+                Source : ${escapeHtml(s.source || '/')} • Inscrit le ${escapeHtml(formatDateFR(s.subscribedAt))}
+              </div>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <button type="button" class="px-3 py-1.5 border border-titanium-slate hover:border-primary font-mono text-xs uppercase js-toggle-subnl" data-id="${escapeHtml(s.id)}" data-status="${isActive ? 'unsubscribed' : 'active'}">
+                ${isActive ? 'Désinscrire' : 'Réactiver'}
+              </button>
+              <button type="button" class="p-1.5 border border-red-900/50 text-red-400 hover:bg-red-950/60 js-del-subnl" data-id="${escapeHtml(s.id)}">
+                <span class="material-symbols-outlined text-[16px]">delete</span>
+              </button>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    list.querySelectorAll('.js-toggle-subnl').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        await api(`/api/admin/subscribers/${encodeURIComponent(btn.dataset.id)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: btn.dataset.status }),
+        });
+        await loadAll();
+        showToast('Statut de l’abonné mis à jour.');
+      });
+    });
+
+    list.querySelectorAll('.js-del-subnl').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Supprimer définitivement cet abonné ?')) return;
+        await api(`/api/admin/subscribers/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+        await loadAll();
+        showToast('Abonné supprimé.');
       });
     });
   }
@@ -771,6 +1456,192 @@
   document.getElementById('btn-nav-keys').addEventListener('click', () => {
     state.activeView = 'keys';
     render();
+  });
+
+  document.getElementById('btn-nav-submissions')?.addEventListener('click', () => {
+    state.activeView = 'submissions';
+    render();
+  });
+
+  document.getElementById('btn-nav-newsletters')?.addEventListener('click', () => {
+    state.activeView = 'newsletters';
+    render();
+  });
+
+  document.getElementById('btn-nav-subscribers')?.addEventListener('click', () => {
+    state.activeView = 'subscribers';
+    render();
+  });
+
+  // Submissions filters
+  document.querySelectorAll('.sub-channel-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.subChannelFilter = btn.dataset.channel;
+      renderSubmissions();
+    });
+  });
+
+  document.getElementById('sub-status-filter')?.addEventListener('change', (e) => {
+    state.subStatusFilter = e.target.value;
+    renderSubmissions();
+  });
+
+  document.getElementById('sub-search-input')?.addEventListener('input', (e) => {
+    state.subSearch = e.target.value;
+    renderSubmissions();
+  });
+
+  // Subscribers filters & manual add
+  document.getElementById('form-add-subscriber')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = document.getElementById('sub-add-email');
+    const email = input.value.trim();
+    try {
+      await api('/api/admin/subscribers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      input.value = '';
+      await loadAll();
+      showToast('Abonné ajouté.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  document.getElementById('subscriber-status-filter')?.addEventListener('change', (e) => {
+    state.subscriberStatusFilter = e.target.value;
+    renderSubscribers();
+  });
+
+  document.getElementById('subscriber-search-input')?.addEventListener('input', (e) => {
+    state.subscriberSearch = e.target.value;
+    renderSubscribers();
+  });
+
+  // Newsletter Editor bindings
+  document.getElementById('nl-select')?.addEventListener('change', (e) => {
+    state.selectedNewsletterId = e.target.value;
+    renderNewsletterEditor();
+  });
+
+  document.getElementById('form-newsletter-editor')?.addEventListener('input', scheduleNewsletterPreview);
+  document.getElementById('form-newsletter-editor')?.addEventListener('change', scheduleNewsletterPreview);
+
+  document.querySelectorAll('.js-nl-upload').forEach((input) => {
+    input.addEventListener('change', async () => {
+      const f = input.files?.[0];
+      if (!f) return;
+      showToast('Upload de l’image en cours...');
+      const res = await uploadFile(f, 'photo');
+      const target = document.getElementById(input.dataset.target);
+      if (target) target.value = res.src;
+      scheduleNewsletterPreview();
+      showToast('Image importée dans le modèle.');
+    });
+  });
+
+  document.querySelectorAll('.nl-vp-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.nlViewport = btn.dataset.nlViewport;
+      renderNewsletterEditor();
+    });
+  });
+
+  document.getElementById('btn-nl-new')?.addEventListener('click', async () => {
+    const res = await api('/api/admin/newsletters', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    state.selectedNewsletterId = res.newsletter.id;
+    await loadAll(true);
+    showToast('Nouvelle édition créée depuis le modèle Stitch.');
+  });
+
+  document.getElementById('btn-nl-duplicate')?.addEventListener('click', async () => {
+    const nl = getSelectedNewsletter();
+    if (!nl) return;
+    const res = await api('/api/admin/newsletters', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sourceId: nl.id }),
+    });
+    state.selectedNewsletterId = res.newsletter.id;
+    await loadAll(true);
+    showToast('Édition dupliquée.');
+  });
+
+  document.getElementById('btn-nl-delete')?.addEventListener('click', async () => {
+    const nl = getSelectedNewsletter();
+    if (!nl) return;
+    if (!confirm(`Supprimer l'édition "${nl.subject}" ?`)) return;
+    await api(`/api/admin/newsletters/${encodeURIComponent(nl.id)}`, { method: 'DELETE' });
+    await loadAll(false);
+    showToast('Édition supprimée.');
+  });
+
+  document.getElementById('btn-nl-save')?.addEventListener('click', async () => {
+    const nl = getSelectedNewsletter();
+    if (!nl) return;
+    await api(`/api/admin/newsletters/${encodeURIComponent(nl.id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(readNewsletterFields()),
+    });
+    await loadAll(true);
+    showToast('Newsletter enregistrée.');
+  });
+
+  document.getElementById('btn-nl-test')?.addEventListener('click', async () => {
+    const nl = getSelectedNewsletter();
+    if (!nl) return;
+    // Save current edits first so the test reflects latest changes
+    await api(`/api/admin/newsletters/${encodeURIComponent(nl.id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(readNewsletterFields()),
+    });
+    const email = prompt('Adresse email de test :', state.mailStatus?.adminNotifyEmail || '');
+    if (!email) return;
+    const res = await api(`/api/admin/newsletters/${encodeURIComponent(nl.id)}/send-test`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    showToast(
+      res.result?.status === 'sent'
+        ? `Email de test envoyé à ${email}.`
+        : `Test généré (${res.result?.status || 'simulé'}) pour ${email}.`
+    );
+  });
+
+  document.getElementById('btn-nl-send')?.addEventListener('click', async () => {
+    const nl = getSelectedNewsletter();
+    if (!nl) return;
+    const activeCount = state.subscribers.filter((s) => s.status === 'active').length;
+    if (activeCount === 0) {
+      showToast('Aucun abonné actif à qui diffuser cette newsletter.', true);
+      return;
+    }
+    if (!confirm(`Diffuser "${nl.subject}" à ${activeCount} abonné(s) actif(s) ?`)) return;
+
+    await api(`/api/admin/newsletters/${encodeURIComponent(nl.id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(readNewsletterFields()),
+    });
+    const res = await api(`/api/admin/newsletters/${encodeURIComponent(nl.id)}/send`, {
+      method: 'POST',
+    });
+    await loadAll(true);
+    const s = res.summary || {};
+    showToast(
+      s.sentCount > 0
+        ? `Newsletter diffusée : ${s.sentCount}/${s.total} envoyé(s).`
+        : `Diffusion simulée : ${s.simulatedCount || 0}/${s.total} (SMTP non configuré).`
+    );
   });
 
   document.getElementById('btn-new-model').addEventListener('click', () => {

@@ -5,6 +5,18 @@ const sharp = require('sharp');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { getMailConfigSummary, sendMail } = require('./lib/mailer');
+const {
+  escapeHtml,
+  getDefaultNewsletterContent,
+  mergeNewsletterContent,
+  renderClientContactEmail,
+  renderAdminContactEmail,
+  renderClientMediaEmail,
+  renderAdminMediaEmail,
+  renderPressTokenEmail,
+  renderNewsletterEmail,
+} = require('./lib/email-templates');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -438,7 +450,44 @@ function createInitialData() {
         ],
       },
     ],
+    submissions: [],
+    newsletterSubscribers: [],
+    newsletters: [createDefaultNewsletterDraft()],
   };
+}
+
+function createDefaultNewsletterDraft() {
+  const now = new Date().toISOString();
+  return {
+    id: 'nl-chronicles-01',
+    subject: 'RODIN Chronicles — Edition No. 01 // Shadow and Matter',
+    preheader: 'Secret Revelation • The Rodin Duality: Road vs Track',
+    status: 'draft',
+    content: getDefaultNewsletterContent(),
+    createdAt: now,
+    updatedAt: now,
+    sentAt: null,
+    sentCount: 0,
+    failedCount: 0,
+    simulatedCount: 0,
+  };
+}
+
+function ensureExtendedData(data) {
+  let dirty = false;
+  if (!Array.isArray(data.submissions)) {
+    data.submissions = [];
+    dirty = true;
+  }
+  if (!Array.isArray(data.newsletterSubscribers)) {
+    data.newsletterSubscribers = [];
+    dirty = true;
+  }
+  if (!Array.isArray(data.newsletters) || data.newsletters.length === 0) {
+    data.newsletters = [createDefaultNewsletterDraft()];
+    dirty = true;
+  }
+  return dirty;
 }
 
 function readData() {
@@ -447,7 +496,11 @@ function readData() {
     fs.writeFileSync(DATA_FILE, JSON.stringify(initial, null, 2), 'utf8');
     return initial;
   }
-  return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+  const parsed = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+  if (ensureExtendedData(parsed)) {
+    writeData(parsed);
+  }
+  return parsed;
 }
 
 function writeData(data) {
@@ -462,8 +515,8 @@ readData();
 app.use(express.json({ limit: '5mb' }));
 app.use(cookieParser());
 
-// Block direct access to private data directory and server source
-app.use(['/data', '/server.js', '/package.json', '/package-lock.json'], (_req, res) => {
+// Block direct access to private data directory, lib and server source
+app.use(['/data', '/lib', '/server.js', '/package.json', '/package-lock.json'], (_req, res) => {
   res.status(403).json({ error: 'Forbidden' });
 });
 
@@ -509,6 +562,70 @@ const upload = multer({
     fileSize: 500 * 1024 * 1024, // 500 MB max for server uploads
   },
 });
+
+const uploadCareers = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, FILES_DIR),
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      const base = sanitizeSlug(path.basename(file.originalname, ext)) || 'cv';
+      const unique = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
+      cb(null, `${base}-${unique}${ext}`);
+    },
+  }),
+  limits: {
+    fileSize: 20 * 1024 * 1024,
+    files: 10,
+  },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (ext === '.pdf' || ext === '.jpg' || ext === '.jpeg') {
+      cb(null, true);
+    } else {
+      cb(new Error('Seuls les fichiers PDF et JPG/JPEG sont acceptés.'));
+    }
+  },
+});
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function getPublicBaseUrl(req) {
+  if (process.env.PUBLIC_BASE_URL) {
+    return String(process.env.PUBLIC_BASE_URL).trim().replace(/\/+$/, '');
+  }
+  const host = req?.get?.('host');
+  if (host) {
+    return `${req.protocol || 'http'}://${host}`;
+  }
+  return getMailConfigSummary().publicBaseUrl;
+}
+
+function generateReference(prefix) {
+  const year = new Date().getFullYear();
+  const code = crypto.randomBytes(2).toString('hex').toUpperCase();
+  return `${prefix}-${year}-${code}`;
+}
+
+function toCsvRow(cells) {
+  return cells
+    .map((val) => {
+      const s = String(val ?? '').replace(/\r?\n/g, ' ');
+      return `"${s.replace(/"/g, '""')}"`;
+    })
+    .join(',');
+}
+
+function renderSubmissionEmailHtml(submission, kind, baseUrl) {
+  const isMedia = submission.channel === 'media';
+  if (kind === 'admin') {
+    return isMedia
+      ? renderAdminMediaEmail(submission, { baseUrl })
+      : renderAdminContactEmail(submission, { baseUrl });
+  }
+  return isMedia
+    ? renderClientMediaEmail(submission, { baseUrl })
+    : renderClientContactEmail(submission, { baseUrl });
+}
 
 /* ==========================================================================
    AUTH ENDPOINTS
@@ -899,6 +1016,715 @@ app.delete('/api/admin/keys/:id', requireAdmin, (req, res) => {
   data.pressKeys.splice(idx, 1);
   writeData(data);
   res.json({ ok: true });
+});
+
+/* ==========================================================================
+   PUBLIC CONTACT, CAREERS, PRESS TRACK REQUEST & NEWSLETTER API
+   ========================================================================== */
+
+app.post('/api/contact', async (req, res) => {
+  const title = String(req.body?.title || '').trim();
+  const givenName = String(req.body?.givenName || '').trim();
+  const lastName = String(req.body?.lastName || '').trim();
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const countryCode = String(req.body?.countryCode || '').trim();
+  const phone = String(req.body?.phone || '').trim();
+  const contactMode = String(req.body?.contactMode || '').trim();
+  const reason = String(req.body?.reason || '').trim();
+  const message = String(req.body?.message || '').trim();
+  const source = String(req.body?.source || 'homepage').trim();
+
+  if (!givenName || !lastName || !EMAIL_REGEX.test(email) || !contactMode || !reason) {
+    return res.status(400).json({ error: 'Veuillez renseigner tous les champs obligatoires.' });
+  }
+
+  const isMedia = reason === 'media';
+  const channel = isMedia ? 'media' : 'site';
+  const now = new Date().toISOString();
+  const reference = generateReference(isMedia ? 'PRESS' : 'RODIN');
+
+  const submission = {
+    id: `sub-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+    reference,
+    channel,
+    source: source === 'contact' ? 'contact' : 'homepage',
+    status: 'new',
+    title,
+    givenName,
+    lastName,
+    fullName: [title, givenName, lastName].filter(Boolean).join(' '),
+    email,
+    countryCode,
+    phone,
+    contactMode,
+    reason,
+    message,
+    notes: '',
+    createdAt: now,
+    updatedAt: now,
+    emails: {},
+  };
+
+  const baseUrl = getPublicBaseUrl(req);
+  const mailCfg = getMailConfigSummary();
+
+  const clientHtml = renderSubmissionEmailHtml(submission, 'client', baseUrl);
+  const adminHtml = renderSubmissionEmailHtml(submission, 'admin', baseUrl);
+
+  const clientSubject = isMedia
+    ? `RODIN Press Office — Acknowledgment (${reference})`
+    : `RODIN — Acknowledgment of Your Request (${reference})`;
+  const adminSubject = isMedia
+    ? `[SLA <12H] New Media Inquiry — ${submission.fullName} (${reference})`
+    : `New RODIN Inquiry — ${submission.fullName} (${reference})`;
+  const adminRecipient = isMedia ? mailCfg.pressNotifyEmail : mailCfg.adminNotifyEmail;
+
+  const [clientResult, adminResult] = await Promise.all([
+    sendMail({ to: email, subject: clientSubject, html: clientHtml }),
+    sendMail({ to: adminRecipient, subject: adminSubject, html: adminHtml, replyTo: email }),
+  ]);
+
+  submission.emails = { client: clientResult, admin: adminResult };
+
+  const data = readData();
+  data.submissions.unshift(submission);
+  writeData(data);
+
+  return res.status(201).json({
+    ok: true,
+    id: submission.id,
+    reference: submission.reference,
+  });
+});
+
+app.post('/api/press/track-request', async (req, res) => {
+  const publication = String(req.body?.publication || '').trim();
+  const journalistName = String(req.body?.journalistName || '').trim();
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const circuit = String(req.body?.circuit || '').trim();
+  const modelId = String(req.body?.modelId || '').trim();
+
+  if (!publication || !journalistName || !circuit) {
+    return res.status(400).json({ error: 'Média, nom du journaliste et circuit requis.' });
+  }
+  if (email && !EMAIL_REGEX.test(email)) {
+    return res.status(400).json({ error: 'Adresse email invalide.' });
+  }
+
+  const now = new Date().toISOString();
+  const reference = generateReference('PRESS');
+  const submission = {
+    id: `sub-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+    reference,
+    channel: 'media',
+    source: 'press-media',
+    status: 'new',
+    fullName: journalistName,
+    publication,
+    email,
+    circuit,
+    modelId,
+    contactMode: 'email',
+    reason: 'track-test',
+    message: `Demande d'accréditation essai circuit (${circuit})${modelId ? ` — Modèle: ${modelId}` : ''}.`,
+    notes: '',
+    createdAt: now,
+    updatedAt: now,
+    emails: {},
+  };
+
+  const baseUrl = getPublicBaseUrl(req);
+  const mailCfg = getMailConfigSummary();
+
+  const adminHtml = renderSubmissionEmailHtml(submission, 'admin', baseUrl);
+  const adminResult = await sendMail({
+    to: mailCfg.pressNotifyEmail,
+    subject: `[SLA <12H] Track Test Request — ${publication} (${reference})`,
+    html: adminHtml,
+    ...(email ? { replyTo: email } : {}),
+  });
+
+  let clientResult = null;
+  if (email) {
+    const clientHtml = renderSubmissionEmailHtml(submission, 'client', baseUrl);
+    clientResult = await sendMail({
+      to: email,
+      subject: `RODIN Press Office — Track Test Request Received (${reference})`,
+      html: clientHtml,
+    });
+  }
+
+  submission.emails = {
+    admin: adminResult,
+    ...(clientResult ? { client: clientResult } : {}),
+  };
+
+  const data = readData();
+  data.submissions.unshift(submission);
+  writeData(data);
+
+  return res.status(201).json({
+    ok: true,
+    id: submission.id,
+    reference: submission.reference,
+  });
+});
+
+app.post('/api/careers', (req, res) => {
+  uploadCareers.array('attachments', 10)(req, res, async (err) => {
+    if (err) {
+      return res.status(400).json({ error: err.message || 'Erreur lors du téléversement des pièces jointes.' });
+    }
+
+    const fullName = String(req.body?.fullName || '').trim();
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const role = String(req.body?.role || '').trim();
+    const portfolio = String(req.body?.portfolio || '').trim();
+    const message = String(req.body?.message || '').trim();
+
+    if (!fullName || !EMAIL_REGEX.test(email) || !role || !message) {
+      return res.status(400).json({ error: 'Veuillez renseigner tous les champs obligatoires.' });
+    }
+
+    const attachments = (req.files || []).map((f) => ({
+      filename: f.originalname,
+      url: `uploads/files/${f.filename}`,
+      path: f.path,
+      weight: formatBytes(f.size),
+    }));
+
+    const now = new Date().toISOString();
+    const reference = generateReference('CAREER');
+    const submission = {
+      id: `sub-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+      reference,
+      channel: 'careers',
+      source: 'careers',
+      status: 'new',
+      fullName,
+      email,
+      role,
+      portfolio,
+      contactMode: 'email',
+      reason: 'recruitment-interest',
+      message,
+      attachments: attachments.map(({ filename, url, weight }) => ({ filename, url, weight })),
+      notes: '',
+      createdAt: now,
+      updatedAt: now,
+      emails: {},
+    };
+
+    const baseUrl = getPublicBaseUrl(req);
+    const mailCfg = getMailConfigSummary();
+
+    const clientHtml = renderSubmissionEmailHtml(submission, 'client', baseUrl);
+    const adminHtml = renderSubmissionEmailHtml(submission, 'admin', baseUrl);
+
+    const [clientResult, adminResult] = await Promise.all([
+      sendMail({
+        to: email,
+        subject: `RODIN Motorsport — Application Received (${reference})`,
+        html: clientHtml,
+      }),
+      sendMail({
+        to: mailCfg.careersNotifyEmail,
+        subject: `New Careers Application — ${role} / ${fullName} (${reference})`,
+        html: adminHtml,
+        replyTo: email,
+        attachments: attachments.map((a) => ({ filename: a.filename, path: a.path })),
+      }),
+    ]);
+
+    submission.emails = { client: clientResult, admin: adminResult };
+
+    const data = readData();
+    data.submissions.unshift(submission);
+    writeData(data);
+
+    return res.status(201).json({
+      ok: true,
+      id: submission.id,
+      reference: submission.reference,
+    });
+  });
+});
+
+app.post('/api/newsletter/subscribe', (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const source = String(req.body?.source || '/').trim() || '/';
+
+  if (!EMAIL_REGEX.test(email)) {
+    return res.status(400).json({ error: 'Please enter a valid email address.' });
+  }
+
+  const data = readData();
+  const now = new Date().toISOString();
+  const existing = data.newsletterSubscribers.find((s) => s.email.toLowerCase() === email);
+
+  if (existing) {
+    if (existing.status === 'active') {
+      return res.json({ ok: true, alreadySubscribed: true, subscriber: { id: existing.id, email: existing.email } });
+    }
+    existing.status = 'active';
+    existing.source = source;
+    existing.subscribedAt = now;
+    existing.unsubscribedAt = null;
+    if (!existing.unsubscribeToken) {
+      existing.unsubscribeToken = crypto.randomBytes(20).toString('hex');
+    }
+    writeData(data);
+    return res.json({ ok: true, alreadySubscribed: false, reactivated: true });
+  }
+
+  const subscriber = {
+    id: `subnl-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+    email,
+    source,
+    status: 'active',
+    unsubscribeToken: crypto.randomBytes(20).toString('hex'),
+    subscribedAt: now,
+    unsubscribedAt: null,
+  };
+
+  data.newsletterSubscribers.unshift(subscriber);
+  writeData(data);
+  return res.status(201).json({ ok: true, alreadySubscribed: false });
+});
+
+app.get('/api/newsletter/unsubscribe', (req, res) => {
+  const token = String(req.query?.token || '').trim();
+  const data = readData();
+  const sub = token ? data.newsletterSubscribers.find((s) => s.unsubscribeToken === token) : null;
+
+  if (sub && sub.status !== 'unsubscribed') {
+    sub.status = 'unsubscribed';
+    sub.unsubscribedAt = new Date().toISOString();
+    writeData(data);
+  }
+
+  const message = sub
+    ? `L'adresse <strong>${escapeHtml(sub.email)}</strong> a bien été désinscrite de la newsletter RODIN Chronicles.`
+    : `Ce lien de désinscription est invalide ou déjà traité.`;
+
+  res.status(200).type('text/html').send(`<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>RODIN — Désinscription Newsletter</title></head>
+<body style="margin:0;min-height:100vh;background:#070707;color:#e5e5e5;font-family:Montserrat,Arial,sans-serif;display:grid;place-items:center;padding:24px;">
+  <div style="max-width:520px;width:100%;background:#111;border:1px solid rgba(162,141,91,0.35);padding:40px 32px;text-align:center;">
+    <div style="font-size:22px;font-weight:900;letter-spacing:0.35em;color:#fff;margin-bottom:8px;">RODIN</div>
+    <div style="font-size:10px;letter-spacing:0.25em;color:#A28D5B;text-transform:uppercase;margin-bottom:24px;">RODIN Chronicles</div>
+    <p style="font-size:14px;line-height:1.65;color:#ccc;margin:0 0 28px;">${message}</p>
+    <a href="/" style="display:inline-block;padding:12px 26px;background:#A28D5B;color:#000;font-weight:700;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;text-decoration:none;">Retour au site RODIN</a>
+  </div>
+</body></html>`);
+});
+
+app.get('/api/newsletter/view/:id', (req, res) => {
+  const data = readData();
+  const nl = data.newsletters.find((n) => n.id === req.params.id);
+  if (!nl) {
+    return res.status(404).type('text/plain').send('Newsletter introuvable.');
+  }
+  const baseUrl = getPublicBaseUrl(req);
+  const html = renderNewsletterEmail(nl, {
+    baseUrl,
+    viewOnlineUrl: `${baseUrl}/api/newsletter/view/${encodeURIComponent(nl.id)}`,
+    unsubscribeUrl: `${baseUrl}/contact.html`,
+  });
+  return res.status(200).type('text/html').send(html);
+});
+
+/* ==========================================================================
+   ADMIN CRM, EMAILING, NEWSLETTER & SUBSCRIBERS API
+   ========================================================================== */
+
+app.get('/api/admin/mail-status', requireAdmin, (_req, res) => {
+  res.json(getMailConfigSummary());
+});
+
+app.get('/api/admin/submissions', requireAdmin, (_req, res) => {
+  const data = readData();
+  const submissions = [...data.submissions].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
+  res.json({ submissions });
+});
+
+app.get('/api/admin/submissions/export.csv', requireAdmin, (_req, res) => {
+  const data = readData();
+  const rows = [
+    toCsvRow(['Référence', 'Date', 'Canal', 'Source', 'Statut', 'Nom', 'Média / Rôle', 'Email', 'Téléphone', 'Canal préféré', 'Motif', 'Message', 'Notes']),
+    ...data.submissions.map((s) =>
+      toCsvRow([
+        s.reference,
+        s.createdAt,
+        s.channel,
+        s.source,
+        s.status,
+        s.fullName || `${s.givenName || ''} ${s.lastName || ''}`.trim(),
+        s.publication || s.role || '',
+        s.email || '',
+        formatPhoneString(s),
+        s.contactMode || '',
+        s.reason || '',
+        s.message || '',
+        s.notes || '',
+      ])
+    ),
+  ];
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="rodin-submissions.csv"');
+  res.send(`\uFEFF${rows.join('\n')}`);
+});
+
+function formatPhoneString(s) {
+  if (!s || !s.phone) return '';
+  return [s.countryCode, s.phone].filter(Boolean).join(' ');
+}
+
+app.patch('/api/admin/submissions/:id', requireAdmin, (req, res) => {
+  const data = readData();
+  const sub = data.submissions.find((s) => s.id === req.params.id);
+  if (!sub) return res.status(404).json({ error: 'Soumission introuvable.' });
+
+  const validStatuses = new Set(['new', 'in_progress', 'handled', 'archived']);
+  if (req.body?.status !== undefined) {
+    if (!validStatuses.has(req.body.status)) {
+      return res.status(400).json({ error: 'Statut invalide.' });
+    }
+    sub.status = req.body.status;
+  }
+  if (req.body?.notes !== undefined) {
+    sub.notes = String(req.body.notes);
+  }
+  sub.updatedAt = new Date().toISOString();
+  writeData(data);
+  res.json({ submission: sub });
+});
+
+app.delete('/api/admin/submissions/:id', requireAdmin, (req, res) => {
+  const data = readData();
+  const idx = data.submissions.findIndex((s) => s.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Soumission introuvable.' });
+  data.submissions.splice(idx, 1);
+  writeData(data);
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/submissions/:id/email/:kind', requireAdmin, (req, res) => {
+  const { id, kind } = req.params;
+  if (kind !== 'client' && kind !== 'admin') {
+    return res.status(400).json({ error: 'Type email invalide.' });
+  }
+  const data = readData();
+  const sub = data.submissions.find((s) => s.id === id);
+  if (!sub) return res.status(404).json({ error: 'Soumission introuvable.' });
+
+  const html = renderSubmissionEmailHtml(sub, kind, getPublicBaseUrl(req));
+  res.status(200).type('text/html').send(html);
+});
+
+app.post('/api/admin/press-token/preview', requireAdmin, (req, res) => {
+  const baseUrl = getPublicBaseUrl(req);
+  const html = renderPressTokenEmail(
+    {
+      recipientName: String(req.body?.recipientName || 'Monsieur / Madame').trim(),
+      recipientEmail: String(req.body?.recipientEmail || 'redaction@media.com').trim(),
+      tokenCode: String(req.body?.tokenCode || 'RODIN2025').trim().toUpperCase(),
+      scopeLabel: String(req.body?.scopeLabel || 'Full Master 8K + Dossiers Presse').trim(),
+      validity: String(req.body?.validity || '72 heures').trim(),
+      portalUrl: '/log-press.html',
+    },
+    { baseUrl }
+  );
+  res.json({ html });
+});
+
+app.post('/api/admin/press-token/send', requireAdmin, async (req, res) => {
+  const recipientName = String(req.body?.recipientName || '').trim();
+  const recipientEmail = String(req.body?.recipientEmail || '').trim().toLowerCase();
+  const tokenCode = String(req.body?.tokenCode || '').trim().toUpperCase();
+  const scopeLabel = String(req.body?.scopeLabel || 'Full Master 8K + Dossiers Presse').trim();
+  const validity = String(req.body?.validity || '72 heures').trim();
+  const submissionId = req.body?.submissionId ? String(req.body.submissionId) : null;
+
+  if (!EMAIL_REGEX.test(recipientEmail) || !tokenCode) {
+    return res.status(400).json({ error: 'Email destinataire et clé token requis.' });
+  }
+
+  const baseUrl = getPublicBaseUrl(req);
+  const html = renderPressTokenEmail(
+    {
+      recipientName: recipientName || 'Cher Confrère',
+      recipientEmail,
+      tokenCode,
+      scopeLabel,
+      validity,
+      portalUrl: '/log-press.html',
+    },
+    { baseUrl }
+  );
+
+  const result = await sendMail({
+    to: recipientEmail,
+    subject: 'RODIN — Vos accès confidentiels & clé d’accréditation presse',
+    html,
+  });
+
+  if (submissionId) {
+    const data = readData();
+    const sub = data.submissions.find((s) => s.id === submissionId);
+    if (sub) {
+      sub.emails = sub.emails || {};
+      sub.emails.token = { ...result, tokenCode };
+      if (sub.status === 'new') sub.status = 'handled';
+      sub.updatedAt = new Date().toISOString();
+      writeData(data);
+    }
+  }
+
+  res.json({ ok: true, result });
+});
+
+/* Subscribers */
+
+app.get('/api/admin/subscribers', requireAdmin, (_req, res) => {
+  const data = readData();
+  const subscribers = [...data.newsletterSubscribers].sort(
+    (a, b) => new Date(b.subscribedAt).getTime() - new Date(a.subscribedAt).getTime()
+  );
+  res.json({ subscribers });
+});
+
+app.post('/api/admin/subscribers', requireAdmin, (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  if (!EMAIL_REGEX.test(email)) {
+    return res.status(400).json({ error: 'Adresse email invalide.' });
+  }
+  const data = readData();
+  const existing = data.newsletterSubscribers.find((s) => s.email.toLowerCase() === email);
+  if (existing) {
+    return res.status(409).json({ error: 'Cette adresse est déjà enregistrée.' });
+  }
+
+  const subscriber = {
+    id: `subnl-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+    email,
+    source: 'admin',
+    status: 'active',
+    unsubscribeToken: crypto.randomBytes(20).toString('hex'),
+    subscribedAt: new Date().toISOString(),
+    unsubscribedAt: null,
+  };
+  data.newsletterSubscribers.unshift(subscriber);
+  writeData(data);
+  res.status(201).json({ subscriber });
+});
+
+app.patch('/api/admin/subscribers/:id', requireAdmin, (req, res) => {
+  const data = readData();
+  const sub = data.newsletterSubscribers.find((s) => s.id === req.params.id);
+  if (!sub) return res.status(404).json({ error: 'Abonné introuvable.' });
+
+  const nextStatus = req.body?.status === 'unsubscribed' ? 'unsubscribed' : 'active';
+  sub.status = nextStatus;
+  if (nextStatus === 'unsubscribed') {
+    sub.unsubscribedAt = new Date().toISOString();
+  } else {
+    sub.unsubscribedAt = null;
+  }
+  writeData(data);
+  res.json({ subscriber: sub });
+});
+
+app.delete('/api/admin/subscribers/:id', requireAdmin, (req, res) => {
+  const data = readData();
+  const idx = data.newsletterSubscribers.findIndex((s) => s.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Abonné introuvable.' });
+  data.newsletterSubscribers.splice(idx, 1);
+  writeData(data);
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/subscribers/export.csv', requireAdmin, (_req, res) => {
+  const data = readData();
+  const rows = [
+    toCsvRow(['Email', 'Statut', 'Source', 'Date inscription', 'Date désinscription']),
+    ...data.newsletterSubscribers.map((s) =>
+      toCsvRow([s.email, s.status, s.source, s.subscribedAt, s.unsubscribedAt || ''])
+    ),
+  ];
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="rodin-newsletter-subscribers.csv"');
+  res.send(`\uFEFF${rows.join('\n')}`);
+});
+
+/* Newsletters */
+
+app.get('/api/admin/newsletters', requireAdmin, (_req, res) => {
+  const data = readData();
+  const newsletters = [...data.newsletters].sort(
+    (a, b) => new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime()
+  );
+  res.json({ newsletters });
+});
+
+app.post('/api/admin/newsletters', requireAdmin, (req, res) => {
+  const data = readData();
+  const now = new Date().toISOString();
+  let baseContent = getDefaultNewsletterContent();
+  let subject = `RODIN Chronicles — Edition No. ${String(data.newsletters.length + 1).padStart(2, '0')}`;
+  let preheader = 'Secret Revelation • Atelier & Track Engineering';
+
+  if (req.body?.sourceId) {
+    const src = data.newsletters.find((n) => n.id === req.body.sourceId);
+    if (src) {
+      baseContent = mergeNewsletterContent(JSON.parse(JSON.stringify(src.content)));
+      subject = `${src.subject} (Copie)`;
+      preheader = src.preheader || preheader;
+    }
+  }
+
+  const newsletter = {
+    id: `nl-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+    subject: String(req.body?.subject || subject).trim(),
+    preheader: String(req.body?.preheader || preheader).trim(),
+    status: 'draft',
+    content: baseContent,
+    createdAt: now,
+    updatedAt: now,
+    sentAt: null,
+    sentCount: 0,
+    failedCount: 0,
+    simulatedCount: 0,
+  };
+
+  data.newsletters.unshift(newsletter);
+  writeData(data);
+  res.status(201).json({ newsletter });
+});
+
+app.put('/api/admin/newsletters/:id', requireAdmin, (req, res) => {
+  const data = readData();
+  const nl = data.newsletters.find((n) => n.id === req.params.id);
+  if (!nl) return res.status(404).json({ error: 'Newsletter introuvable.' });
+
+  if (req.body?.subject !== undefined) nl.subject = String(req.body.subject).trim();
+  if (req.body?.preheader !== undefined) nl.preheader = String(req.body.preheader).trim();
+  if (req.body?.content !== undefined) nl.content = mergeNewsletterContent(req.body.content);
+  nl.updatedAt = new Date().toISOString();
+
+  writeData(data);
+  res.json({ newsletter: nl });
+});
+
+app.delete('/api/admin/newsletters/:id', requireAdmin, (req, res) => {
+  const data = readData();
+  const idx = data.newsletters.findIndex((n) => n.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Newsletter introuvable.' });
+  data.newsletters.splice(idx, 1);
+  writeData(data);
+  res.json({ ok: true });
+});
+
+app.post('/api/admin/newsletters/:id/preview', requireAdmin, (req, res) => {
+  const data = readData();
+  const nl = data.newsletters.find((n) => n.id === req.params.id);
+  if (!nl) return res.status(404).json({ error: 'Newsletter introuvable.' });
+
+  const candidate = {
+    ...nl,
+    ...(req.body?.subject !== undefined ? { subject: String(req.body.subject) } : {}),
+    ...(req.body?.preheader !== undefined ? { preheader: String(req.body.preheader) } : {}),
+    ...(req.body?.content !== undefined ? { content: mergeNewsletterContent(req.body.content) } : {}),
+  };
+
+  const baseUrl = getPublicBaseUrl(req);
+  const html = renderNewsletterEmail(candidate, {
+    baseUrl,
+    viewOnlineUrl: `${baseUrl}/api/newsletter/view/${encodeURIComponent(nl.id)}`,
+    unsubscribeUrl: `${baseUrl}/api/newsletter/unsubscribe?token=preview`,
+  });
+
+  res.json({ html });
+});
+
+app.post('/api/admin/newsletters/:id/send-test', requireAdmin, async (req, res) => {
+  const testEmail = String(req.body?.email || '').trim().toLowerCase();
+  if (!EMAIL_REGEX.test(testEmail)) {
+    return res.status(400).json({ error: 'Adresse email de test invalide.' });
+  }
+
+  const data = readData();
+  const nl = data.newsletters.find((n) => n.id === req.params.id);
+  if (!nl) return res.status(404).json({ error: 'Newsletter introuvable.' });
+
+  const baseUrl = getPublicBaseUrl(req);
+  const html = renderNewsletterEmail(nl, {
+    baseUrl,
+    viewOnlineUrl: `${baseUrl}/api/newsletter/view/${encodeURIComponent(nl.id)}`,
+    unsubscribeUrl: `${baseUrl}/api/newsletter/unsubscribe?token=test`,
+  });
+
+  const result = await sendMail({
+    to: testEmail,
+    subject: `[TEST] ${nl.subject || 'RODIN Chronicles'}`,
+    html,
+  });
+
+  res.json({ ok: true, result });
+});
+
+app.post('/api/admin/newsletters/:id/send', requireAdmin, async (req, res) => {
+  const data = readData();
+  const nl = data.newsletters.find((n) => n.id === req.params.id);
+  if (!nl) return res.status(404).json({ error: 'Newsletter introuvable.' });
+
+  const activeSubscribers = data.newsletterSubscribers.filter((s) => s.status === 'active');
+  if (activeSubscribers.length === 0) {
+    return res.status(400).json({ error: 'Aucun abonné actif dans la liste de diffusion.' });
+  }
+
+  const baseUrl = getPublicBaseUrl(req);
+  let sentCount = 0;
+  let failedCount = 0;
+  let simulatedCount = 0;
+
+  for (const sub of activeSubscribers) {
+    const html = renderNewsletterEmail(nl, {
+      baseUrl,
+      viewOnlineUrl: `${baseUrl}/api/newsletter/view/${encodeURIComponent(nl.id)}`,
+      unsubscribeUrl: `${baseUrl}/api/newsletter/unsubscribe?token=${encodeURIComponent(sub.unsubscribeToken || '')}`,
+    });
+    const result = await sendMail({
+      to: sub.email,
+      subject: nl.subject || 'RODIN Chronicles',
+      html,
+    });
+    if (result.status === 'sent') sentCount += 1;
+    else if (result.status === 'simulated') simulatedCount += 1;
+    else failedCount += 1;
+  }
+
+  nl.status = 'sent';
+  nl.sentAt = new Date().toISOString();
+  nl.updatedAt = nl.sentAt;
+  nl.sentCount = sentCount;
+  nl.simulatedCount = simulatedCount;
+  nl.failedCount = failedCount;
+  writeData(data);
+
+  res.json({
+    ok: true,
+    newsletter: nl,
+    summary: {
+      total: activeSubscribers.length,
+      sentCount,
+      simulatedCount,
+      failedCount,
+    },
+  });
 });
 
 // Healthcheck Coolify

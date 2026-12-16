@@ -56,7 +56,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  form.addEventListener('submit', (e) => {
+  const submitBtn = form.querySelector('button[type="submit"]');
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     feedback.classList.remove('is-error');
 
@@ -79,23 +81,36 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const subject = encodeURIComponent(`Speculative Application — ${role} (${name})`);
-    const bodyLines = [
-      `Name: ${name}`,
-      `Email: ${email}`,
-      `Department / Role: ${role}`,
-      portfolio ? `CV / Portfolio: ${portfolio}` : null,
-      files.length > 0 ? `Attachments to include: ${files.map((f) => f.name).join(', ')}` : null,
-      '',
-      'Cover Letter / Experience:',
-      message
-    ].filter((line) => line !== null);
+    const fd = new FormData();
+    fd.append('fullName', name);
+    fd.append('email', email);
+    fd.append('role', role);
+    fd.append('portfolio', portfolio);
+    fd.append('message', message);
+    files.forEach((file) => fd.append('attachments', file));
 
-    const mailtoUrl = `mailto:careers@rodinmotorsport.com?subject=${subject}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+    if (submitBtn) submitBtn.disabled = true;
+    feedback.textContent = 'Sending your application...';
 
-    feedback.textContent = files.length > 0
-      ? 'Your email client is opening. Please attach your selected file(s) before sending.'
-      : 'Your email client is opening with your pre-filled application for careers@rodinmotorsport.com.';
-    window.location.href = mailtoUrl;
+    try {
+      const res = await fetch('/api/careers', {
+        method: 'POST',
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to submit application.');
+      }
+      feedback.textContent = `Thank you. Your application (${data.reference || 'recorded'}) has been transmitted to our Motorsport team.`;
+      form.reset();
+      if (attachmentsList) {
+        attachmentsList.textContent = 'Accepted formats: PDF, JPG / JPEG. You can select multiple files.';
+      }
+    } catch (err) {
+      feedback.classList.add('is-error');
+      feedback.textContent = err.message || 'An error occurred. Please try again.';
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 });

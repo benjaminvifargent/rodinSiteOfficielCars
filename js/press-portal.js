@@ -842,12 +842,50 @@
     // Track test form
     const trackForm = document.getElementById('track-request-form');
     if (trackForm) {
-      trackForm.addEventListener('submit', (e) => {
+      const savedUser =
+        sessionStorage.getItem('rodin_press_user') ||
+        localStorage.getItem('rodin_press_user') ||
+        '';
+      if (savedUser && trackForm.email && !trackForm.email.value) {
+        trackForm.email.value = savedUser;
+      }
+
+      const submitBtn = trackForm.querySelector('button[type="submit"]');
+      trackForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        showToast(
-          "Demande d'accréditation essai circuit transmise à la Direction de Presse Rodin Cars. Réponse sous 24h."
-        );
-        trackForm.reset();
+        if (!trackForm.checkValidity()) {
+          trackForm.reportValidity();
+          return;
+        }
+        const modelId = new URLSearchParams(window.location.search).get('model') || '';
+        const payload = {
+          publication: trackForm.publication?.value?.trim() || '',
+          journalistName: trackForm.journalistName?.value?.trim() || '',
+          email: trackForm.email?.value?.trim() || savedUser,
+          circuit: trackForm.circuit?.value || '',
+          modelId,
+        };
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+          const res = await fetch('/api/press/track-request', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || "Erreur lors de l'envoi.");
+          }
+          showToast(
+            `Demande d'accréditation (${data.reference || 'enregistrée'}) transmise à la Direction de Presse Rodin Cars.`
+          );
+          trackForm.reset();
+          if (savedUser && trackForm.email) trackForm.email.value = savedUser;
+        } catch (err) {
+          showToast(err.message || "Impossible d'envoyer la demande.", true);
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
       });
     }
   }
