@@ -3,7 +3,7 @@
    ========================================================================== */
 
 (() => {
-  const VALID_VIEWS = new Set(['model', 'keys', 'submissions', 'newsletters', 'subscribers']);
+  const VALID_VIEWS = new Set(['model', 'keys', 'submissions', 'newsletters', 'subscribers', 'careers']);
   const requestedView = new URLSearchParams(window.location.search).get('view');
   const initialView = VALID_VIEWS.has(requestedView) ? requestedView : 'model';
 
@@ -13,17 +13,21 @@
     submissions: [],
     subscribers: [],
     newsletters: [],
+    careerJobs: [],
     mailStatus: null,
     selectedModelId: null,
     selectedNewsletterId: null,
-    activeView: initialView, // 'model' | 'keys' | 'submissions' | 'newsletters' | 'subscribers'
+    activeView: initialView, // 'model' | 'keys' | 'submissions' | 'newsletters' | 'subscribers' | 'careers'
     activeTab: 'info', // 'info' | 'photos' | 'videos' | 'telemetry'
-    modelsDropdownOpen: initialView === 'model',
+    modelsDropdownOpen: false,
     subChannelFilter: 'all',
     subStatusFilter: 'all',
     subSearch: '',
     subscriberStatusFilter: 'all',
     subscriberSearch: '',
+    careerTypeFilter: 'all',
+    careerStatusFilter: 'all',
+    careerSearch: '',
     nlViewport: 'desktop',
   };
 
@@ -33,11 +37,13 @@
   const submissionsCountBadge = document.getElementById('submissions-count-badge');
   const newslettersCountBadge = document.getElementById('newsletters-count-badge');
   const subscribersCountBadge = document.getElementById('subscribers-count-badge');
+  const careersCountBadge = document.getElementById('careers-count-badge');
   const viewModelEditor = document.getElementById('view-model-editor');
   const viewKeys = document.getElementById('view-keys');
   const viewSubmissions = document.getElementById('view-submissions');
   const viewNewsletters = document.getElementById('view-newsletters');
   const viewSubscribers = document.getElementById('view-subscribers');
+  const viewCareers = document.getElementById('view-careers');
 
   const modalEl = document.getElementById('admin-modal');
   const modalTitle = document.getElementById('modal-title');
@@ -63,11 +69,11 @@
     const res = await fetch(url, options);
     if (res.status === 401) {
       window.location.replace('press-admin-login.html');
-      throw new Error('Session expirée');
+      throw new Error('Session expired');
     }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(data.error || `Erreur serveur (${res.status})`);
+      throw new Error(data.error || `Server error (${res.status})`);
     }
     return data;
   }
@@ -118,21 +124,22 @@
     const pill = document.getElementById('mail-status-pill');
     if (!pill || !state.mailStatus) return;
     if (state.mailStatus.configured) {
-      pill.textContent = `SMTP Actif (${state.mailStatus.host})`;
+      pill.textContent = `SMTP Active (${state.mailStatus.host})`;
       pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-emerald-500/50 bg-emerald-950/30 font-mono text-[10px] tracking-[0.12em] uppercase text-emerald-300';
     } else {
       pill.textContent = 'SMTP Simulation';
       pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-amber-500/50 bg-amber-950/30 font-mono text-[10px] tracking-[0.12em] uppercase text-amber-300';
-      pill.title = 'Configurez les variables SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS pour activer les envois réels.';
+      pill.title = 'Configure SMTP_HOST, SMTP_PORT, SMTP_USER, and SMTP_PASS environment variables to enable live email delivery.';
     }
   }
 
   async function loadAll(preserveSelection = true) {
-    const [pressData, subData, subscriberData, nlData, mailStatus] = await Promise.all([
+    const [pressData, subData, subscriberData, nlData, careersData, mailStatus] = await Promise.all([
       api('/api/admin/press'),
       api('/api/admin/submissions'),
       api('/api/admin/subscribers'),
       api('/api/admin/newsletters'),
+      api('/api/admin/careers'),
       api('/api/admin/mail-status'),
     ]);
 
@@ -141,6 +148,7 @@
     state.submissions = subData.submissions || [];
     state.subscribers = subscriberData.subscribers || [];
     state.newsletters = nlData.newsletters || [];
+    state.careerJobs = careersData.jobs || [];
     state.mailStatus = mailStatus;
 
     if (!preserveSelection || !getSelectedModel()) {
@@ -160,6 +168,7 @@
     viewSubmissions?.classList.add('hidden');
     viewNewsletters?.classList.add('hidden');
     viewSubscribers?.classList.add('hidden');
+    viewCareers?.classList.add('hidden');
 
     if (state.activeView === 'keys') {
       viewKeys.classList.remove('hidden');
@@ -173,6 +182,9 @@
     } else if (state.activeView === 'subscribers') {
       viewSubscribers?.classList.remove('hidden');
       renderSubscribers();
+    } else if (state.activeView === 'careers') {
+      viewCareers?.classList.remove('hidden');
+      renderCareers();
     } else {
       const model = getSelectedModel();
       if (model) {
@@ -208,7 +220,12 @@
       const activeSubs = state.subscribers.filter((s) => s.status === 'active').length;
       subscribersCountBadge.textContent = String(activeSubs);
     }
+    if (careersCountBadge) {
+      const pubJobs = state.careerJobs.filter((j) => j.status === 'published').length;
+      careersCountBadge.textContent = `${pubJobs}/${state.careerJobs.length}`;
+    }
 
+    const categoryLabels = { route: 'Road', piste: 'Track' };
     sidebarModelsList.innerHTML = state.models
       .map((m, idx) => {
         const isSelected = state.activeView === 'model' && m.id === state.selectedModelId;
@@ -219,16 +236,16 @@
               <div class="text-sm font-medium text-white truncate">${escapeHtml(m.name)}</div>
               <div class="flex items-center gap-2 mt-0.5">
                 <span class="font-mono text-[10px] uppercase tracking-wider ${isDraft ? 'text-amber-400' : 'text-emerald-400'}">
-                  ${isDraft ? 'Brouillon' : 'Publié'}
+                  ${isDraft ? 'Draft' : 'Published'}
                 </span>
-                <span class="font-mono text-[10px] text-muted-silver uppercase">${escapeHtml(m.category)}</span>
+                <span class="font-mono text-[10px] text-muted-silver uppercase">${escapeHtml(categoryLabels[m.category] || m.category)}</span>
               </div>
             </button>
             <div class="flex flex-col gap-0.5">
-              <button type="button" class="p-0.5 text-muted-silver hover:text-white disabled:opacity-25 js-move-model" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="Monter">
+              <button type="button" class="p-0.5 text-muted-silver hover:text-white disabled:opacity-25 js-move-model" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="Move Up">
                 <span class="material-symbols-outlined text-[14px]">keyboard_arrow_up</span>
               </button>
-              <button type="button" class="p-0.5 text-muted-silver hover:text-white disabled:opacity-25 js-move-model" data-idx="${idx}" data-dir="1" ${idx === state.models.length - 1 ? 'disabled' : ''} title="Descendre">
+              <button type="button" class="p-0.5 text-muted-silver hover:text-white disabled:opacity-25 js-move-model" data-idx="${idx}" data-dir="1" ${idx === state.models.length - 1 ? 'disabled' : ''} title="Move Down">
                 <span class="material-symbols-outlined text-[14px]">keyboard_arrow_down</span>
               </button>
             </div>
@@ -259,7 +276,7 @@
           body: JSON.stringify({ orderedIds: ids }),
         });
         await loadAll();
-        showToast('Ordre des modèles mis à jour.');
+        showToast('Model order updated.');
       });
     });
 
@@ -268,6 +285,7 @@
       ['btn-nav-submissions', 'submissions'],
       ['btn-nav-newsletters', 'newsletters'],
       ['btn-nav-subscribers', 'subscribers'],
+      ['btn-nav-careers', 'careers'],
     ];
     navMap.forEach(([id, viewName]) => {
       const btn = document.getElementById(id);
@@ -279,18 +297,19 @@
   }
 
   function renderModelEditor(model) {
+    const categoryLabels = { route: 'Road', piste: 'Track' };
     document.getElementById('editor-model-title').textContent = model.name;
-    document.getElementById('editor-model-id').textContent = `ID : ${model.id} • Catégorie : ${model.category}`;
+    document.getElementById('editor-model-id').textContent = `ID: ${model.id} • Category: ${categoryLabels[model.category] || model.category}`;
 
     const isDraft = model.status === 'draft';
     const pill = document.getElementById('editor-model-status-pill');
-    pill.textContent = isDraft ? 'Brouillon' : 'Publié';
+    pill.textContent = isDraft ? 'Draft' : 'Published';
     pill.className = `px-2.5 py-0.5 font-mono text-[10px] tracking-[0.16em] uppercase border ${
       isDraft ? 'border-amber-500/60 text-amber-300 bg-amber-950/30' : 'border-emerald-500/60 text-emerald-300 bg-emerald-950/30'
     }`;
 
     const toggleBtn = document.getElementById('btn-toggle-model-status');
-    toggleBtn.textContent = isDraft ? 'Publier le modèle' : 'Passer en brouillon';
+    toggleBtn.textContent = isDraft ? 'Publish Model' : 'Move to Draft';
 
     document.getElementById('btn-preview-model').href = `press-media.html?model=${encodeURIComponent(model.id)}&preview=1`;
 
@@ -343,18 +362,18 @@
         <button type="button" class="px-2 py-1 border text-[10px] font-mono uppercase tracking-wider js-toggle-item-status ${
           isDraft ? 'border-amber-500/50 text-amber-300' : 'border-emerald-500/50 text-emerald-300'
         }" data-section="${section}" data-id="${escapeHtml(item.id)}" data-status="${isDraft ? 'published' : 'draft'}">
-          ${isDraft ? 'Brouillon' : 'Publié'}
+          ${isDraft ? 'Draft' : 'Published'}
         </button>
-        <button type="button" class="p-1.5 border border-titanium-slate text-muted-silver hover:text-white disabled:opacity-25 js-move-item" data-section="${section}" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="Monter">
+        <button type="button" class="p-1.5 border border-titanium-slate text-muted-silver hover:text-white disabled:opacity-25 js-move-item" data-section="${section}" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="Move Up">
           <span class="material-symbols-outlined text-[15px]">arrow_upward</span>
         </button>
-        <button type="button" class="p-1.5 border border-titanium-slate text-muted-silver hover:text-white disabled:opacity-25 js-move-item" data-section="${section}" data-idx="${idx}" data-dir="1" ${idx === total - 1 ? 'disabled' : ''} title="Descendre">
+        <button type="button" class="p-1.5 border border-titanium-slate text-muted-silver hover:text-white disabled:opacity-25 js-move-item" data-section="${section}" data-idx="${idx}" data-dir="1" ${idx === total - 1 ? 'disabled' : ''} title="Move Down">
           <span class="material-symbols-outlined text-[15px]">arrow_downward</span>
         </button>
-        <button type="button" class="p-1.5 border border-titanium-slate text-muted-silver hover:text-primary-light js-edit-item" data-section="${section}" data-id="${escapeHtml(item.id)}" title="Modifier">
+        <button type="button" class="p-1.5 border border-titanium-slate text-muted-silver hover:text-primary-light js-edit-item" data-section="${section}" data-id="${escapeHtml(item.id)}" title="Edit">
           <span class="material-symbols-outlined text-[15px]">edit</span>
         </button>
-        <button type="button" class="p-1.5 border border-red-900/50 text-red-400 hover:bg-red-950/60 js-delete-item" data-section="${section}" data-id="${escapeHtml(item.id)}" title="Supprimer">
+        <button type="button" class="p-1.5 border border-red-900/50 text-red-400 hover:bg-red-950/60 js-delete-item" data-section="${section}" data-id="${escapeHtml(item.id)}" title="Delete">
           <span class="material-symbols-outlined text-[15px]">delete</span>
         </button>
       </div>
@@ -365,7 +384,7 @@
     const container = document.getElementById('list-photos');
     const items = model.photos || [];
     if (!items.length) {
-      container.innerHTML = '<div class="bg-surface-container border border-titanium-slate p-6 text-sm text-muted-silver">Aucune photo pour ce modèle.</div>';
+      container.innerHTML = '<div class="bg-surface-container border border-titanium-slate p-6 text-sm text-muted-silver">No photos for this model yet.</div>';
       return;
     }
     container.innerHTML = items
@@ -392,7 +411,7 @@
     const container = document.getElementById('list-videos');
     const items = model.videos || [];
     if (!items.length) {
-      container.innerHTML = '<div class="bg-surface-container border border-titanium-slate p-6 text-sm text-muted-silver">Aucune vidéo pour ce modèle.</div>';
+      container.innerHTML = '<div class="bg-surface-container border border-titanium-slate p-6 text-sm text-muted-silver">No videos for this model yet.</div>';
       return;
     }
     container.innerHTML = items
@@ -419,7 +438,7 @@
     const container = document.getElementById('list-telemetry');
     const items = model.telemetry || [];
     if (!items.length) {
-      container.innerHTML = '<div class="bg-surface-container border border-titanium-slate p-6 text-sm text-muted-silver">Aucune fiche télémétrie pour ce modèle.</div>';
+      container.innerHTML = '<div class="bg-surface-container border border-titanium-slate p-6 text-sm text-muted-silver">No telemetry sheets for this model yet.</div>';
       return;
     }
     container.innerHTML = items
@@ -454,7 +473,7 @@
           body: JSON.stringify({ status }),
         });
         await loadAll();
-        showToast(status === 'published' ? 'Élément publié.' : 'Élément passé en brouillon.');
+        showToast(status === 'published' ? 'Item published.' : 'Item moved to draft.');
       });
     });
 
@@ -474,19 +493,19 @@
           body: JSON.stringify({ orderedIds: ids }),
         });
         await loadAll();
-        showToast('Ordre mis à jour.');
+        showToast('Order updated.');
       });
     });
 
     container.querySelectorAll('.js-delete-item').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        if (!confirm('Supprimer cet élément ?')) return;
+        if (!confirm('Delete this item?')) return;
         const { section, id } = btn.dataset;
         await api(`/api/admin/models/${encodeURIComponent(model.id)}/items/${section}/${encodeURIComponent(id)}`, {
           method: 'DELETE',
         });
         await loadAll();
-        showToast('Élément supprimé.');
+        showToast('Item deleted.');
       });
     });
 
@@ -505,22 +524,22 @@
   function openPhotoModal(model, existing = null) {
     const isEdit = Boolean(existing);
     openModal(
-      isEdit ? 'Modifier la photo' : 'Ajouter une photo HD',
+      isEdit ? 'Edit Photo' : 'Add HD Photo',
       `
       <form id="modal-photo-form" class="space-y-4">
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Fichier Photo (WebP auto + original HD conservé)</label>
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Photo File (Auto WebP + original HD preserved)</label>
           <div class="flex gap-2">
             <input id="mp-src" type="text" required value="${escapeHtml(existing?.src || '')}" placeholder="uploads/previews/..." class="flex-1 bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
             <label class="px-3 py-2 bg-surface-high hover:bg-primary hover:text-black font-mono text-xs uppercase cursor-pointer">
-              Importer
+              Upload
               <input id="mp-file" type="file" accept="image/*" class="hidden" />
             </label>
           </div>
           <input id="mp-downloadSrc" type="hidden" value="${escapeHtml(existing?.downloadSrc || existing?.src || '')}" />
         </div>
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Titre</label>
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Title</label>
           <input id="mp-title" type="text" required value="${escapeHtml(existing?.title || '')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -529,26 +548,26 @@
             <input id="mp-type" type="text" value="${escapeHtml(existing?.type || 'JPG / RAW')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Poids</label>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Size</label>
             <input id="mp-weight" type="text" value="${escapeHtml(existing?.weight || '')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Nom de téléchargement</label>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Download Filename</label>
             <input id="mp-downloadName" type="text" value="${escapeHtml(existing?.downloadName || '')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Statut</label>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Status</label>
             <select id="mp-status" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">
-              <option value="published" ${existing?.status !== 'draft' ? 'selected' : ''}>Publié</option>
-              <option value="draft" ${existing?.status === 'draft' ? 'selected' : ''}>Brouillon</option>
+              <option value="published" ${existing?.status !== 'draft' ? 'selected' : ''}>Published</option>
+              <option value="draft" ${existing?.status === 'draft' ? 'selected' : ''}>Draft</option>
             </select>
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="submit" class="px-5 py-2.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase">
-            ${isEdit ? 'Mettre à jour' : 'Ajouter'}
+            ${isEdit ? 'Update' : 'Add'}
           </button>
         </div>
       </form>
@@ -558,7 +577,7 @@
         fileInput.addEventListener('change', async () => {
           const f = fileInput.files[0];
           if (!f) return;
-          showToast('Upload et génération WebP en cours...');
+          showToast('Uploading and generating WebP preview...');
           const res = await uploadFile(f, 'photo');
           root.querySelector('#mp-src').value = res.src;
           root.querySelector('#mp-downloadSrc').value = res.downloadSrc;
@@ -569,7 +588,7 @@
           if (!root.querySelector('#mp-title').value) {
             root.querySelector('#mp-title').value = res.filename.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
           }
-          showToast('Photo optimisée et importée.');
+          showToast('Photo optimised and uploaded.');
         });
 
         root.querySelector('#modal-photo-form').addEventListener('submit', async (e) => {
@@ -597,7 +616,7 @@
           });
           closeModal();
           await loadAll();
-          showToast(isEdit ? 'Photo mise à jour.' : 'Photo ajoutée.');
+          showToast(isEdit ? 'Photo updated.' : 'Photo added.');
         });
       }
     );
@@ -606,59 +625,59 @@
   function openVideoModal(model, existing = null) {
     const isEdit = Boolean(existing);
     openModal(
-      isEdit ? 'Modifier la vidéo' : 'Ajouter une vidéo 4K',
+      isEdit ? 'Edit Video' : 'Add 4K Video',
       `
       <form id="modal-video-form" class="space-y-4">
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Titre</label>
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Title</label>
           <input id="mv-title" type="text" required value="${escapeHtml(existing?.title || '')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
         </div>
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Fichier Vidéo (Upload serveur ou URL externe 4K)</label>
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Video File (Server upload or external 4K URL)</label>
           <div class="flex gap-2">
-            <input id="mv-src" type="text" required value="${escapeHtml(existing?.src || '')}" placeholder="uploads/files/... ou https://..." class="flex-1 bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+            <input id="mv-src" type="text" required value="${escapeHtml(existing?.src || '')}" placeholder="uploads/files/... or https://..." class="flex-1 bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
             <label class="px-3 py-2 bg-surface-high hover:bg-primary hover:text-black font-mono text-xs uppercase cursor-pointer">
-              Importer
+              Upload
               <input id="mv-file" type="file" accept="video/*" class="hidden" />
             </label>
           </div>
         </div>
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Image Poster (miniature)</label>
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Poster Image (Thumbnail)</label>
           <div class="flex gap-2">
             <input id="mv-poster" type="text" required value="${escapeHtml(existing?.poster || '')}" class="flex-1 bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
             <label class="px-3 py-2 bg-surface-high hover:bg-primary hover:text-black font-mono text-xs uppercase cursor-pointer">
-              Importer
+              Upload
               <input id="mv-poster-file" type="file" accept="image/*" class="hidden" />
             </label>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Durée / Résolution</label>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Duration / Resolution</label>
             <input id="mv-duration" type="text" value="${escapeHtml(existing?.duration || '02:00 • 4K 60FPS')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Métadonnées</label>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Metadata</label>
             <input id="mv-meta" type="text" value="${escapeHtml(existing?.meta || 'ProRes 422 HQ • 4K')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Nom de téléchargement</label>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Download Filename</label>
             <input id="mv-downloadName" type="text" value="${escapeHtml(existing?.downloadName || '')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Statut</label>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Status</label>
             <select id="mv-status" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">
-              <option value="published" ${existing?.status !== 'draft' ? 'selected' : ''}>Publié</option>
-              <option value="draft" ${existing?.status === 'draft' ? 'selected' : ''}>Brouillon</option>
+              <option value="published" ${existing?.status !== 'draft' ? 'selected' : ''}>Published</option>
+              <option value="draft" ${existing?.status === 'draft' ? 'selected' : ''}>Draft</option>
             </select>
           </div>
         </div>
         <div class="flex justify-end pt-2">
           <button type="submit" class="px-5 py-2.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase">
-            ${isEdit ? 'Mettre à jour' : 'Ajouter'}
+            ${isEdit ? 'Update' : 'Add'}
           </button>
         </div>
       </form>
@@ -668,13 +687,13 @@
         videoInput.addEventListener('change', async () => {
           const f = videoInput.files[0];
           if (!f) return;
-          showToast('Upload vidéo en cours...');
+          showToast('Uploading video...');
           const res = await uploadFile(f, 'video');
           root.querySelector('#mv-src').value = res.fileUrl;
           if (!root.querySelector('#mv-downloadName').value) {
             root.querySelector('#mv-downloadName').value = res.filename;
           }
-          showToast('Vidéo importée.');
+          showToast('Video uploaded.');
         });
 
         const posterInput = root.querySelector('#mv-poster-file');
@@ -683,7 +702,7 @@
           if (!f) return;
           const res = await uploadFile(f, 'poster');
           root.querySelector('#mv-poster').value = res.src;
-          showToast('Poster importé.');
+          showToast('Poster uploaded.');
         });
 
         root.querySelector('#modal-video-form').addEventListener('submit', async (e) => {
@@ -707,7 +726,7 @@
           });
           closeModal();
           await loadAll();
-          showToast(isEdit ? 'Vidéo mise à jour.' : 'Vidéo ajoutée.');
+          showToast(isEdit ? 'Video updated.' : 'Video added.');
         });
       }
     );
@@ -716,7 +735,7 @@
   function openTelemetryModal(model, existing = null) {
     const isEdit = Boolean(existing);
     openModal(
-      isEdit ? 'Modifier la fiche télémétrie' : 'Ajouter une fiche télémétrie',
+      isEdit ? 'Edit Telemetry Sheet' : 'Add Telemetry Sheet',
       `
       <form id="modal-tel-form" class="space-y-4">
         <div>
@@ -725,38 +744,38 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Valeur clé</label>
-            <input id="mt-val" type="text" required value="${escapeHtml(existing?.val || '')}" placeholder="ex: 2 280 kg @ 240 km/h" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Key Value</label>
+            <input id="mt-val" type="text" required value="${escapeHtml(existing?.val || '')}" placeholder="e.g. 2,280 kg @ 240 km/h" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Icône Material</label>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Material Icon</label>
             <select id="mt-icon" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">
               <option value="description" ${existing?.icon === 'description' ? 'selected' : ''}>description (Document)</option>
-              <option value="speed" ${existing?.icon === 'speed' ? 'selected' : ''}>speed (Télémétrie)</option>
-              <option value="air" ${existing?.icon === 'air' ? 'selected' : ''}>air (Aéro)</option>
-              <option value="engineering" ${existing?.icon === 'engineering' ? 'selected' : ''}>engineering (Ingénierie)</option>
+              <option value="speed" ${existing?.icon === 'speed' ? 'selected' : ''}>speed (Telemetry)</option>
+              <option value="air" ${existing?.icon === 'air' ? 'selected' : ''}>air (Aero)</option>
+              <option value="engineering" ${existing?.icon === 'engineering' ? 'selected' : ''}>engineering (Engineering)</option>
             </select>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Format &amp; Poids</label>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Format &amp; Size</label>
             <input id="mt-format" type="text" value="${escapeHtml(existing?.format || 'PDF • 5 MB')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Statut</label>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Status</label>
             <select id="mt-status" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">
-              <option value="published" ${existing?.status !== 'draft' ? 'selected' : ''}>Publié</option>
-              <option value="draft" ${existing?.status === 'draft' ? 'selected' : ''}>Brouillon</option>
+              <option value="published" ${existing?.status !== 'draft' ? 'selected' : ''}>Published</option>
+              <option value="draft" ${existing?.status === 'draft' ? 'selected' : ''}>Draft</option>
             </select>
           </div>
         </div>
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Fichier PDF / CSV</label>
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">PDF / CSV File</label>
           <div class="flex gap-2">
             <input id="mt-fileUrl" type="text" value="${escapeHtml(existing?.fileUrl || '')}" placeholder="uploads/files/..." class="flex-1 bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
             <label class="px-3 py-2 bg-surface-high hover:bg-primary hover:text-black font-mono text-xs uppercase cursor-pointer">
-              Importer
+              Upload
               <input id="mt-file-upload" type="file" accept=".pdf,.csv,.xlsx,.zip" class="hidden" />
             </label>
           </div>
@@ -764,7 +783,7 @@
         </div>
         <div class="flex justify-end pt-2">
           <button type="submit" class="px-5 py-2.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase">
-            ${isEdit ? 'Mettre à jour' : 'Ajouter'}
+            ${isEdit ? 'Update' : 'Add'}
           </button>
         </div>
       </form>
@@ -778,7 +797,7 @@
           root.querySelector('#mt-fileUrl').value = res.fileUrl;
           root.querySelector('#mt-file').value = res.filename;
           root.querySelector('#mt-format').value = `${res.ext} • ${res.weight}`;
-          showToast('Fichier télémétrie importé.');
+          showToast('Telemetry file uploaded.');
         });
 
         root.querySelector('#modal-tel-form').addEventListener('submit', async (e) => {
@@ -802,7 +821,7 @@
           });
           closeModal();
           await loadAll();
-          showToast(isEdit ? 'Fiche mise à jour.' : 'Fiche ajoutée.');
+          showToast(isEdit ? 'Sheet updated.' : 'Sheet added.');
         });
       }
     );
@@ -819,7 +838,7 @@
               <code class="font-mono text-sm font-semibold text-primary-light">${escapeHtml(k.code)}</code>
               <span class="px-2 py-0.5 font-mono text-[10px] uppercase border ${
                 k.active ? 'border-emerald-500/60 text-emerald-300' : 'border-red-500/60 text-red-300'
-              }">${k.active ? 'Active' : 'Révoquée'}</span>
+              }">${k.active ? 'Active' : 'Revoked'}</span>
             </div>
             <p class="text-sm text-muted-silver mt-1">${escapeHtml(k.label)}</p>
           </div>
@@ -827,12 +846,12 @@
             ${k.active ? `
             <button type="button" class="inline-flex items-center gap-1 px-3 py-1.5 border border-primary/60 text-primary-light hover:bg-primary hover:text-black font-mono text-xs uppercase transition-colors js-send-key-email" data-code="${escapeHtml(k.code)}" data-label="${escapeHtml(k.label)}">
               <span class="material-symbols-outlined text-[14px]">mail</span>
-              Envoyer par email
+              Send by Email
             </button>` : ''}
             <button type="button" class="px-3 py-1.5 border border-titanium-slate hover:border-primary font-mono text-xs uppercase js-toggle-key" data-id="${escapeHtml(k.id)}" data-active="${!k.active}">
-              ${k.active ? 'Révoquer' : 'Activer'}
+              ${k.active ? 'Revoke' : 'Activate'}
             </button>
-            <button type="button" class="p-1.5 border border-red-900/50 text-red-400 hover:bg-red-950/60 js-delete-key" data-id="${escapeHtml(k.id)}">
+            <button type="button" class="p-1.5 border border-red-900/50 text-red-400 hover:bg-red-950/60 js-delete-key" data-id="${escapeHtml(k.id)}" title="Delete">
               <span class="material-symbols-outlined text-[16px]">delete</span>
             </button>
           </div>
@@ -849,7 +868,7 @@
           body: JSON.stringify({ active: btn.dataset.active === 'true' }),
         });
         await loadAll();
-        showToast('Statut de la clé mis à jour.');
+        showToast('Key status updated.');
       });
     });
 
@@ -857,23 +876,23 @@
       btn.addEventListener('click', () => {
         openPressTokenModal({
           tokenCode: btn.dataset.code,
-          scopeLabel: btn.dataset.label || 'Full Master 8K + Dossiers Presse',
+          scopeLabel: btn.dataset.label || 'Full Master 8K + Press Kits',
         });
       });
     });
 
     list.querySelectorAll('.js-delete-key').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        if (!confirm('Supprimer définitivement cette clé d’accréditation ?')) return;
+        if (!confirm('Permanently delete this accreditation key?')) return;
         await api(`/api/admin/keys/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
         await loadAll();
-        showToast('Clé supprimée.');
+        showToast('Key deleted.');
       });
     });
   }
 
   /* ========================================================================
-     6e MODÈLE STITCH : ENVOI ACCÈS CONFIDENTIELS & CLÉS TOKEN PRESSE
+     6TH STITCH TEMPLATE: SEND CONFIDENTIAL ACCESS & PRESS TOKEN KEYS
      ======================================================================== */
   function openPressTokenModal(defaults = {}) {
     const activeKeys = state.pressKeys.filter((k) => k.active);
@@ -885,43 +904,43 @@
       : `<option value="${escapeHtml(defaultToken)}">${escapeHtml(defaultToken)}</option>`;
 
     openModal(
-      'Envoyer les accès confidentiels & clé Token (Modèle Stitch)',
+      'Send Confidential Access & Token Key (Stitch Template)',
       `
       <form id="modal-press-token-form" class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Nom du journaliste / Destinataire</label>
-            <input id="pt-name" type="text" required value="${escapeHtml(defaults.recipientName || '')}" placeholder="Ex: M. Julien Courbet" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Journalist / Recipient Name</label>
+            <input id="pt-name" type="text" required value="${escapeHtml(defaults.recipientName || '')}" placeholder="e.g. Mr. James Thornton" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Email du journaliste *</label>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Journalist Email *</label>
             <input id="pt-email" type="email" required value="${escapeHtml(defaults.recipientEmail || '')}" placeholder="journalist@media.com" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Clé Token Presse</label>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Press Token Key</label>
             <select id="pt-token" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">${keyOptions}</select>
           </div>
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Périmètre accrédité</label>
-            <input id="pt-scope" type="text" value="${escapeHtml(defaults.scopeLabel || 'Full Master 8K + Dossiers Presse')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Accredited Scope</label>
+            <input id="pt-scope" type="text" value="${escapeHtml(defaults.scopeLabel || 'Full Master 8K + Press Kits')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Validité</label>
-            <input id="pt-validity" type="text" value="${escapeHtml(defaults.validity || '72 heures')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Validity</label>
+            <input id="pt-validity" type="text" value="${escapeHtml(defaults.validity || '72 hours')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
           <button type="button" id="pt-btn-preview" class="px-4 py-2 border border-titanium-slate hover:border-primary text-xs font-mono uppercase text-primary-light">
-            Aperçu email Stitch
+            Preview Stitch Email
           </button>
           <button type="submit" class="px-5 py-2.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase tracking-wider">
-            Envoyer l'email Token
+            Send Token Email
           </button>
         </div>
         <div id="pt-preview-wrap" class="hidden border border-titanium-slate bg-black">
-          <iframe id="pt-preview-frame" title="Aperçu email Token" class="w-full h-[380px] bg-[#050505]"></iframe>
+          <iframe id="pt-preview-frame" title="Token Email Preview" class="w-full h-[380px] bg-[#050505]"></iframe>
         </div>
       </form>
       `,
@@ -957,8 +976,8 @@
           const st = res.result?.status;
           showToast(
             st === 'sent'
-              ? `Accès Token envoyé à ${res.result.to}.`
-              : `Email Token généré (${st || 'simulé'}) pour ${res.result?.to || ''}.`
+              ? `Token access sent to ${res.result.to}.`
+              : `Token email generated (${st || 'simulated'}) for ${res.result?.to || ''}.`
           );
         });
       }
@@ -966,25 +985,25 @@
   }
 
   /* ========================================================================
-     FORMULAIRES REÇUS (SITE, MÉDIA & CARRIÈRES)
+     RECEIVED SUBMISSIONS (SITE, MEDIA & CAREERS)
      ======================================================================== */
   const STATUS_LABELS = {
-    new: { label: 'Nouveau', cls: 'border-primary text-primary-light bg-primary/10' },
-    in_progress: { label: 'En cours', cls: 'border-amber-500/60 text-amber-300 bg-amber-950/30' },
-    handled: { label: 'Traité', cls: 'border-emerald-500/60 text-emerald-300 bg-emerald-950/30' },
-    archived: { label: 'Archivé', cls: 'border-titanium-slate text-muted-silver bg-carbon-dark' },
+    new: { label: 'New', cls: 'border-primary text-primary-light bg-primary/10' },
+    in_progress: { label: 'In Progress', cls: 'border-amber-500/60 text-amber-300 bg-amber-950/30' },
+    handled: { label: 'Handled', cls: 'border-emerald-500/60 text-emerald-300 bg-emerald-950/30' },
+    archived: { label: 'Archived', cls: 'border-titanium-slate text-muted-silver bg-carbon-dark' },
   };
 
   const CHANNEL_LABELS = {
     site: { label: 'Site', cls: 'border-sky-500/40 text-sky-300' },
-    media: { label: 'Média', cls: 'border-primary/60 text-primary-light' },
-    careers: { label: 'Carrières', cls: 'border-purple-500/50 text-purple-300' },
+    media: { label: 'Media', cls: 'border-primary/60 text-primary-light' },
+    careers: { label: 'Careers', cls: 'border-purple-500/50 text-purple-300' },
   };
 
   function formatDateFR(iso) {
     if (!iso) return '—';
     try {
-      return new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+      return new Date(iso).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' });
     } catch {
       return iso;
     }
@@ -1024,7 +1043,7 @@
 
     const list = document.getElementById('list-submissions');
     if (filtered.length === 0) {
-      list.innerHTML = `<div class="bg-surface-container border border-titanium-slate p-8 text-center text-sm text-muted-silver">Aucune demande ne correspond à ces filtres.</div>`;
+      list.innerHTML = `<div class="bg-surface-container border border-titanium-slate p-8 text-center text-sm text-muted-silver">No submissions match these filters.</div>`;
       return;
     }
 
@@ -1050,7 +1069,7 @@
                 <span class="font-mono text-[11px] text-muted-silver">${escapeHtml(formatDateFR(s.createdAt))}</span>
               </div>
               <div class="text-white font-medium text-sm truncate">
-                ${escapeHtml(s.fullName || 'Sans nom')} <span class="text-muted-silver font-normal">— ${escapeHtml(s.email || 'Pas d’email')}</span>
+                ${escapeHtml(s.fullName || 'Unnamed')} <span class="text-muted-silver font-normal">— ${escapeHtml(s.email || 'No email')}</span>
               </div>
               <div class="text-xs text-muted-silver truncate">
                 ${escapeHtml(subtitle)}${mailBadges ? ` • <span class="font-mono text-[10px]">${escapeHtml(mailBadges)}</span>` : ''}
@@ -1058,9 +1077,9 @@
             </div>
             <div class="flex items-center gap-2 flex-shrink-0">
               <button type="button" class="px-3.5 py-2 bg-surface-high hover:bg-primary hover:text-black font-mono text-xs uppercase tracking-wider transition-colors js-open-sub" data-id="${escapeHtml(s.id)}">
-                Ouvrir &amp; Emails
+                Open &amp; Emails
               </button>
-              <button type="button" class="p-2 border border-red-900/50 text-red-400 hover:bg-red-950/60 js-del-sub" data-id="${escapeHtml(s.id)}" title="Supprimer">
+              <button type="button" class="p-2 border border-red-900/50 text-red-400 hover:bg-red-950/60 js-del-sub" data-id="${escapeHtml(s.id)}" title="Delete">
                 <span class="material-symbols-outlined text-[16px]">delete</span>
               </button>
             </div>
@@ -1078,10 +1097,10 @@
 
     list.querySelectorAll('.js-del-sub').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        if (!confirm('Supprimer définitivement cette soumission ?')) return;
+        if (!confirm('Permanently delete this submission?')) return;
         await api(`/api/admin/submissions/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
         await loadAll();
-        showToast('Soumission supprimée.');
+        showToast('Submission deleted.');
       });
     });
   }
@@ -1090,7 +1109,7 @@
     const phone = sub.phone ? [sub.countryCode, sub.phone].filter(Boolean).join(' ') : '—';
     const attachmentsHtml = Array.isArray(sub.attachments) && sub.attachments.length > 0
       ? `<div>
-           <span class="block font-mono text-[10px] uppercase text-muted-silver mb-1">Pièces jointes</span>
+           <span class="block font-mono text-[10px] uppercase text-muted-silver mb-1">Attachments</span>
            <div class="flex flex-wrap gap-2">
              ${sub.attachments.map((a) => `<a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 border border-primary/50 text-primary-light text-xs font-mono hover:bg-primary hover:text-black">${escapeHtml(a.filename)} (${escapeHtml(a.weight || '')})</a>`).join('')}
            </div>
@@ -1098,21 +1117,21 @@
       : '';
 
     openModal(
-      `Demande ${sub.reference}`,
+      `Enquiry ${sub.reference}`,
       `
       <div class="space-y-5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-carbon-dark border border-titanium-slate p-4 text-xs">
-          <div><span class="text-muted-silver block uppercase text-[10px]">Demandeur</span><strong class="text-white text-sm">${escapeHtml(sub.fullName)}</strong></div>
+          <div><span class="text-muted-silver block uppercase text-[10px]">Applicant / Contact</span><strong class="text-white text-sm">${escapeHtml(sub.fullName)}</strong></div>
           <div><span class="text-muted-silver block uppercase text-[10px]">Email</span><a href="mailto:${escapeHtml(sub.email || '')}" class="text-primary-light underline">${escapeHtml(sub.email || '—')}</a></div>
-          <div><span class="text-muted-silver block uppercase text-[10px]">Téléphone</span><span class="text-white font-mono">${escapeHtml(phone)}</span></div>
-          <div><span class="text-muted-silver block uppercase text-[10px]">Canal / Source</span><span class="text-white">${escapeHtml(sub.contactMode || '—')} (${escapeHtml(sub.source || '')})</span></div>
-          <div><span class="text-muted-silver block uppercase text-[10px]">Motif / Département</span><span class="text-primary-light">${escapeHtml(sub.reason || sub.role || '—')}</span></div>
-          <div><span class="text-muted-silver block uppercase text-[10px]">Média / Circuit</span><span class="text-white">${escapeHtml(sub.publication || sub.circuit || '—')}</span></div>
+          <div><span class="text-muted-silver block uppercase text-[10px]">Phone</span><span class="text-white font-mono">${escapeHtml(phone)}</span></div>
+          <div><span class="text-muted-silver block uppercase text-[10px]">Channel / Source</span><span class="text-white">${escapeHtml(sub.contactMode || '—')} (${escapeHtml(sub.source || '')})</span></div>
+          <div><span class="text-muted-silver block uppercase text-[10px]">Reason / Role</span><span class="text-primary-light">${escapeHtml(sub.reason || sub.role || '—')}</span></div>
+          <div><span class="text-muted-silver block uppercase text-[10px]">Media / Circuit</span><span class="text-white">${escapeHtml(sub.publication || sub.circuit || '—')}</span></div>
         </div>
 
         <div class="bg-carbon-dark border border-titanium-slate p-4">
           <span class="block font-mono text-[10px] uppercase text-muted-silver mb-1">Message</span>
-          <p class="text-sm text-white whitespace-pre-wrap leading-relaxed">${escapeHtml(sub.message || 'Aucun message.')}</p>
+          <p class="text-sm text-white whitespace-pre-wrap leading-relaxed">${escapeHtml(sub.message || 'No message.')}</p>
         </div>
 
         ${attachmentsHtml}
@@ -1120,44 +1139,44 @@
         <form id="sub-update-form" class="bg-carbon-dark border border-titanium-slate p-4 space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block font-mono text-[10px] uppercase text-muted-silver mb-1">Statut de suivi</label>
+              <label class="block font-mono text-[10px] uppercase text-muted-silver mb-1">Follow-up Status</label>
               <select id="sub-modal-status" class="w-full bg-surface-container border border-titanium-slate px-3 py-2 text-sm text-white">
-                <option value="new" ${sub.status === 'new' ? 'selected' : ''}>Nouveau</option>
-                <option value="in_progress" ${sub.status === 'in_progress' ? 'selected' : ''}>En cours</option>
-                <option value="handled" ${sub.status === 'handled' ? 'selected' : ''}>Traité</option>
-                <option value="archived" ${sub.status === 'archived' ? 'selected' : ''}>Archivé</option>
+                <option value="new" ${sub.status === 'new' ? 'selected' : ''}>New</option>
+                <option value="in_progress" ${sub.status === 'in_progress' ? 'selected' : ''}>In Progress</option>
+                <option value="handled" ${sub.status === 'handled' ? 'selected' : ''}>Handled</option>
+                <option value="archived" ${sub.status === 'archived' ? 'selected' : ''}>Archived</option>
               </select>
             </div>
             <div class="flex items-end justify-end">
               <button type="submit" class="px-5 py-2 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase">
-                Enregistrer le suivi
+                Save Follow-up
               </button>
             </div>
           </div>
           <div>
-            <label class="block font-mono text-[10px] uppercase text-muted-silver mb-1">Notes internes</label>
-            <textarea id="sub-modal-notes" rows="2" class="w-full bg-surface-container border border-titanium-slate px-3 py-2 text-sm text-white" placeholder="Notes de l'équipe RODIN...">${escapeHtml(sub.notes || '')}</textarea>
+            <label class="block font-mono text-[10px] uppercase text-muted-silver mb-1">Internal Notes</label>
+            <textarea id="sub-modal-notes" rows="2" class="w-full bg-surface-container border border-titanium-slate px-3 py-2 text-sm text-white" placeholder="RODIN team notes...">${escapeHtml(sub.notes || '')}</textarea>
           </div>
         </form>
 
         <div class="border-t border-titanium-slate pt-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-mono text-[11px] uppercase tracking-wider text-primary">Emails générés (Modèles Stitch)</span>
+            <span class="font-mono text-[11px] uppercase tracking-wider text-primary">Generated Emails (Stitch Templates)</span>
             <div class="flex flex-wrap gap-2">
               <button type="button" class="px-3 py-1.5 border border-titanium-slate hover:border-primary font-mono text-[11px] uppercase js-sub-preview" data-kind="client">
-                Aperçu email Client
+                Preview Client Email
               </button>
               <button type="button" class="px-3 py-1.5 border border-titanium-slate hover:border-primary font-mono text-[11px] uppercase js-sub-preview" data-kind="admin">
-                Aperçu email Admin
+                Preview Admin Email
               </button>
               ${sub.channel === 'media' && sub.email ? `
               <button type="button" id="sub-send-token-btn" class="px-3 py-1.5 bg-primary/20 border border-primary text-primary-light hover:bg-primary hover:text-black font-mono text-[11px] uppercase">
-                Envoyer une clé Token
+                Send Token Key
               </button>` : ''}
             </div>
           </div>
           <div id="sub-email-preview-wrap" class="hidden border border-titanium-slate bg-black">
-            <iframe id="sub-email-preview-frame" title="Aperçu email Stitch" class="w-full h-[420px] bg-[#080808]"></iframe>
+            <iframe id="sub-email-preview-frame" title="Stitch Email Preview" class="w-full h-[420px] bg-[#080808]"></iframe>
           </div>
         </div>
       </div>
@@ -1174,7 +1193,7 @@
             }),
           });
           await loadAll();
-          showToast('Suivi mis à jour.');
+          showToast('Follow-up updated.');
         });
 
         root.querySelectorAll('.js-sub-preview').forEach((btn) => {
@@ -1193,7 +1212,7 @@
               recipientName: sub.fullName,
               recipientEmail: sub.email,
               submissionId: sub.id,
-              scopeLabel: sub.publication ? `${sub.publication} — Full Master 8K + Dossiers Presse` : 'Full Master 8K + Dossiers Presse',
+              scopeLabel: sub.publication ? `${sub.publication} — Full Master 8K + Press Kits` : 'Full Master 8K + Press Kits',
             });
           });
         }
@@ -1374,7 +1393,7 @@
 
     const pill = document.getElementById('nl-status-pill');
     const isSent = nl.status === 'sent';
-    pill.textContent = isSent ? `Envoyée (${nl.sentCount || 0} / sim ${nl.simulatedCount || 0})` : 'Brouillon';
+    pill.textContent = isSent ? `Sent (${nl.sentCount || 0} / sim ${nl.simulatedCount || 0})` : 'Draft';
     pill.className = `px-2.5 py-1 font-mono text-[10px] uppercase border ${
       isSent ? 'border-emerald-500/60 text-emerald-300 bg-emerald-950/30' : 'border-amber-500/60 text-amber-300 bg-amber-950/30'
     }`;
@@ -1407,7 +1426,7 @@
 
     const list = document.getElementById('list-subscribers');
     if (filtered.length === 0) {
-      list.innerHTML = `<div class="bg-surface-container border border-titanium-slate p-8 text-center text-sm text-muted-silver">Aucun abonné enregistré pour le moment.</div>`;
+      list.innerHTML = `<div class="bg-surface-container border border-titanium-slate p-8 text-center text-sm text-muted-silver">No subscribers recorded yet.</div>`;
       return;
     }
 
@@ -1421,17 +1440,17 @@
                 <span class="text-sm font-medium text-white">${escapeHtml(s.email)}</span>
                 <span class="px-2 py-0.5 border font-mono text-[10px] uppercase ${
                   isActive ? 'border-emerald-500/60 text-emerald-300' : 'border-red-500/60 text-red-300'
-                }">${isActive ? 'Actif' : 'Désinscrit'}</span>
+                }">${isActive ? 'Active' : 'Unsubscribed'}</span>
               </div>
               <div class="text-xs text-muted-silver font-mono mt-1">
-                Source : ${escapeHtml(s.source || '/')} • Inscrit le ${escapeHtml(formatDateFR(s.subscribedAt))}
+                Source: ${escapeHtml(s.source || '/')} • Subscribed on ${escapeHtml(formatDateFR(s.subscribedAt))}
               </div>
             </div>
             <div class="flex items-center gap-2 flex-shrink-0">
               <button type="button" class="px-3 py-1.5 border border-titanium-slate hover:border-primary font-mono text-xs uppercase js-toggle-subnl" data-id="${escapeHtml(s.id)}" data-status="${isActive ? 'unsubscribed' : 'active'}">
-                ${isActive ? 'Désinscrire' : 'Réactiver'}
+                ${isActive ? 'Unsubscribe' : 'Reactivate'}
               </button>
-              <button type="button" class="p-1.5 border border-red-900/50 text-red-400 hover:bg-red-950/60 js-del-subnl" data-id="${escapeHtml(s.id)}">
+              <button type="button" class="p-1.5 border border-red-900/50 text-red-400 hover:bg-red-950/60 js-del-subnl" data-id="${escapeHtml(s.id)}" title="Delete">
                 <span class="material-symbols-outlined text-[16px]">delete</span>
               </button>
             </div>
@@ -1448,16 +1467,16 @@
           body: JSON.stringify({ status: btn.dataset.status }),
         });
         await loadAll();
-        showToast('Statut de l’abonné mis à jour.');
+        showToast('Subscriber status updated.');
       });
     });
 
     list.querySelectorAll('.js-del-subnl').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        if (!confirm('Supprimer définitivement cet abonné ?')) return;
+        if (!confirm('Permanently delete this subscriber?')) return;
         await api(`/api/admin/subscribers/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
         await loadAll();
-        showToast('Abonné supprimé.');
+        showToast('Subscriber deleted.');
       });
     });
   }
@@ -1495,6 +1514,370 @@
     render();
   });
 
+  document.getElementById('btn-nav-careers')?.addEventListener('click', () => {
+    state.activeView = 'careers';
+    render();
+  });
+
+  /* ========================================================================
+     OFFRES D'EMPLOI & STAGES (CAREERS)
+     ======================================================================== */
+  function renderCareers() {
+    document.querySelectorAll('.career-type-btn').forEach((btn) => {
+      const active = btn.dataset.careerType === state.careerTypeFilter;
+      btn.className = `career-type-btn px-3 py-1.5 border font-mono text-[11px] uppercase tracking-wider ${
+        active
+          ? 'border-primary bg-surface-high text-primary-light'
+          : 'border-titanium-slate bg-carbon-dark text-muted-silver hover:text-white'
+      }`;
+    });
+
+    const term = state.careerSearch.trim().toLowerCase();
+    const filtered = state.careerJobs.filter((j) => {
+      if (state.careerTypeFilter !== 'all' && j.type !== state.careerTypeFilter) return false;
+      if (state.careerStatusFilter !== 'all' && j.status !== state.careerStatusFilter) return false;
+      if (term) {
+        const hay = `${j.title} ${j.location} ${j.intro}`.toLowerCase();
+        if (!hay.includes(term)) return false;
+      }
+      return true;
+    });
+
+    const list = document.getElementById('list-careers');
+    if (!list) return;
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="bg-surface-container border border-titanium-slate p-8 text-center text-sm text-muted-silver">No listings match these filters.</div>`;
+      return;
+    }
+
+    const canReorder =
+      state.careerTypeFilter === 'all' &&
+      state.careerStatusFilter === 'all' &&
+      !term;
+
+    list.innerHTML = filtered
+      .map((j, idx) => {
+        const isDraft = j.status === 'draft';
+        const isIntern = j.type === 'internship';
+        return `
+          <div class="bg-surface-container border border-titanium-slate hover:border-primary/60 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 transition-colors">
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 border font-mono text-[10px] uppercase ${
+                  isIntern ? 'border-white/40 text-white bg-white/5' : 'border-primary/60 text-primary-light bg-primary/10'
+                }">${isIntern ? 'Internship' : 'Job'}</span>
+                <span class="px-2 py-0.5 border font-mono text-[10px] uppercase ${
+                  isDraft ? 'border-amber-500/60 text-amber-300 bg-amber-950/30' : 'border-emerald-500/60 text-emerald-300 bg-emerald-950/30'
+                }">${isDraft ? 'Draft' : 'Published'}</span>
+                <span class="font-mono text-[11px] text-primary uppercase">${escapeHtml(j.location)}</span>
+              </div>
+              <div class="text-white font-medium text-base truncate">${escapeHtml(j.title)}</div>
+              <div class="text-xs text-muted-silver truncate">
+                ${(j.sections || []).length} section(s) • CTA: ${escapeHtml(j.applyLabel || 'REGISTER YOUR INTEREST')}${
+                  j.externalUrl ? ` → ${escapeHtml(j.externalUrl)}` : ''
+                }
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+              ${
+                canReorder
+                  ? `
+              <button type="button" class="p-1.5 border border-titanium-slate text-muted-silver hover:text-white disabled:opacity-25 js-career-move" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="Move Up">
+                <span class="material-symbols-outlined text-[16px]">keyboard_arrow_up</span>
+              </button>
+              <button type="button" class="p-1.5 border border-titanium-slate text-muted-silver hover:text-white disabled:opacity-25 js-career-move" data-idx="${idx}" data-dir="1" ${idx === filtered.length - 1 ? 'disabled' : ''} title="Move Down">
+                <span class="material-symbols-outlined text-[16px]">keyboard_arrow_down</span>
+              </button>`
+                  : ''
+              }
+              <button type="button" class="px-3 py-1.5 border border-titanium-slate hover:border-primary font-mono text-xs uppercase js-career-toggle" data-id="${escapeHtml(j.id)}" data-status="${isDraft ? 'published' : 'draft'}">
+                ${isDraft ? 'Publish' : 'Draft'}
+              </button>
+              <button type="button" class="px-3 py-1.5 bg-surface-high hover:bg-primary hover:text-black font-mono text-xs uppercase transition-colors js-career-edit" data-id="${escapeHtml(j.id)}">
+                Edit
+              </button>
+              <button type="button" class="px-3 py-1.5 border border-titanium-slate hover:border-primary font-mono text-xs uppercase js-career-dup" data-id="${escapeHtml(j.id)}">
+                Duplicate
+              </button>
+              <button type="button" class="p-1.5 border border-red-900/50 text-red-400 hover:bg-red-950/60 js-career-del" data-id="${escapeHtml(j.id)}" title="Delete">
+                <span class="material-symbols-outlined text-[16px]">delete</span>
+              </button>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    list.querySelectorAll('.js-career-move').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const idx = Number(btn.dataset.idx);
+        const dir = Number(btn.dataset.dir);
+        const target = idx + dir;
+        if (target < 0 || target >= state.careerJobs.length) return;
+        const ids = state.careerJobs.map((j) => j.id);
+        [ids[idx], ids[target]] = [ids[target], ids[idx]];
+        await api('/api/admin/careers/reorder', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderedIds: ids }),
+        });
+        await loadAll();
+        showToast('Listing order updated.');
+      });
+    });
+
+    list.querySelectorAll('.js-career-toggle').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        await api(`/api/admin/careers/${encodeURIComponent(btn.dataset.id)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: btn.dataset.status }),
+        });
+        await loadAll();
+        showToast(btn.dataset.status === 'published' ? 'Listing published.' : 'Listing moved to draft.');
+      });
+    });
+
+    list.querySelectorAll('.js-career-edit').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const job = state.careerJobs.find((j) => j.id === btn.dataset.id);
+        if (job) openCareerJobModal(job);
+      });
+    });
+
+    list.querySelectorAll('.js-career-dup').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        await api('/api/admin/careers', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sourceId: btn.dataset.id }),
+        });
+        await loadAll();
+        showToast('Listing duplicated as draft.');
+      });
+    });
+
+    list.querySelectorAll('.js-career-del').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Permanently delete this listing?')) return;
+        await api(`/api/admin/careers/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+        await loadAll();
+        showToast('Listing deleted.');
+      });
+    });
+  }
+
+  function openCareerJobModal(existing = null) {
+    const isEdit = Boolean(existing);
+    const knownLocations = Array.from(
+      new Set(['HQ IN NEW ZEALAND', ...state.careerJobs.map((j) => j.location).filter(Boolean)])
+    );
+    let sections = JSON.parse(
+      JSON.stringify(
+        existing?.sections || [
+          { heading: 'The Role', body: '', bullets: [] },
+        ]
+      )
+    );
+
+    openModal(
+      isEdit ? `Edit: ${existing.title}` : 'New Job or Internship Listing',
+      `
+      <form id="modal-career-form" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Role Title *</label>
+            <input id="cj-title" type="text" required value="${escapeHtml(existing?.title || '')}" placeholder="e.g. Aerodynamics Engineer" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Listing Type</label>
+            <select id="cj-type" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">
+              <option value="job" ${existing?.type !== 'internship' ? 'selected' : ''}>Job</option>
+              <option value="internship" ${existing?.type === 'internship' ? 'selected' : ''}>Internship</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Status</label>
+            <select id="cj-status" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">
+              <option value="published" ${existing?.status !== 'draft' ? 'selected' : ''}>Published</option>
+              <option value="draft" ${existing?.status === 'draft' ? 'selected' : ''}>Draft</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Location / Entity (Grouping) *</label>
+            <input id="cj-location" list="cj-location-list" type="text" required value="${escapeHtml(existing?.location || 'HQ IN NEW ZEALAND')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+            <datalist id="cj-location-list">
+              ${knownLocations.map((loc) => `<option value="${escapeHtml(loc)}"></option>`).join('')}
+            </datalist>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Introduction Paragraph</label>
+          <textarea id="cj-intro" rows="3" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" placeholder="General role overview...">${escapeHtml(existing?.intro || '')}</textarea>
+        </div>
+
+        <div class="border-t border-titanium-slate pt-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-primary">Listing Sections</span>
+            <button type="button" id="cj-add-section" class="inline-flex items-center gap-1 px-3 py-1 bg-surface-high hover:bg-primary hover:text-black font-mono text-[10px] uppercase tracking-wider transition-colors">
+              <span class="material-symbols-outlined text-[14px]">add</span>
+              Add Section
+            </button>
+          </div>
+          <div id="cj-sections-list" class="space-y-3"></div>
+        </div>
+
+        <div>
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Closing Text (optional)</label>
+          <input id="cj-closing" type="text" value="${escapeHtml(existing?.closing || '')}" placeholder="e.g. Ready to push the limits of innovation?" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">CTA Button Label</label>
+            <input id="cj-applyLabel" type="text" value="${escapeHtml(existing?.applyLabel || 'REGISTER YOUR INTEREST')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Optional External URL (if empty: on-site application form)</label>
+            <input id="cj-externalUrl" type="url" value="${escapeHtml(existing?.externalUrl || '')}" placeholder="https://..." class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-titanium-slate">
+          <button type="submit" class="px-5 py-2.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase tracking-wider">
+            ${isEdit ? 'Save Changes' : 'Create Listing'}
+          </button>
+        </div>
+      </form>
+      `,
+      (root) => {
+        const sectionsContainer = root.querySelector('#cj-sections-list');
+
+        const syncSectionsFromDom = () => {
+          const rows = Array.from(sectionsContainer.querySelectorAll('.cj-section-card'));
+          if (rows.length === 0) return;
+          sections = rows.map((row) => ({
+            heading: row.querySelector('.cj-sec-heading').value,
+            body: row.querySelector('.cj-sec-body').value,
+            bullets: row
+              .querySelector('.cj-sec-bullets')
+              .value.split(/\r?\n/)
+              .map((s) => s.trim())
+              .filter(Boolean),
+          }));
+        };
+
+        const renderSectionCards = () => {
+          if (sections.length === 0) {
+            sectionsContainer.innerHTML = `<div class="p-4 border border-dashed border-titanium-slate text-center text-xs text-muted-silver">No sections. Click "Add Section".</div>`;
+            return;
+          }
+          sectionsContainer.innerHTML = sections
+            .map(
+              (sec, idx) => `
+              <div class="cj-section-card bg-carbon-dark border border-titanium-slate p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-[10px] uppercase tracking-wider text-primary-light">Section ${idx + 1}</span>
+                  <div class="flex items-center gap-1">
+                    <button type="button" class="p-1 border border-titanium-slate text-muted-silver hover:text-white disabled:opacity-25 js-sec-move" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="Move Up">
+                      <span class="material-symbols-outlined text-[14px]">keyboard_arrow_up</span>
+                    </button>
+                    <button type="button" class="p-1 border border-titanium-slate text-muted-silver hover:text-white disabled:opacity-25 js-sec-move" data-idx="${idx}" data-dir="1" ${idx === sections.length - 1 ? 'disabled' : ''} title="Move Down">
+                      <span class="material-symbols-outlined text-[14px]">keyboard_arrow_down</span>
+                    </button>
+                    <button type="button" class="p-1 border border-red-900/50 text-red-400 hover:bg-red-950/60 js-sec-del" data-idx="${idx}" title="Delete">
+                      <span class="material-symbols-outlined text-[14px]">delete</span>
+                    </button>
+                  </div>
+                </div>
+                <input type="text" class="cj-sec-heading w-full bg-surface-container border border-titanium-slate px-3 py-1.5 text-sm text-white" value="${escapeHtml(sec.heading || '')}" placeholder="Section heading (e.g. The Role, Key Responsibilities...)" />
+                <textarea rows="2" class="cj-sec-body w-full bg-surface-container border border-titanium-slate px-3 py-1.5 text-xs text-white" placeholder="Optional paragraph...">${escapeHtml(sec.body || '')}</textarea>
+                <textarea rows="3" class="cj-sec-bullets w-full bg-surface-container border border-titanium-slate px-3 py-1.5 text-xs text-white font-mono" placeholder="Bullet points (one item per line)...">${escapeHtml((sec.bullets || []).join('\n'))}</textarea>
+              </div>
+            `
+            )
+            .join('');
+
+          sectionsContainer.querySelectorAll('.js-sec-move').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              syncSectionsFromDom();
+              const i = Number(btn.dataset.idx);
+              const target = i + Number(btn.dataset.dir);
+              if (target < 0 || target >= sections.length) return;
+              [sections[i], sections[target]] = [sections[target], sections[i]];
+              renderSectionCards();
+            });
+          });
+
+          sectionsContainer.querySelectorAll('.js-sec-del').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              syncSectionsFromDom();
+              sections.splice(Number(btn.dataset.idx), 1);
+              renderSectionCards();
+            });
+          });
+        };
+
+        renderSectionCards();
+
+        root.querySelector('#cj-add-section').addEventListener('click', () => {
+          syncSectionsFromDom();
+          sections.push({ heading: '', body: '', bullets: [] });
+          renderSectionCards();
+        });
+
+        root.querySelector('#modal-career-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          syncSectionsFromDom();
+          const payload = {
+            title: root.querySelector('#cj-title').value.trim(),
+            type: root.querySelector('#cj-type').value,
+            status: root.querySelector('#cj-status').value,
+            location: root.querySelector('#cj-location').value.trim(),
+            intro: root.querySelector('#cj-intro').value.trim(),
+            sections,
+            closing: root.querySelector('#cj-closing').value.trim(),
+            applyLabel: root.querySelector('#cj-applyLabel').value.trim() || 'REGISTER YOUR INTEREST',
+            externalUrl: root.querySelector('#cj-externalUrl').value.trim(),
+          };
+          const url = isEdit
+            ? `/api/admin/careers/${encodeURIComponent(existing.id)}`
+            : '/api/admin/careers';
+          await api(url, {
+            method: isEdit ? 'PUT' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          closeModal();
+          await loadAll();
+          showToast(isEdit ? 'Listing updated.' : 'Listing created.');
+        });
+      }
+    );
+  }
+
+  document.getElementById('btn-career-new')?.addEventListener('click', () => {
+    openCareerJobModal(null);
+  });
+
+  document.querySelectorAll('.career-type-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.careerTypeFilter = btn.dataset.careerType;
+      renderCareers();
+    });
+  });
+
+  document.getElementById('career-status-filter')?.addEventListener('change', (e) => {
+    state.careerStatusFilter = e.target.value;
+    renderCareers();
+  });
+
+  document.getElementById('career-search-input')?.addEventListener('input', (e) => {
+    state.careerSearch = e.target.value;
+    renderCareers();
+  });
+
   // Submissions filters
   document.querySelectorAll('.sub-channel-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1526,7 +1909,7 @@
       });
       input.value = '';
       await loadAll();
-      showToast('Abonné ajouté.');
+      showToast('Subscriber added.');
     } catch (err) {
       showToast(err.message, true);
     }
@@ -1555,12 +1938,12 @@
     input.addEventListener('change', async () => {
       const f = input.files?.[0];
       if (!f) return;
-      showToast('Upload de l’image en cours...');
+      showToast('Uploading image...');
       const res = await uploadFile(f, 'photo');
       const target = document.getElementById(input.dataset.target);
       if (target) target.value = res.src;
       scheduleNewsletterPreview();
-      showToast('Image importée dans le modèle.');
+      showToast('Image uploaded to template.');
     });
   });
 
@@ -1579,7 +1962,7 @@
     });
     state.selectedNewsletterId = res.newsletter.id;
     await loadAll(true);
-    showToast('Nouvelle édition créée depuis le modèle Stitch.');
+    showToast('New edition created from Stitch template.');
   });
 
   document.getElementById('btn-nl-duplicate')?.addEventListener('click', async () => {
@@ -1592,16 +1975,16 @@
     });
     state.selectedNewsletterId = res.newsletter.id;
     await loadAll(true);
-    showToast('Édition dupliquée.');
+    showToast('Edition duplicated.');
   });
 
   document.getElementById('btn-nl-delete')?.addEventListener('click', async () => {
     const nl = getSelectedNewsletter();
     if (!nl) return;
-    if (!confirm(`Supprimer l'édition "${nl.subject}" ?`)) return;
+    if (!confirm(`Delete edition "${nl.subject}"?`)) return;
     await api(`/api/admin/newsletters/${encodeURIComponent(nl.id)}`, { method: 'DELETE' });
     await loadAll(false);
-    showToast('Édition supprimée.');
+    showToast('Edition deleted.');
   });
 
   document.getElementById('btn-nl-save')?.addEventListener('click', async () => {
@@ -1613,7 +1996,7 @@
       body: JSON.stringify(readNewsletterFields()),
     });
     await loadAll(true);
-    showToast('Newsletter enregistrée.');
+    showToast('Newsletter saved.');
   });
 
   document.getElementById('btn-nl-test')?.addEventListener('click', async () => {
@@ -1625,7 +2008,7 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(readNewsletterFields()),
     });
-    const email = prompt('Adresse email de test :', state.mailStatus?.adminNotifyEmail || '');
+    const email = prompt('Test email address:', state.mailStatus?.adminNotifyEmail || '');
     if (!email) return;
     const res = await api(`/api/admin/newsletters/${encodeURIComponent(nl.id)}/send-test`, {
       method: 'POST',
@@ -1634,8 +2017,8 @@
     });
     showToast(
       res.result?.status === 'sent'
-        ? `Email de test envoyé à ${email}.`
-        : `Test généré (${res.result?.status || 'simulé'}) pour ${email}.`
+        ? `Test email sent to ${email}.`
+        : `Test generated (${res.result?.status || 'simulated'}) for ${email}.`
     );
   });
 
@@ -1644,10 +2027,10 @@
     if (!nl) return;
     const activeCount = state.subscribers.filter((s) => s.status === 'active').length;
     if (activeCount === 0) {
-      showToast('Aucun abonné actif à qui diffuser cette newsletter.', true);
+      showToast('No active subscribers to broadcast this newsletter to.', true);
       return;
     }
-    if (!confirm(`Diffuser "${nl.subject}" à ${activeCount} abonné(s) actif(s) ?`)) return;
+    if (!confirm(`Broadcast "${nl.subject}" to ${activeCount} active subscriber(s)?`)) return;
 
     await api(`/api/admin/newsletters/${encodeURIComponent(nl.id)}`, {
       method: 'PUT',
@@ -1661,34 +2044,34 @@
     const s = res.summary || {};
     showToast(
       s.sentCount > 0
-        ? `Newsletter diffusée : ${s.sentCount}/${s.total} envoyé(s).`
-        : `Diffusion simulée : ${s.simulatedCount || 0}/${s.total} (SMTP non configuré).`
+        ? `Newsletter broadcast: ${s.sentCount}/${s.total} sent.`
+        : `Simulated broadcast: ${s.simulatedCount || 0}/${s.total} (SMTP not configured).`
     );
   });
 
   document.getElementById('btn-new-model').addEventListener('click', () => {
     openModal(
-      'Nouveau modèle de véhicule',
+      'New Vehicle Model',
       `
       <form id="modal-new-model-form" class="space-y-4">
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Nom du modèle</label>
-          <input id="nm-name" type="text" required placeholder="ex: RODIN SC410 LE MANS" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Model Name</label>
+          <input id="nm-name" type="text" required placeholder="e.g. RODIN SC410 LE MANS" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
         </div>
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Catégorie</label>
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Category</label>
           <select id="nm-category" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">
-            <option value="route">Route (Road)</option>
-            <option value="piste">Piste (Track)</option>
+            <option value="route">Road</option>
+            <option value="piste">Track</option>
           </select>
         </div>
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Description courte</label>
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Short Description</label>
           <input id="nm-subtitle" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
         </div>
         <div class="flex justify-end pt-2">
           <button type="submit" class="px-5 py-2.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase">
-            Créer en brouillon
+            Create as Draft
           </button>
         </div>
       </form>
@@ -1711,7 +2094,7 @@
           state.selectedModelId = res.model.id;
           state.activeTab = 'info';
           await loadAll(true);
-          showToast('Modèle créé en brouillon.');
+          showToast('Model created as draft.');
         });
       }
     );
@@ -1727,16 +2110,16 @@
       body: JSON.stringify({ status: nextStatus }),
     });
     await loadAll();
-    showToast(nextStatus === 'published' ? 'Modèle publié sur le portail.' : 'Modèle repassé en brouillon.');
+    showToast(nextStatus === 'published' ? 'Model published to the portal.' : 'Model moved back to draft.');
   });
 
   document.getElementById('btn-delete-model').addEventListener('click', async () => {
     const model = getSelectedModel();
     if (!model) return;
-    if (!confirm(`Supprimer le modèle "${model.name}" et toutes ses ressources ?`)) return;
+    if (!confirm(`Delete model "${model.name}" and all its assets?`)) return;
     await api(`/api/admin/models/${encodeURIComponent(model.id)}`, { method: 'DELETE' });
     await loadAll(false);
-    showToast('Modèle supprimé.');
+    showToast('Model deleted.');
   });
 
   document.getElementById('form-model-info').addEventListener('submit', async (e) => {
@@ -1766,7 +2149,7 @@
       }),
     });
     await loadAll();
-    showToast('Informations du modèle enregistrées.');
+    showToast('Model information saved.');
   });
 
   document.getElementById('upload-cover').addEventListener('change', async (e) => {
@@ -1775,7 +2158,7 @@
     const res = await uploadFile(f, 'cover');
     document.getElementById('field-coverImage').value = res.src;
     document.getElementById('preview-cover').src = res.src;
-    showToast('Couverture optimisée en WebP.');
+    showToast('Cover image optimised as WebP.');
   });
 
   document.getElementById('upload-kit-pdf').addEventListener('change', async (e) => {
@@ -1785,7 +2168,7 @@
     document.getElementById('field-kit-fileUrl').value = res.fileUrl;
     document.getElementById('field-kit-filename').value = res.filename;
     document.getElementById('field-kit-weight').value = res.weight;
-    showToast('Dossier PDF importé.');
+    showToast('PDF press kit uploaded.');
   });
 
   document.getElementById('btn-add-photo').addEventListener('click', () => {
@@ -1814,25 +2197,25 @@
     });
     e.target.reset();
     await loadAll();
-    showToast('Clé d’accréditation créée.');
+    showToast('Accreditation key created.');
   });
 
   document.getElementById('btn-open-password').addEventListener('click', () => {
     openModal(
-      'Changer le mot de passe administrateur',
+      'Change Administrator Password',
       `
       <form id="modal-pw-form" class="space-y-4">
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Mot de passe actuel</label>
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Current Password</label>
           <input id="pw-current" type="password" required class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
         </div>
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Nouveau mot de passe (min. 8 caractères)</label>
+          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">New Password (min. 8 characters)</label>
           <input id="pw-new" type="password" required minlength="8" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
         </div>
         <div class="flex justify-end pt-2">
           <button type="submit" class="px-5 py-2.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase">
-            Mettre à jour
+            Update
           </button>
         </div>
       </form>
@@ -1850,7 +2233,7 @@
               }),
             });
             closeModal();
-            showToast('Mot de passe mis à jour.');
+            showToast('Password updated.');
           } catch (err) {
             showToast(err.message, true);
           }

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html class="dark" lang="fr">
+<html class="dark" lang="en">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>RODIN — Connexion Administration Presse</title>
+    <title>RODIN — Press Administration Login</title>
     <link rel="stylesheet" href="css/fonts.css" />
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
@@ -43,12 +43,9 @@
       <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
         <a href="index.html" class="flex items-center gap-3 text-white">
           <img src="assets/svg/rodin-logo-champagne.svg" alt="RODIN" class="h-6 w-auto" />
-          <span class="font-mono text-[11px] tracking-[0.22em] text-primary uppercase border-l border-titanium-slate pl-3">
-            Admin Presse
-          </span>
         </a>
         <a href="log-press.html" class="font-mono text-xs tracking-[0.15em] uppercase text-muted-silver hover:text-primary-light transition-colors">
-          Portail Journalistes →
+          MEDIA PORTAL →
         </a>
       </div>
     </header>
@@ -56,17 +53,17 @@
     <main class="flex-1 flex items-center justify-center px-6 py-16">
       <div class="w-full max-w-md bg-surface-container border border-titanium-slate p-8 sm:p-10 shadow-2xl">
         <p class="font-mono text-[11px] tracking-[0.22em] uppercase text-primary mb-3">
-          Accès Restreint • RODIN Cars
+          Restricted Access • RODIN Cars
         </p>
-        <h1 class="font-serif text-3xl text-white mb-2">Administration Presse</h1>
+        <h1 class="font-serif text-3xl text-white mb-2">Administration</h1>
         <p class="text-sm text-muted-silver mb-8">
-          Connectez-vous pour gérer les modèles, dossiers de presse, photos HD, vidéos 4K, télémétries et clés d’accréditation.
+          Sign in to manage vehicle models, press kits, HD photos, 4K videos, telemetry, accreditation keys, inquiries and newsletters.
         </p>
 
         <form id="admin-login-form" class="space-y-5">
           <div>
             <label for="admin-email" class="block font-mono text-[11px] tracking-[0.16em] uppercase text-muted-silver mb-2">
-              Email Administrateur
+              Administrator Email
             </label>
             <input
               id="admin-email"
@@ -81,7 +78,7 @@
 
           <div>
             <label for="admin-password" class="block font-mono text-[11px] tracking-[0.16em] uppercase text-muted-silver mb-2">
-              Mot de passe
+              Password
             </label>
             <input
               id="admin-password"
@@ -101,7 +98,7 @@
             id="admin-login-submit"
             class="w-full py-3.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold tracking-[0.18em] uppercase transition-colors"
           >
-            Se connecter
+            Sign In
           </button>
         </form>
       </div>
@@ -109,7 +106,7 @@
 
     <footer class="border-t border-titanium-slate py-6 text-center">
       <p class="font-mono text-[11px] tracking-[0.18em] text-muted-silver uppercase">
-        © RODIN CARS — ESPACE PRIVÉ D’ADMINISTRATION
+        © RODIN — PRIVATE ADMINISTRATION PORTAL
       </p>
     </footer>
 
@@ -136,7 +133,7 @@
           e.preventDefault();
           errEl.classList.add('hidden');
           submitBtn.disabled = true;
-          submitBtn.textContent = 'Connexion...';
+          submitBtn.textContent = 'Signing in...';
 
           try {
             const res = await fetch('/api/admin/login', {
@@ -149,7 +146,7 @@
             });
             const data = await res.json();
             if (!res.ok) {
-              throw new Error(data.error || 'Identifiants invalides');
+              throw new Error(data.error || 'Invalid credentials');
             }
             window.location.href = targetUrl;
           } catch (err) {
@@ -157,7 +154,7 @@
             errEl.classList.remove('hidden');
           } finally {
             submitBtn.disabled = false;
-            submitBtn.textContent = 'Se connecter';
+            submitBtn.textContent = 'Sign In';
           }
         });
       })();

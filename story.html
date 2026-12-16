@@ -23,8 +23,8 @@
     />
 
     <link rel="stylesheet" href="css/fonts.css" />
-    <link rel="stylesheet" href="css/styles.css?v=20261209b" />
-    <link rel="stylesheet" href="css/story.css?v=20261209a" />
+    <link rel="stylesheet" href="css/styles.css?v=20261216m" />
+    <link rel="stylesheet" href="css/story.css?v=20261216l" />
 
     <script
       src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"
@@ -99,7 +99,7 @@
           rel="noopener noreferrer"
           class="nav-drawer__link"
         >
-          Motorsports
+          Motorsport
         </a>
         <a href="story.html" class="nav-drawer__link">Story</a>
         <a href="log-press.html" class="nav-drawer__link">Media</a>
@@ -141,7 +141,6 @@
                 decoding="async"
                 fetchpriority="high"
               />
-              <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
             </button>
             <div class="story-cover__scrim" aria-hidden="true"></div>
 
@@ -187,7 +186,6 @@
                     loading="lazy"
                     decoding="async"
                   />
-                  <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
                 </button>
                 <button
                   type="button"
@@ -203,7 +201,6 @@
                     loading="lazy"
                     decoding="async"
                   />
-                  <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
                 </button>
               </div>
             </div>
@@ -228,17 +225,16 @@
               type="button"
               class="story-cover__media story-photo-trigger"
               data-story-trigger
-              data-src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-01.webp"
+              data-src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-13.webp"
               data-alt="RODIN Mt Lyford headquarters beneath the Southern Alps"
               aria-label="Expand photo: RODIN Mt Lyford headquarters beneath the Southern Alps"
             >
               <img
-                src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-01.webp"
+                src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-13.webp"
                 alt="RODIN Mt Lyford headquarters beneath the Southern Alps"
                 loading="lazy"
                 decoding="async"
               />
-              <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
             </button>
             <div class="story-cover__scrim" aria-hidden="true"></div>
 
@@ -254,12 +250,12 @@
                     <span class="story-metric__label">HECTARES</span>
                   </div>
                   <div class="story-metric">
-                    <span class="story-metric__val" data-count="900" data-suffix="m">900m</span>
-                    <span class="story-metric__label">MAIN STRAIGHT</span>
-                  </div>
-                  <div class="story-metric">
                     <span class="story-metric__val" data-count="3">3</span>
                     <span class="story-metric__label">TRACK LAYOUTS</span>
+                  </div>
+                  <div class="story-metric">
+                    <span class="story-metric__val" data-count="900" data-suffix=" m">900 m</span>
+                    <span class="story-metric__label">MAIN STRAIGHT</span>
                   </div>
                 </div>
               </div>
@@ -268,7 +264,7 @@
 
           <div class="story-band">
             <div class="story-band__cols story-band__cols--prose">
-              <p class="story-p js-story-reveal">
+              <p class="story-p story-p--lead js-story-reveal">
                 In New Zealand, an ambitious vision took shape. Not just a headquarters, but a purpose-built environment for engineering, manufacturing and testing. A place where ideas could become physical machines, and where no detail was too small to question.
               </p>
               <div class="story-band__text">
@@ -282,94 +278,231 @@
             </div>
 
             <div class="story-mosaic js-story-reveal">
+              <div class="story-mosaic__group">
+                <button
+                  type="button"
+                  class="story-tile story-mosaic__wide story-photo-trigger"
+                  data-story-trigger
+                  data-src="assets/images/story/02-not-a-common-location/fzero-manufacturing-01.jpeg"
+                  data-alt="FZERO carbon-fibre composite manufacturing"
+                  aria-label="Expand photo: FZERO carbon-fibre composite manufacturing"
+                >
+                  <img src="assets/images/story/02-not-a-common-location/fzero-manufacturing-01.jpeg" alt="FZERO carbon-fibre composite manufacturing" loading="lazy" decoding="async" />
+                </button>
+                <button
+                  type="button"
+                  class="story-tile story-photo-trigger"
+                  data-story-trigger
+                  data-src="assets/images/story/02-not-a-common-location/fzero-manufacturing-02.jpeg"
+                  data-alt="In-house composite layup and autoclave facility"
+                  aria-label="Expand photo: In-house composite layup and autoclave facility"
+                >
+                  <img src="assets/images/story/02-not-a-common-location/fzero-manufacturing-02.jpeg" alt="In-house composite layup and autoclave facility" loading="lazy" decoding="async" />
+                </button>
+                <button
+                  type="button"
+                  class="story-tile story-photo-trigger"
+                  data-story-trigger
+                  data-src="assets/images/story/02-not-a-common-location/technology-innovation-02.jpg"
+                  data-alt="RODIN 3D titanium additive manufacturing"
+                  aria-label="Expand photo: RODIN 3D titanium additive manufacturing"
+                >
+                  <img src="assets/images/story/02-not-a-common-location/technology-innovation-02.jpg" alt="RODIN 3D titanium additive manufacturing" loading="lazy" decoding="async" />
+                </button>
+              </div>
+
+              <div class="story-mosaic__group">
+                <button
+                  type="button"
+                  class="story-tile story-photo-trigger"
+                  data-story-trigger
+                  data-src="assets/images/story/02-not-a-common-location/technology-innovation-04.jpg"
+                  data-alt="Precision CNC machining centre in New Zealand"
+                  aria-label="Expand photo: Precision CNC machining centre in New Zealand"
+                >
+                  <img src="assets/images/story/02-not-a-common-location/technology-innovation-04.jpg" alt="Precision CNC machining centre in New Zealand" loading="lazy" decoding="async" />
+                </button>
+                <button
+                  type="button"
+                  class="story-tile story-photo-trigger"
+                  data-story-trigger
+                  data-src="assets/images/story/02-not-a-common-location/technology-innovation-06.jpg"
+                  data-alt="Bespoke titanium and billet components"
+                  aria-label="Expand photo: Bespoke titanium and billet components"
+                >
+                  <img src="assets/images/story/02-not-a-common-location/technology-innovation-06.jpg" alt="Bespoke titanium and billet components" loading="lazy" decoding="async" />
+                </button>
+                <button
+                  type="button"
+                  class="story-tile story-mosaic__wide story-photo-trigger"
+                  data-story-trigger
+                  data-src="assets/images/story/02-not-a-common-location/technology-innovation-07.jpg"
+                  data-alt="Custom powertrain and chassis engineering at RODIN"
+                  aria-label="Expand photo: Custom powertrain and chassis engineering at RODIN"
+                >
+                  <img src="assets/images/story/02-not-a-common-location/technology-innovation-07.jpg" alt="Custom powertrain and chassis engineering at RODIN" loading="lazy" decoding="async" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- NOT OUR FIRST TRY -->
+        <article
+          class="story-chapter js-story-chapter"
+          id="story-05"
+          data-story-gallery
+          data-gallery-title="NOT OUR FIRST TRY"
+        >
+          <div class="story-node" aria-hidden="true">
+            <span class="story-node__core"></span>
+            <span class="story-node__arm story-node__arm--left"></span>
+            <span class="story-node__arm story-node__arm--right"></span>
+          </div>
+
+          <div class="story-cover">
+            <button
+              type="button"
+              class="story-cover__media story-photo-trigger"
+              data-story-trigger
+              data-src="assets/images/story/05-not-our-first-try/fzero-mt-lyford-22.jpg"
+              data-alt="RODIN FZERO testing on track at Mt Lyford"
+              aria-label="Expand photo: RODIN FZERO testing on track at Mt Lyford"
+            >
+              <img
+                src="assets/images/story/05-not-our-first-try/fzero-mt-lyford-22.jpg"
+                alt="RODIN FZERO testing on track at Mt Lyford"
+                loading="lazy"
+                decoding="async"
+              />
+            </button>
+            <div class="story-cover__scrim" aria-hidden="true"></div>
+
+            <div class="story-cover__content">
+              <div class="story-cover__col">
+                <h2 class="story-chapter__title js-story-reveal">NOT OUR FIRST TRY</h2>
+                <p class="story-chapter__kicker js-story-reveal">2016 FZED &rarr; 2022 RODIN FZERO</p>
+              </div>
+              <div class="story-cover__col">
+                <div class="story-lineage js-story-reveal">
+                  <div class="story-lineage__card">
+                    <span class="story-lineage__year">2016</span>
+                    <strong class="story-lineage__name">FZED</strong>
+                    <span class="story-lineage__spec">675 HP · COSWORTH · CARBON-COMPOSITE</span>
+                  </div>
+                  <div class="story-lineage__card">
+                    <span class="story-lineage__year">2022</span>
+                    <strong class="story-lineage__name">RODIN FZERO</strong>
+                    <span class="story-lineage__spec">1,000+ HP · TWIN-TURBO V10 · ZERO-RESTRICTIONS</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="story-band">
+            <div class="story-band__cols story-band__cols--prose">
+              <p class="story-p story-p--lead js-story-reveal">
+                First, in 2016, we took a Lotus T125 and perfected it into a 675-horsepower track weapon that gives purists a true Formula 1-level experience without the crushing complexity of a Grand Prix pit crew. That project taught us how to seamlessly blend carbon-composite chassis dynamics with high-revving Cosworth power, building the perfect foundation for our next chapter.
+              </p>
+              <div class="story-band__text">
+                <p class="story-p story-p--accent js-story-reveal">
+                  WE NAMED IT THE RODIN FZERO.
+                </p>
+                <p class="story-p js-story-reveal">
+                  Then, we picked up a pen and started sketching our next idea. We took every lesson from the FZED and poured them into the RODIN FZERO, presented in 2022 as a zero-restrictions hypercar built entirely in-house and featuring our own twin-turbo V10 engine, producing over 1,000 horsepower and generating staggering aerodynamic downforce.
+                </p>
+              </div>
+            </div>
+
+            <div class="story-duo-panoramic js-story-reveal">
               <button
                 type="button"
-                class="story-tile story-tile--feature story-photo-trigger"
+                class="story-tile story-tile--fzed-fit story-photo-trigger"
                 data-story-trigger
-                data-src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-13.webp"
-                data-alt="Mt Lyford private circuit and testing grounds"
-                aria-label="Expand photo: Mt Lyford private circuit and testing grounds"
+                data-src="assets/images/story/05-not-our-first-try/fzed-profile.png"
+                data-alt="RODIN FZED carbon-composite single-seater side profile in New Zealand"
+                aria-label="Expand photo: RODIN FZED carbon-composite single-seater side profile in New Zealand"
               >
-                <img src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-13.webp" alt="Mt Lyford private circuit and testing grounds" loading="lazy" decoding="async" />
-                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+                <img
+                  src="assets/images/story/05-not-our-first-try/fzed-profile.png"
+                  alt="RODIN FZED carbon-composite single-seater side profile in New Zealand"
+                  loading="lazy"
+                  decoding="async"
+                />
               </button>
+
               <button
                 type="button"
-                class="story-tile story-photo-trigger"
+                class="story-tile story-tile--fzero-fit story-photo-trigger"
                 data-story-trigger
-                data-src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-17.webp"
-                data-alt="Engineering and manufacturing bay at Mt Lyford"
-                aria-label="Expand photo: Engineering and manufacturing bay at Mt Lyford"
+                data-src="assets/images/story/05-not-our-first-try/fzero-mt-lyford-16.jpg"
+                data-alt="RODIN FZERO twin-turbo V10 hypercar at Mt Lyford"
+                aria-label="Expand photo: RODIN FZERO twin-turbo V10 hypercar at Mt Lyford"
               >
-                <img src="assets/images/story/02-not-a-common-location/mt-lyford-documentary-17.webp" alt="Engineering and manufacturing bay at Mt Lyford" loading="lazy" decoding="async" />
-                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+                <img
+                  src="assets/images/story/05-not-our-first-try/fzero-mt-lyford-16.jpg"
+                  alt="RODIN FZERO twin-turbo V10 hypercar at Mt Lyford"
+                  loading="lazy"
+                  decoding="async"
+                />
               </button>
+            </div>
+
+            <div class="story-asymmetric js-story-reveal">
               <button
                 type="button"
-                class="story-tile story-photo-trigger"
+                class="story-tile story-tile--engine story-photo-trigger"
                 data-story-trigger
-                data-src="assets/images/story/02-not-a-common-location/fzero-manufacturing-01.jpeg"
-                data-alt="FZERO carbon-fibre composite manufacturing"
-                aria-label="Expand photo: FZERO carbon-fibre composite manufacturing"
+                data-src="assets/images/story/05-not-our-first-try/rc-ten-engine.jpg"
+                data-alt="RODIN RC.TEN twin-turbo V10 engine built in-house"
+                aria-label="Expand photo: RODIN RC.TEN twin-turbo V10 engine built in-house"
               >
-                <img src="assets/images/story/02-not-a-common-location/fzero-manufacturing-01.jpeg" alt="FZERO carbon-fibre composite manufacturing" loading="lazy" decoding="async" />
-                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
+                <img src="assets/images/story/05-not-our-first-try/rc-ten-engine.jpg" alt="RODIN RC.TEN twin-turbo V10 engine built in-house" loading="lazy" decoding="async" />
               </button>
-              <button
-                type="button"
-                class="story-tile story-photo-trigger"
-                data-story-trigger
-                data-src="assets/images/story/02-not-a-common-location/fzero-manufacturing-02.jpeg"
-                data-alt="In-house composite layup and autoclave facility"
-                aria-label="Expand photo: In-house composite layup and autoclave facility"
-              >
-                <img src="assets/images/story/02-not-a-common-location/fzero-manufacturing-02.jpeg" alt="In-house composite layup and autoclave facility" loading="lazy" decoding="async" />
-                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
-              </button>
-              <button
-                type="button"
-                class="story-tile story-photo-trigger"
-                data-story-trigger
-                data-src="assets/images/story/02-not-a-common-location/technology-innovation-02.jpg"
-                data-alt="RODIN 3D titanium additive manufacturing"
-                aria-label="Expand photo: RODIN 3D titanium additive manufacturing"
-              >
-                <img src="assets/images/story/02-not-a-common-location/technology-innovation-02.jpg" alt="RODIN 3D titanium additive manufacturing" loading="lazy" decoding="async" />
-                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
-              </button>
-              <button
-                type="button"
-                class="story-tile story-photo-trigger"
-                data-story-trigger
-                data-src="assets/images/story/02-not-a-common-location/technology-innovation-04.jpg"
-                data-alt="Precision CNC machining centre in New Zealand"
-                aria-label="Expand photo: Precision CNC machining centre in New Zealand"
-              >
-                <img src="assets/images/story/02-not-a-common-location/technology-innovation-04.jpg" alt="Precision CNC machining centre in New Zealand" loading="lazy" decoding="async" />
-                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
-              </button>
-              <button
-                type="button"
-                class="story-tile story-photo-trigger"
-                data-story-trigger
-                data-src="assets/images/story/02-not-a-common-location/technology-innovation-06.jpg"
-                data-alt="Bespoke titanium and billet components"
-                aria-label="Expand photo: Bespoke titanium and billet components"
-              >
-                <img src="assets/images/story/02-not-a-common-location/technology-innovation-06.jpg" alt="Bespoke titanium and billet components" loading="lazy" decoding="async" />
-                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
-              </button>
-              <button
-                type="button"
-                class="story-tile story-photo-trigger"
-                data-story-trigger
-                data-src="assets/images/story/02-not-a-common-location/technology-innovation-07.jpg"
-                data-alt="Custom powertrain and chassis engineering at RODIN"
-                aria-label="Expand photo: Custom powertrain and chassis engineering at RODIN"
-              >
-                <img src="assets/images/story/02-not-a-common-location/technology-innovation-07.jpg" alt="Custom powertrain and chassis engineering at RODIN" loading="lazy" decoding="async" />
-                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
-              </button>
+
+              <div class="story-asymmetric__quad">
+                <button
+                  type="button"
+                  class="story-tile story-photo-trigger"
+                  data-story-trigger
+                  data-src="assets/images/story/05-not-our-first-try/fzero-hypercar.jpg"
+                  data-alt="RODIN FZERO zero-restrictions V10 hypercar"
+                  aria-label="Expand photo: RODIN FZERO zero-restrictions V10 hypercar"
+                >
+                  <img src="assets/images/story/05-not-our-first-try/fzero-hypercar.jpg" alt="RODIN FZERO zero-restrictions V10 hypercar" loading="lazy" decoding="async" />
+                </button>
+                <button
+                  type="button"
+                  class="story-tile story-photo-trigger"
+                  data-story-trigger
+                  data-src="assets/images/story/05-not-our-first-try/fzed-fzero-engineers.jpg"
+                  data-alt="RODIN engineers working on FZED and FZERO chassis"
+                  aria-label="Expand photo: RODIN engineers working on FZED and FZERO chassis"
+                >
+                  <img src="assets/images/story/05-not-our-first-try/fzed-fzero-engineers.jpg" alt="RODIN engineers working on FZED and FZERO chassis" loading="lazy" decoding="async" />
+                </button>
+                <button
+                  type="button"
+                  class="story-tile story-tile--crop-hangar story-photo-trigger"
+                  data-story-trigger
+                  data-src="assets/images/story/05-not-our-first-try/fzed-track-04.jpg"
+                  data-alt="RODIN FZED in motion on track"
+                  aria-label="Expand photo: RODIN FZED in motion on track"
+                >
+                  <img src="assets/images/story/05-not-our-first-try/fzed-track-04.jpg" alt="RODIN FZED in motion on track" loading="lazy" decoding="async" />
+                </button>
+                <button
+                  type="button"
+                  class="story-tile story-photo-trigger"
+                  data-story-trigger
+                  data-src="assets/images/story/05-not-our-first-try/fzed-static-13.jpg"
+                  data-alt="RODIN FZED carbon bodywork static detail"
+                  aria-label="Expand photo: RODIN FZED carbon bodywork static detail"
+                >
+                  <img src="assets/images/story/05-not-our-first-try/fzed-static-13.jpg" alt="RODIN FZED carbon bodywork static detail" loading="lazy" decoding="async" />
+                </button>
+              </div>
             </div>
           </div>
         </article>
@@ -402,7 +535,6 @@
                 loading="lazy"
                 decoding="async"
               />
-              <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
             </button>
 
             <div class="story-split__body">
@@ -452,7 +584,6 @@
                 aria-label="Expand photo: Liam Lawson with RODIN Motorsport track program"
               >
                 <img src="assets/images/story/03-500-race-victories/liam-lawson-01.jpg" alt="Liam Lawson with RODIN Motorsport track program" loading="lazy" decoding="async" />
-                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
               </button>
               <button
                 type="button"
@@ -463,7 +594,6 @@
                 aria-label="Expand photo: Louis Sharp during Barcelona pre-season testing with RODIN"
               >
                 <img src="assets/images/story/03-500-race-victories/louis-sharp-barcelona.jpg" alt="Louis Sharp during Barcelona pre-season testing with RODIN" loading="lazy" decoding="async" />
-                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
               </button>
               <button
                 type="button"
@@ -474,7 +604,6 @@
                 aria-label="Expand photo: Liam Lawson in cockpit during RODIN testing"
               >
                 <img src="assets/images/story/03-500-race-victories/liam-lawson-02.jpg" alt="Liam Lawson in cockpit during RODIN testing" loading="lazy" decoding="async" />
-                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
               </button>
               <button
                 type="button"
@@ -485,7 +614,6 @@
                 aria-label="Expand photo: Liam Lawson visiting RODIN headquarters"
               >
                 <img src="assets/images/story/03-500-race-victories/liam-lawson-visit.jpeg" alt="Liam Lawson visiting RODIN headquarters" loading="lazy" decoding="async" />
-                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
               </button>
               <button
                 type="button"
@@ -496,7 +624,6 @@
                 aria-label="Expand photo: RODIN Motorsport driver Louis Sharp"
               >
                 <img src="assets/images/story/03-500-race-victories/louis-sharp-01.jpg" alt="RODIN Motorsport driver Louis Sharp" loading="lazy" decoding="async" />
-                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
               </button>
             </div>
           </div>
@@ -530,7 +657,6 @@
                 loading="lazy"
                 decoding="async"
               />
-              <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
             </button>
             <div class="story-cover__scrim" aria-hidden="true"></div>
 
@@ -586,7 +712,6 @@
                     loading="lazy"
                     decoding="async"
                   />
-                  <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
                 </button>
                 <button
                   type="button"
@@ -604,161 +729,13 @@
                     loading="lazy"
                     decoding="async"
                   />
-                  <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
                 </button>
               </div>
             </div>
           </div>
         </article>
 
-        <!-- NOT OUR FIRST TRY -->
-        <article
-          class="story-chapter js-story-chapter"
-          id="story-05"
-          data-story-gallery
-          data-gallery-title="NOT OUR FIRST TRY"
-        >
-          <div class="story-node" aria-hidden="true">
-            <span class="story-node__core"></span>
-            <span class="story-node__arm story-node__arm--left"></span>
-            <span class="story-node__arm story-node__arm--right"></span>
-          </div>
 
-          <div class="story-cover">
-            <button
-              type="button"
-              class="story-cover__media story-photo-trigger"
-              data-story-trigger
-              data-src="assets/images/story/05-not-our-first-try/fzero-mt-lyford-22.jpg"
-              data-alt="RODIN FZERO testing on track at Mt Lyford"
-              aria-label="Expand photo: RODIN FZERO testing on track at Mt Lyford"
-            >
-              <img
-                src="assets/images/story/05-not-our-first-try/fzero-mt-lyford-22.jpg"
-                alt="RODIN FZERO testing on track at Mt Lyford"
-                loading="lazy"
-                decoding="async"
-              />
-              <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
-            </button>
-            <div class="story-cover__scrim" aria-hidden="true"></div>
-
-            <div class="story-cover__content">
-              <div class="story-cover__col">
-                <h2 class="story-chapter__title js-story-reveal">NOT OUR FIRST TRY</h2>
-                <p class="story-chapter__kicker js-story-reveal">2016 FZED &rarr; 2022 RODIN FZERO</p>
-              </div>
-              <div class="story-cover__col">
-                <div class="story-lineage js-story-reveal">
-                  <div class="story-lineage__card">
-                    <span class="story-lineage__year">2016</span>
-                    <strong class="story-lineage__name">FZED</strong>
-                    <span class="story-lineage__spec">675 HP · COSWORTH · CARBON-COMPOSITE</span>
-                  </div>
-                  <div class="story-lineage__card">
-                    <span class="story-lineage__year">2022</span>
-                    <strong class="story-lineage__name">RODIN FZERO</strong>
-                    <span class="story-lineage__spec">1,000+ HP · TWIN-TURBO V10 · ZERO-RESTRICTIONS</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="story-band">
-            <div class="story-band__cols story-band__cols--prose">
-              <p class="story-p js-story-reveal">
-                First, in 2016, we took a Lotus T125 and perfected it into a 675-horsepower track weapon that gives purists a true Formula 1-level experience without the crushing complexity of a Grand Prix pit crew. That project taught us how to seamlessly blend carbon-composite chassis dynamics with high-revving Cosworth power, building the perfect foundation for our next chapter.
-              </p>
-              <div class="story-band__text">
-                <p class="story-p story-p--accent js-story-reveal">
-                  We named it the FZED.
-                </p>
-                <p class="story-p js-story-reveal">
-                  Then, we picked up a pen and started sketching our next idea. We took every lesson from the FZED and poured them into the RODIN FZERO, presented in 2022 as a zero-restrictions hypercar built entirely in-house and featuring our own twin-turbo V10 engine, producing over 1,000 horsepower and generating staggering aerodynamic downforce.
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              class="story-tile story-tile--panoramic story-photo-trigger js-story-reveal"
-              data-story-trigger
-              data-src="assets/images/story/05-not-our-first-try/fzed-profile.png"
-              data-alt="RODIN FZED carbon-composite single-seater side profile in New Zealand"
-              aria-label="Expand photo: RODIN FZED carbon-composite single-seater side profile in New Zealand"
-            >
-              <img
-                src="assets/images/story/05-not-our-first-try/fzed-profile.png"
-                alt="RODIN FZED carbon-composite single-seater side profile in New Zealand"
-                loading="lazy"
-                decoding="async"
-              />
-              <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
-            </button>
-
-            <div class="story-asymmetric js-story-reveal">
-              <button
-                type="button"
-                class="story-tile story-tile--engine story-photo-trigger"
-                data-story-trigger
-                data-src="assets/images/story/05-not-our-first-try/rc-ten-engine.jpg"
-                data-alt="RODIN RC.TEN twin-turbo V10 engine built in-house"
-                aria-label="Expand photo: RODIN RC.TEN twin-turbo V10 engine built in-house"
-              >
-                <img src="assets/images/story/05-not-our-first-try/rc-ten-engine.jpg" alt="RODIN RC.TEN twin-turbo V10 engine built in-house" loading="lazy" decoding="async" />
-                <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
-              </button>
-
-              <div class="story-asymmetric__quad">
-                <button
-                  type="button"
-                  class="story-tile story-photo-trigger"
-                  data-story-trigger
-                  data-src="assets/images/story/05-not-our-first-try/fzero-hypercar.jpg"
-                  data-alt="RODIN FZERO zero-restrictions V10 hypercar"
-                  aria-label="Expand photo: RODIN FZERO zero-restrictions V10 hypercar"
-                >
-                  <img src="assets/images/story/05-not-our-first-try/fzero-hypercar.jpg" alt="RODIN FZERO zero-restrictions V10 hypercar" loading="lazy" decoding="async" />
-                  <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
-                </button>
-                <button
-                  type="button"
-                  class="story-tile story-photo-trigger"
-                  data-story-trigger
-                  data-src="assets/images/story/05-not-our-first-try/fzed-fzero-engineers.jpg"
-                  data-alt="RODIN engineers working on FZED and FZERO chassis"
-                  aria-label="Expand photo: RODIN engineers working on FZED and FZERO chassis"
-                >
-                  <img src="assets/images/story/05-not-our-first-try/fzed-fzero-engineers.jpg" alt="RODIN engineers working on FZED and FZERO chassis" loading="lazy" decoding="async" />
-                  <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
-                </button>
-                <button
-                  type="button"
-                  class="story-tile story-photo-trigger"
-                  data-story-trigger
-                  data-src="assets/images/story/05-not-our-first-try/fzed-track-04.jpg"
-                  data-alt="RODIN FZED in motion on track"
-                  aria-label="Expand photo: RODIN FZED in motion on track"
-                >
-                  <img src="assets/images/story/05-not-our-first-try/fzed-track-04.jpg" alt="RODIN FZED in motion on track" loading="lazy" decoding="async" />
-                  <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
-                </button>
-                <button
-                  type="button"
-                  class="story-tile story-photo-trigger"
-                  data-story-trigger
-                  data-src="assets/images/story/05-not-our-first-try/fzed-static-13.jpg"
-                  data-alt="RODIN FZED carbon bodywork static detail"
-                  aria-label="Expand photo: RODIN FZED carbon bodywork static detail"
-                >
-                  <img src="assets/images/story/05-not-our-first-try/fzed-static-13.jpg" alt="RODIN FZED carbon bodywork static detail" loading="lazy" decoding="async" />
-                  <span class="story-photo-badge" aria-hidden="true">EXPAND +</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </article>
       </section>
 
       <!-- Final Convergence Block -->

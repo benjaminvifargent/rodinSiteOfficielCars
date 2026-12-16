@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html class="dark" lang="fr">
+<html class="dark" lang="en">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>RODIN — Administration Presse &amp; Média</title>
+    <title>RODIN — Administration</title>
     <link rel="stylesheet" href="css/fonts.css" />
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
@@ -52,7 +52,7 @@
             <img src="assets/svg/rodin-logo-champagne.svg" alt="RODIN" class="h-5 w-auto" />
           </a>
           <span class="font-mono text-[11px] tracking-[0.2em] text-primary uppercase border-l border-titanium-slate pl-3 truncate">
-            Administration Presse &amp; Média
+            Administration
           </span>
         </div>
 
@@ -60,7 +60,7 @@
           <span
             id="mail-status-pill"
             class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-titanium-slate bg-surface-container font-mono text-[10px] tracking-[0.12em] uppercase text-muted-silver"
-            title="Statut de la passerelle SMTP"
+            title="SMTP Gateway Status"
           >
             SMTP…
           </span>
@@ -71,17 +71,17 @@
             class="inline-flex items-center gap-1.5 px-3 py-2 border border-primary/60 text-primary-light hover:bg-primary hover:text-black font-mono text-[11px] tracking-[0.14em] uppercase transition-colors"
           >
             <span class="material-symbols-outlined text-[16px]">visibility</span>
-            <span class="hidden sm:inline">Aperçu portail presse</span>
+            <span class="hidden sm:inline">Media Portal Preview</span>
           </a>
 
           <button
             type="button"
             id="btn-open-password"
             class="inline-flex items-center gap-1.5 px-3 py-2 border border-titanium-slate text-muted-silver hover:text-white hover:border-white/40 font-mono text-[11px] tracking-[0.12em] uppercase transition-colors"
-            title="Changer le mot de passe"
+            title="Change password"
           >
             <span class="material-symbols-outlined text-[16px]">key</span>
-            <span class="hidden md:inline">Mot de passe</span>
+            <span class="hidden md:inline">Password</span>
           </button>
 
           <button
@@ -90,7 +90,7 @@
             class="inline-flex items-center gap-1.5 px-3 py-2 bg-surface-high hover:bg-red-900/60 text-muted-silver hover:text-white font-mono text-[11px] tracking-[0.12em] uppercase transition-colors"
           >
             <span class="material-symbols-outlined text-[16px]">logout</span>
-            <span class="hidden md:inline">Déconnexion</span>
+            <span class="hidden md:inline">Sign Out</span>
           </button>
         </div>
       </div>
@@ -109,7 +109,7 @@
             class="w-full flex items-center justify-between gap-2 text-left group"
           >
             <span class="font-mono text-[11px] tracking-[0.18em] uppercase text-primary group-hover:text-primary-light transition-colors">
-              Modèles de véhicules
+              Vehicle Models
             </span>
             <span class="flex items-center gap-2">
               <span id="models-count-badge" class="font-mono text-[11px] text-muted-silver">0</span>
@@ -124,7 +124,7 @@
               class="w-full inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-primary hover:bg-primary-light text-black font-mono text-[10px] font-semibold tracking-[0.14em] uppercase transition-colors"
             >
               <span class="material-symbols-outlined text-[14px]">add</span>
-              Nouveau modèle
+              New Model
             </button>
             <div id="sidebar-models-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
           </div>
@@ -133,7 +133,7 @@
         <!-- Press Keys Navigation -->
         <div class="bg-surface-container border border-titanium-slate p-4">
           <h2 class="font-mono text-[11px] tracking-[0.18em] uppercase text-primary mb-3">
-            Accès Journalistes
+            Press Access
           </h2>
           <button
             type="button"
@@ -142,7 +142,7 @@
           >
             <span class="flex items-center gap-2 text-sm text-white">
               <span class="material-symbols-outlined text-[18px] text-primary">vpn_key</span>
-              Clés d’accréditation
+              Accreditation Keys
             </span>
             <span id="keys-count-badge" class="font-mono text-[11px] text-muted-silver">0</span>
           </button>
@@ -160,7 +160,7 @@
           >
             <span class="flex items-center gap-2 text-sm text-white">
               <span class="material-symbols-outlined text-[18px] text-primary">inbox</span>
-              Formulaires reçus
+              Received Submissions
             </span>
             <span id="submissions-count-badge" class="font-mono text-[11px] text-primary-light">0</span>
           </button>
@@ -171,7 +171,7 @@
           >
             <span class="flex items-center gap-2 text-sm text-white">
               <span class="material-symbols-outlined text-[18px] text-primary">newspaper</span>
-              Éditeur Newsletter
+              Newsletter Editor
             </span>
             <span id="newsletters-count-badge" class="font-mono text-[11px] text-muted-silver">0</span>
           </button>
@@ -182,9 +182,20 @@
           >
             <span class="flex items-center gap-2 text-sm text-white">
               <span class="material-symbols-outlined text-[18px] text-primary">group</span>
-              Abonnés Newsletter
+              Newsletter Subscribers
             </span>
             <span id="subscribers-count-badge" class="font-mono text-[11px] text-muted-silver">0</span>
+          </button>
+          <button
+            type="button"
+            id="btn-nav-careers"
+            class="w-full flex items-center justify-between px-3 py-2.5 border border-titanium-slate bg-carbon-dark hover:border-primary/60 text-left transition-colors"
+          >
+            <span class="flex items-center gap-2 text-sm text-white">
+              <span class="material-symbols-outlined text-[18px] text-primary">work</span>
+              Jobs &amp; Internships
+            </span>
+            <span id="careers-count-badge" class="font-mono text-[11px] text-muted-silver">0</span>
           </button>
         </div>
       </aside>
@@ -217,7 +228,7 @@
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 border border-titanium-slate hover:border-primary text-xs font-mono uppercase tracking-[0.14em] text-primary-light transition-colors"
               >
                 <span class="material-symbols-outlined text-[15px]">open_in_new</span>
-                Voir la fiche
+                View Page
               </a>
               <button
                 type="button"
@@ -225,7 +236,7 @@
                 class="inline-flex items-center gap-1 px-3 py-2 border border-red-900/60 text-red-400 hover:bg-red-950/60 text-xs font-mono uppercase tracking-[0.14em] transition-colors"
               >
                 <span class="material-symbols-outlined text-[15px]">delete</span>
-                Supprimer
+                Delete
               </button>
             </div>
           </div>
@@ -233,16 +244,16 @@
           <!-- Section Tabs -->
           <div class="flex flex-wrap gap-2 border-b border-titanium-slate pb-3" role="tablist">
             <button type="button" data-tab="info" class="admin-tab px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] border transition-colors">
-              Infos &amp; Dossier PDF
+              Info &amp; Press Kit PDF
             </button>
             <button type="button" data-tab="photos" class="admin-tab px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] border transition-colors">
-              Photos HD (<span id="tab-count-photos">0</span>)
+              HD Photos (<span id="tab-count-photos">0</span>)
             </button>
             <button type="button" data-tab="videos" class="admin-tab px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] border transition-colors">
-              Vidéos 4K (<span id="tab-count-videos">0</span>)
+              Videos (<span id="tab-count-videos">0</span>)
             </button>
             <button type="button" data-tab="telemetry" class="admin-tab px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] border transition-colors">
-              Télémétrie (<span id="tab-count-telemetry">0</span>)
+              Telemetry (<span id="tab-count-telemetry">0</span>)
             </button>
           </div>
 
@@ -251,50 +262,50 @@
             <form id="form-model-info" class="bg-surface-container border border-titanium-slate p-6 space-y-6">
               <div class="flex items-center justify-between border-b border-titanium-slate pb-4">
                 <h3 class="font-mono text-xs tracking-[0.18em] uppercase text-primary">
-                  Informations générales du modèle
+                  General Model Information
                 </h3>
                 <button type="submit" class="px-5 py-2.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold tracking-[0.16em] uppercase transition-colors">
-                  Enregistrer
+                  Save
                 </button>
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                  <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Nom affiché (Carte modèle)</label>
+                  <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Display Name (Model Card)</label>
                   <input id="field-name" type="text" required class="w-full bg-carbon-dark border border-titanium-slate px-3.5 py-2.5 text-sm text-white focus:border-primary focus:ring-0" />
                 </div>
                 <div>
-                  <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Catégorie</label>
+                  <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Category</label>
                   <select id="field-category" class="w-full bg-carbon-dark border border-titanium-slate px-3.5 py-2.5 text-sm text-white focus:border-primary focus:ring-0">
-                    <option value="route">Route (Road)</option>
-                    <option value="piste">Piste (Track)</option>
+                    <option value="route">Road</option>
+                    <option value="piste">Track</option>
                   </select>
                 </div>
                 <div class="md:col-span-2">
-                  <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Description courte (Carte modèle)</label>
+                  <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Short Description (Model Card)</label>
                   <input id="field-subtitle" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3.5 py-2.5 text-sm text-white focus:border-primary focus:ring-0" />
                 </div>
                 <div class="md:col-span-2">
-                  <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Ligne de statistiques (ex: 24 HD Photos • 4 4K Videos • PDF Press Kit)</label>
+                  <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Summary Stats Line (e.g. 24 HD Photos • 4 4K Videos • PDF Press Kit)</label>
                   <input id="field-summaryStats" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3.5 py-2.5 text-sm text-white focus:border-primary focus:ring-0" />
                 </div>
                 <div>
-                  <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Badge Médiathèque</label>
+                  <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Media Library Badge</label>
                   <input id="field-badge" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3.5 py-2.5 text-sm text-white focus:border-primary focus:ring-0" />
                 </div>
                 <div>
-                  <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Titre Médiathèque</label>
+                  <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Media Library Title</label>
                   <input id="field-heading" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3.5 py-2.5 text-sm text-white focus:border-primary focus:ring-0" />
                 </div>
                 <div class="md:col-span-2">
-                  <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Image de couverture (Carte modèle)</label>
+                  <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Cover Image (Model Card)</label>
                   <div class="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
                     <img id="preview-cover" src="" alt="" class="w-32 h-20 object-cover bg-black border border-titanium-slate flex-shrink-0" />
                     <div class="flex-1 w-full space-y-2">
                       <input id="field-coverImage" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3.5 py-2 text-sm text-white focus:border-primary focus:ring-0" />
                       <label class="inline-flex items-center gap-2 px-3 py-1.5 bg-surface-high hover:bg-primary hover:text-black text-xs font-mono uppercase tracking-[0.12em] cursor-pointer transition-colors">
                         <span class="material-symbols-outlined text-[15px]">upload</span>
-                        Importer une image (WebP auto)
+                        Upload Image (Auto WebP)
                         <input id="upload-cover" type="file" accept="image/*" class="hidden" />
                       </label>
                     </div>
@@ -305,7 +316,7 @@
               <!-- Press Kit PDF Section -->
               <div class="border-t border-titanium-slate pt-6 space-y-5">
                 <h3 class="font-mono text-xs tracking-[0.18em] uppercase text-primary">
-                  Dossier de presse officiel (PDF)
+                  Official Press Kit (PDF)
                 </h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div>
@@ -313,11 +324,11 @@
                     <input id="field-kit-tag" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3.5 py-2.5 text-sm text-white focus:border-primary focus:ring-0" />
                   </div>
                   <div>
-                    <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Métadonnées (ex: 84 PAGES • FR / EN • 28 MB)</label>
+                    <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Metadata (e.g. 84 PAGES • EN • 28 MB)</label>
                     <input id="field-kit-meta" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3.5 py-2.5 text-sm text-white focus:border-primary focus:ring-0" />
                   </div>
                   <div class="md:col-span-2">
-                    <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Titre du dossier</label>
+                    <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Press Kit Title</label>
                     <input id="field-kit-title" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3.5 py-2.5 text-sm text-white focus:border-primary focus:ring-0" />
                   </div>
                   <div class="md:col-span-2">
@@ -325,20 +336,20 @@
                     <textarea id="field-kit-desc" rows="3" class="w-full bg-carbon-dark border border-titanium-slate px-3.5 py-2.5 text-sm text-white focus:border-primary focus:ring-0"></textarea>
                   </div>
                   <div>
-                    <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Nom du fichier téléchargé</label>
+                    <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Download Filename</label>
                     <input id="field-kit-filename" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3.5 py-2.5 text-sm text-white focus:border-primary focus:ring-0" />
                   </div>
                   <div>
-                    <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Poids affiché</label>
+                    <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Displayed Size</label>
                     <input id="field-kit-weight" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3.5 py-2.5 text-sm text-white focus:border-primary focus:ring-0" />
                   </div>
                   <div class="md:col-span-2">
-                    <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">Fichier PDF (URL ou Upload)</label>
+                    <label class="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted-silver mb-1.5">PDF File (URL or Upload)</label>
                     <div class="flex flex-col sm:flex-row gap-3">
                       <input id="field-kit-fileUrl" type="text" placeholder="uploads/files/..." class="flex-1 bg-carbon-dark border border-titanium-slate px-3.5 py-2 text-sm text-white focus:border-primary focus:ring-0" />
                       <label class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-surface-high hover:bg-primary hover:text-black text-xs font-mono uppercase tracking-[0.12em] cursor-pointer transition-colors whitespace-nowrap">
                         <span class="material-symbols-outlined text-[15px]">upload_file</span>
-                        Importer PDF
+                        Upload PDF
                         <input id="upload-kit-pdf" type="file" accept=".pdf,application/pdf" class="hidden" />
                       </label>
                     </div>
@@ -352,11 +363,11 @@
           <div id="panel-photos" class="admin-panel hidden space-y-4">
             <div class="flex items-center justify-between">
               <p class="text-sm text-muted-silver">
-                Chaque photo importée génère automatiquement un aperçu WebP optimisé tout en conservant le fichier HD original pour le téléchargement presse.
+                Each uploaded photo automatically generates an optimised WebP preview while preserving the original HD file for press download.
               </p>
               <button type="button" id="btn-add-photo" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase tracking-[0.14em] transition-colors flex-shrink-0">
                 <span class="material-symbols-outlined text-[16px]">add_photo_alternate</span>
-                Ajouter une photo
+                Add Photo
               </button>
             </div>
             <div id="list-photos" class="space-y-3"></div>
@@ -366,11 +377,11 @@
           <div id="panel-videos" class="admin-panel hidden space-y-4">
             <div class="flex items-center justify-between">
               <p class="text-sm text-muted-silver">
-                Importez un fichier MP4/MOV directement sur le serveur ou renseignez une URL externe (CDN/S3/Vimeo) pour les rushes 4K très lourds.
+                Upload an MP4/MOV file directly to the server or provide an external URL (CDN/S3/Vimeo) for heavy 4K rushes.
               </p>
               <button type="button" id="btn-add-video" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase tracking-[0.14em] transition-colors flex-shrink-0">
                 <span class="material-symbols-outlined text-[16px]">video_call</span>
-                Ajouter une vidéo
+                Add Video
               </button>
             </div>
             <div id="list-videos" class="space-y-3"></div>
@@ -380,11 +391,11 @@
           <div id="panel-telemetry" class="admin-panel hidden space-y-4">
             <div class="flex items-center justify-between">
               <p class="text-sm text-muted-silver">
-                Fiches techniques, rapports soufflerie et données télémétrie téléchargeables (PDF / CSV).
+                Technical spec sheets, wind tunnel reports, and downloadable telemetry data (PDF / CSV).
               </p>
               <button type="button" id="btn-add-telemetry" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase tracking-[0.14em] transition-colors flex-shrink-0">
                 <span class="material-symbols-outlined text-[16px]">post_add</span>
-                Ajouter une fiche
+                Add Sheet
               </button>
             </div>
             <div id="list-telemetry" class="space-y-3"></div>
@@ -395,31 +406,31 @@
         <section id="view-keys" class="hidden space-y-6">
           <div class="bg-surface-container border border-titanium-slate p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 class="font-serif text-2xl sm:text-3xl text-white">Clés d’accréditation presse</h1>
+              <h1 class="font-serif text-2xl sm:text-3xl text-white">Press Accreditation Keys</h1>
               <p class="text-sm text-muted-silver mt-1">
-                Gérez les codes d’accès utilisés par les journalistes sur <code class="text-primary-light">log-press.html</code>.
+                Manage access codes used by journalists.
               </p>
             </div>
           </div>
 
           <form id="form-add-key" class="bg-surface-container border border-titanium-slate p-5 flex flex-col sm:flex-row gap-3">
-            <input id="key-code-input" type="text" required placeholder="Code (ex: RODIN-GENEVA-2026)" class="sm:w-64 bg-carbon-dark border border-titanium-slate px-3.5 py-2.5 text-sm text-white uppercase focus:border-primary focus:ring-0" />
-            <input id="key-label-input" type="text" required placeholder="Libellé (ex: Salon de Genève 2026)" class="flex-1 bg-carbon-dark border border-titanium-slate px-3.5 py-2.5 text-sm text-white focus:border-primary focus:ring-0" />
+            <input id="key-code-input" type="text" required placeholder="Code (e.g. RODIN-GENEVA-2026)" class="sm:w-64 bg-carbon-dark border border-titanium-slate px-3.5 py-2.5 text-sm text-white uppercase focus:border-primary focus:ring-0" />
+            <input id="key-label-input" type="text" required placeholder="Label (e.g. Geneva Motor Show 2026)" class="flex-1 bg-carbon-dark border border-titanium-slate px-3.5 py-2.5 text-sm text-white focus:border-primary focus:ring-0" />
             <button type="submit" class="px-5 py-2.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase tracking-[0.14em] transition-colors">
-              Créer la clé
+              Create Key
             </button>
           </form>
 
           <div id="list-keys" class="space-y-2.5"></div>
         </section>
 
-        <!-- Submissions View (Site, Média & Carrières) -->
+        <!-- Submissions View (Site, Media & Careers) -->
         <section id="view-submissions" class="hidden space-y-6">
           <div class="bg-surface-container border border-titanium-slate p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 class="font-serif text-2xl sm:text-3xl text-white">Formulaires reçus — Site, Média &amp; Carrières</h1>
+              <h1 class="font-serif text-2xl sm:text-3xl text-white">Received Submissions — Site, Media &amp; Careers</h1>
               <p class="text-sm text-muted-silver mt-1">
-                Retrouvez toutes les demandes soumises sur le site et le portail presse, ainsi que les emails Stitch envoyés aux clients et aux équipes internes.
+                Review all enquiries submitted on the website and media portal, along with Stitch emails sent to clients and internal teams.
               </p>
             </div>
             <a
@@ -433,20 +444,20 @@
 
           <div class="bg-surface-container border border-titanium-slate p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
             <div class="flex flex-wrap gap-2" id="sub-channel-filters">
-              <button type="button" data-channel="all" class="sub-channel-btn px-3 py-1.5 border border-primary bg-surface-high text-primary-light font-mono text-[11px] uppercase tracking-wider">Tous</button>
+              <button type="button" data-channel="all" class="sub-channel-btn px-3 py-1.5 border border-primary bg-surface-high text-primary-light font-mono text-[11px] uppercase tracking-wider">All</button>
               <button type="button" data-channel="site" class="sub-channel-btn px-3 py-1.5 border border-titanium-slate bg-carbon-dark text-muted-silver font-mono text-[11px] uppercase tracking-wider">Site</button>
-              <button type="button" data-channel="media" class="sub-channel-btn px-3 py-1.5 border border-titanium-slate bg-carbon-dark text-muted-silver font-mono text-[11px] uppercase tracking-wider">Média</button>
-              <button type="button" data-channel="careers" class="sub-channel-btn px-3 py-1.5 border border-titanium-slate bg-carbon-dark text-muted-silver font-mono text-[11px] uppercase tracking-wider">Carrières</button>
+              <button type="button" data-channel="media" class="sub-channel-btn px-3 py-1.5 border border-titanium-slate bg-carbon-dark text-muted-silver font-mono text-[11px] uppercase tracking-wider">Media</button>
+              <button type="button" data-channel="careers" class="sub-channel-btn px-3 py-1.5 border border-titanium-slate bg-carbon-dark text-muted-silver font-mono text-[11px] uppercase tracking-wider">Careers</button>
             </div>
             <div class="flex flex-col sm:flex-row gap-2">
               <select id="sub-status-filter" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-xs text-white focus:border-primary focus:ring-0">
-                <option value="all">Tous les statuts</option>
-                <option value="new">Nouveau</option>
-                <option value="in_progress">En cours</option>
-                <option value="handled">Traité</option>
-                <option value="archived">Archivé</option>
+                <option value="all">All Statuses</option>
+                <option value="new">New</option>
+                <option value="in_progress">In Progress</option>
+                <option value="handled">Handled</option>
+                <option value="archived">Archived</option>
               </select>
-              <input id="sub-search-input" type="search" placeholder="Rechercher nom, email, réf..." class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-xs text-white focus:border-primary focus:ring-0 sm:w-64" />
+              <input id="sub-search-input" type="search" placeholder="Search name, email, ref..." class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-xs text-white focus:border-primary focus:ring-0 sm:w-64" />
             </div>
           </div>
 
@@ -457,21 +468,21 @@
         <section id="view-newsletters" class="hidden space-y-6">
           <div class="bg-surface-container border border-titanium-slate p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 class="font-serif text-2xl sm:text-3xl text-white">Éditeur de Newsletter — Modèle Stitch</h1>
+              <h1 class="font-serif text-2xl sm:text-3xl text-white">Newsletter Editor — Stitch Template</h1>
               <p class="text-sm text-muted-silver mt-1">
-                Éditez votre édition <code class="text-primary-light">RODIN Chronicles</code>, prévisualisez en direct et diffusez aux abonnés actifs.
+                Edit your <code class="text-primary-light">RODIN Chronicles</code> edition, preview live, and broadcast to active subscribers.
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="btn-nl-new" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase tracking-[0.12em] transition-colors">
                 <span class="material-symbols-outlined text-[16px]">add</span>
-                Nouvelle édition
+                New Edition
               </button>
               <button type="button" id="btn-nl-duplicate" class="inline-flex items-center gap-1.5 px-3.5 py-2 border border-titanium-slate hover:border-primary text-xs font-mono uppercase tracking-[0.12em]">
-                Dupliquer
+                Duplicate
               </button>
               <button type="button" id="btn-nl-delete" class="inline-flex items-center gap-1 px-3 py-2 border border-red-900/60 text-red-400 hover:bg-red-950/60 text-xs font-mono uppercase tracking-[0.12em]">
-                Supprimer
+                Delete
               </button>
             </div>
           </div>
@@ -484,14 +495,14 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="btn-nl-save" class="px-4 py-2 border border-primary text-primary-light hover:bg-primary hover:text-black font-mono text-xs font-semibold uppercase tracking-[0.12em] transition-colors">
-                Enregistrer
+                Save
               </button>
               <button type="button" id="btn-nl-test" class="px-4 py-2 border border-titanium-slate hover:border-white/50 text-white font-mono text-xs uppercase tracking-[0.12em] transition-colors">
-                Envoyer un test
+                Send Test
               </button>
               <button type="button" id="btn-nl-send" class="inline-flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase tracking-[0.12em] transition-colors">
                 <span class="material-symbols-outlined text-[15px]">send</span>
-                Diffuser (<span id="nl-active-sub-count">0</span>)
+                Broadcast (<span id="nl-active-sub-count">0</span>)
               </button>
             </div>
           </div>
@@ -501,18 +512,18 @@
             <form id="form-newsletter-editor" class="space-y-4">
               <!-- Meta -->
               <div class="bg-surface-container border border-titanium-slate p-5 space-y-4">
-                <h3 class="font-mono text-xs uppercase tracking-[0.18em] text-primary">1. Paramètres de campagne</h3>
+                <h3 class="font-mono text-xs uppercase tracking-[0.18em] text-primary">1. Campaign Settings</h3>
                 <div>
-                  <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Objet de l'email</label>
+                  <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Email Subject</label>
                   <input id="nl-subject" type="text" required class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Libellé édition (Preheader)</label>
+                    <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Edition Label (Preheader)</label>
                     <input id="nl-editionLabel" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
                   </div>
                   <div>
-                    <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Sous-titre marque</label>
+                    <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Brand Descriptor</label>
                     <input id="nl-brandDescriptor" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
                   </div>
                 </div>
@@ -524,7 +535,7 @@
                   <h3 class="font-mono text-xs uppercase tracking-[0.18em] text-primary">2. Hero Story</h3>
                   <label class="inline-flex items-center gap-2 text-xs text-muted-silver cursor-pointer">
                     <input id="nl-hero-enabled" type="checkbox" class="bg-carbon-dark border-titanium-slate text-primary focus:ring-0" />
-                    Afficher
+                    Show
                   </label>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -533,12 +544,12 @@
                     <input id="nl-hero-badge" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
                   </div>
                   <div>
-                    <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Titre</label>
+                    <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Title</label>
                     <input id="nl-hero-title" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
                   </div>
                 </div>
                 <div>
-                  <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Image Hero (URL ou upload)</label>
+                  <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Hero Image (URL or upload)</label>
                   <div class="flex gap-2">
                     <input id="nl-hero-image" type="text" class="flex-1 bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
                     <label class="px-3 py-2 bg-surface-high hover:bg-primary hover:text-black font-mono text-[11px] uppercase cursor-pointer whitespace-nowrap">
@@ -548,16 +559,16 @@
                   </div>
                 </div>
                 <div>
-                  <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Texte</label>
+                  <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Body Text</label>
                   <textarea id="nl-hero-body" rows="3" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white"></textarea>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Libellé CTA</label>
+                    <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">CTA Label</label>
                     <input id="nl-hero-ctaLabel" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
                   </div>
                   <div>
-                    <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Lien CTA</label>
+                    <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">CTA URL</label>
                     <input id="nl-hero-ctaUrl" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
                   </div>
                 </div>
@@ -566,31 +577,31 @@
               <!-- Duality Block -->
               <div class="bg-surface-container border border-titanium-slate p-5 space-y-3">
                 <div class="flex items-center justify-between">
-                  <h3 class="font-mono text-xs uppercase tracking-[0.18em] text-primary">3. Dualité Road vs Track</h3>
+                  <h3 class="font-mono text-xs uppercase tracking-[0.18em] text-primary">3. Road vs Track Duality</h3>
                   <label class="inline-flex items-center gap-2 text-xs text-muted-silver cursor-pointer">
                     <input id="nl-duality-enabled" type="checkbox" class="bg-carbon-dark border-titanium-slate text-primary focus:ring-0" />
-                    Afficher
+                    Show
                   </label>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Surtitre</label>
+                    <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Eyebrow</label>
                     <input id="nl-duality-eyebrow" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
                   </div>
                   <div>
-                    <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Titre section</label>
+                    <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Section Title</label>
                     <input id="nl-duality-title" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
                   </div>
                 </div>
                 <div class="border-t border-titanium-slate pt-3 space-y-2">
-                  <p class="font-mono text-[10px] uppercase text-primary-light">Carte Road</p>
+                  <p class="font-mono text-[10px] uppercase text-primary-light">Road Card</p>
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input id="nl-road-title" type="text" placeholder="Titre" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
-                    <input id="nl-road-accent" type="text" placeholder="Accent doré" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
-                    <input id="nl-road-subtitle" type="text" placeholder="Sous-titre" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
+                    <input id="nl-road-title" type="text" placeholder="Title" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
+                    <input id="nl-road-accent" type="text" placeholder="Gold Accent" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
+                    <input id="nl-road-subtitle" type="text" placeholder="Subtitle" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
                   </div>
                   <div class="flex gap-2">
-                    <input id="nl-road-image" type="text" placeholder="Image Road" class="flex-1 bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
+                    <input id="nl-road-image" type="text" placeholder="Road Image" class="flex-1 bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
                     <label class="px-3 py-1.5 bg-surface-high hover:bg-primary hover:text-black font-mono text-[11px] uppercase cursor-pointer">
                       Upload
                       <input type="file" accept="image/*" class="hidden js-nl-upload" data-target="nl-road-image" />
@@ -603,14 +614,14 @@
                   </div>
                 </div>
                 <div class="border-t border-titanium-slate pt-3 space-y-2">
-                  <p class="font-mono text-[10px] uppercase text-primary-light">Carte Track</p>
+                  <p class="font-mono text-[10px] uppercase text-primary-light">Track Card</p>
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input id="nl-track-title" type="text" placeholder="Titre" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
-                    <input id="nl-track-accent" type="text" placeholder="Accent doré" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
-                    <input id="nl-track-subtitle" type="text" placeholder="Sous-titre" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
+                    <input id="nl-track-title" type="text" placeholder="Title" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
+                    <input id="nl-track-accent" type="text" placeholder="Gold Accent" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
+                    <input id="nl-track-subtitle" type="text" placeholder="Subtitle" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
                   </div>
                   <div class="flex gap-2">
-                    <input id="nl-track-image" type="text" placeholder="Image Track" class="flex-1 bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
+                    <input id="nl-track-image" type="text" placeholder="Track Image" class="flex-1 bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
                     <label class="px-3 py-1.5 bg-surface-high hover:bg-primary hover:text-black font-mono text-[11px] uppercase cursor-pointer">
                       Upload
                       <input type="file" accept="image/*" class="hidden js-nl-upload" data-target="nl-track-image" />
@@ -631,58 +642,58 @@
               <!-- Craft Block -->
               <div class="bg-surface-container border border-titanium-slate p-5 space-y-3">
                 <div class="flex items-center justify-between">
-                  <h3 class="font-mono text-xs uppercase tracking-[0.18em] text-primary">4. Savoir-Faire &amp; Métallurgie</h3>
+                  <h3 class="font-mono text-xs uppercase tracking-[0.18em] text-primary">4. Craft &amp; Metallurgy</h3>
                   <label class="inline-flex items-center gap-2 text-xs text-muted-silver cursor-pointer">
                     <input id="nl-craft-enabled" type="checkbox" class="bg-carbon-dark border-titanium-slate text-primary focus:ring-0" />
-                    Afficher
+                    Show
                   </label>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input id="nl-craft-eyebrow" type="text" placeholder="Surtitre" class="bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
-                  <input id="nl-craft-title" type="text" placeholder="Titre" class="bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+                  <input id="nl-craft-eyebrow" type="text" placeholder="Eyebrow" class="bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+                  <input id="nl-craft-title" type="text" placeholder="Title" class="bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
                 </div>
                 <div class="flex gap-2">
-                  <input id="nl-craft-image" type="text" placeholder="Image Craft" class="flex-1 bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+                  <input id="nl-craft-image" type="text" placeholder="Craft Image" class="flex-1 bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
                   <label class="px-3 py-2 bg-surface-high hover:bg-primary hover:text-black font-mono text-[11px] uppercase cursor-pointer">
                     Upload
                     <input type="file" accept="image/*" class="hidden js-nl-upload" data-target="nl-craft-image" />
                   </label>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                  <input id="nl-craft-captionLeft" type="text" placeholder="Légende gauche" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-xs text-white" />
-                  <input id="nl-craft-captionRight" type="text" placeholder="Légende droite" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-xs text-white" />
+                  <input id="nl-craft-captionLeft" type="text" placeholder="Left Caption" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-xs text-white" />
+                  <input id="nl-craft-captionRight" type="text" placeholder="Right Caption" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-xs text-white" />
                 </div>
                 <textarea id="nl-craft-body1" rows="2" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white"></textarea>
                 <textarea id="nl-craft-body2" rows="2" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white"></textarea>
                 <div class="grid grid-cols-2 gap-2">
-                  <input id="nl-craft-ctaLabel" type="text" placeholder="Lien texte" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
-                  <input id="nl-craft-ctaUrl" type="text" placeholder="Lien URL" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
+                  <input id="nl-craft-ctaLabel" type="text" placeholder="Link Label" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
+                  <input id="nl-craft-ctaUrl" type="text" placeholder="Link URL" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
                 </div>
               </div>
 
               <!-- Invitation & Footer Block -->
               <div class="bg-surface-container border border-titanium-slate p-5 space-y-3">
                 <div class="flex items-center justify-between">
-                  <h3 class="font-mono text-xs uppercase tracking-[0.18em] text-primary">5. Invitation Privée &amp; Pied de page</h3>
+                  <h3 class="font-mono text-xs uppercase tracking-[0.18em] text-primary">5. Private Invitation &amp; Footer</h3>
                   <label class="inline-flex items-center gap-2 text-xs text-muted-silver cursor-pointer">
                     <input id="nl-invitation-enabled" type="checkbox" class="bg-carbon-dark border-titanium-slate text-primary focus:ring-0" />
-                    Afficher l'invitation
+                    Show Invitation
                   </label>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input id="nl-inv-badge" type="text" placeholder="Badge invitation" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
-                  <input id="nl-inv-title" type="text" placeholder="Titre invitation" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
+                  <input id="nl-inv-badge" type="text" placeholder="Invitation Badge" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
+                  <input id="nl-inv-title" type="text" placeholder="Invitation Title" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
                   <input id="nl-inv-dates" type="text" placeholder="Dates" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
-                  <input id="nl-inv-location" type="text" placeholder="Lieu" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
+                  <input id="nl-inv-location" type="text" placeholder="Location" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
                 </div>
                 <textarea id="nl-inv-body" rows="2" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white"></textarea>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <input id="nl-inv-ctaLabel" type="text" placeholder="Bouton CTA" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
-                  <input id="nl-inv-ctaUrl" type="text" placeholder="URL CTA" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
-                  <input id="nl-inv-note" type="text" placeholder="Mention places" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
+                  <input id="nl-inv-ctaLabel" type="text" placeholder="CTA Button" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
+                  <input id="nl-inv-ctaUrl" type="text" placeholder="CTA URL" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
+                  <input id="nl-inv-note" type="text" placeholder="Availability Note" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-sm text-white" />
                 </div>
                 <div class="pt-2">
-                  <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Mention légale pied de page</label>
+                  <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Footer Legal Note</label>
                   <textarea id="nl-footerNote" rows="2" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-xs text-white"></textarea>
                 </div>
               </div>
@@ -691,14 +702,14 @@
             <!-- Right: Live Preview Iframe -->
             <div class="bg-surface-container border border-titanium-slate sticky top-20 flex flex-col">
               <div class="px-4 py-3 border-b border-titanium-slate flex items-center justify-between gap-2">
-                <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-primary">Aperçu temps réel (Modèle Stitch)</span>
+                <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-primary">Live Preview (Stitch Template)</span>
                 <div class="flex items-center gap-1.5">
                   <button type="button" data-nl-viewport="desktop" class="nl-vp-btn px-2.5 py-1 border border-primary text-primary-light font-mono text-[10px] uppercase">Desktop</button>
                   <button type="button" data-nl-viewport="mobile" class="nl-vp-btn px-2.5 py-1 border border-titanium-slate text-muted-silver font-mono text-[10px] uppercase">Mobile</button>
                 </div>
               </div>
               <div class="p-3 bg-black flex justify-center overflow-x-auto">
-                <iframe id="nl-preview-frame" title="Aperçu Newsletter RODIN" class="w-full h-[78vh] bg-[#040404] border border-titanium-slate transition-all"></iframe>
+                <iframe id="nl-preview-frame" title="RODIN Newsletter Preview" class="w-full h-[78vh] bg-[#040404] border border-titanium-slate transition-all"></iframe>
               </div>
             </div>
           </div>
@@ -708,9 +719,9 @@
         <section id="view-subscribers" class="hidden space-y-6">
           <div class="bg-surface-container border border-titanium-slate p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 class="font-serif text-2xl sm:text-3xl text-white">Abonnés à la Newsletter</h1>
+              <h1 class="font-serif text-2xl sm:text-3xl text-white">Newsletter Subscribers</h1>
               <p class="text-sm text-muted-silver mt-1">
-                Adresses collectées depuis le champ d'inscription Newsletter du site (<code class="text-primary-light">#newsletter-form</code>).
+                Addresses collected from the website newsletter signup field.
               </p>
             </div>
             <a
@@ -724,22 +735,71 @@
 
           <div class="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-4 items-center">
             <form id="form-add-subscriber" class="bg-surface-container border border-titanium-slate p-4 flex flex-col sm:flex-row gap-3">
-              <input id="sub-add-email" type="email" required placeholder="Ajouter manuellement une adresse email..." class="flex-1 bg-carbon-dark border border-titanium-slate px-3.5 py-2 text-sm text-white focus:border-primary focus:ring-0" />
+              <input id="sub-add-email" type="email" required placeholder="Manually add an email address..." class="flex-1 bg-carbon-dark border border-titanium-slate px-3.5 py-2 text-sm text-white focus:border-primary focus:ring-0" />
               <button type="submit" class="px-5 py-2 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase tracking-[0.14em] transition-colors">
-                Ajouter
+                Add
               </button>
             </form>
             <div class="bg-surface-container border border-titanium-slate p-4 flex flex-wrap gap-2 items-center">
               <select id="subscriber-status-filter" class="bg-carbon-dark border border-titanium-slate px-3 py-2 text-xs text-white focus:border-primary focus:ring-0">
-                <option value="all">Tous</option>
-                <option value="active">Actifs</option>
-                <option value="unsubscribed">Désinscrits</option>
+                <option value="all">All</option>
+                <option value="active">Active</option>
+                <option value="unsubscribed">Unsubscribed</option>
               </select>
-              <input id="subscriber-search-input" type="search" placeholder="Filtrer par email..." class="bg-carbon-dark border border-titanium-slate px-3 py-2 text-xs text-white focus:border-primary focus:ring-0 sm:w-56" />
+              <input id="subscriber-search-input" type="search" placeholder="Filter by email..." class="bg-carbon-dark border border-titanium-slate px-3 py-2 text-xs text-white focus:border-primary focus:ring-0 sm:w-56" />
             </div>
           </div>
 
           <div id="list-subscribers" class="space-y-2"></div>
+        </section>
+
+        <!-- Careers Jobs & Internships View -->
+        <section id="view-careers" class="hidden space-y-6">
+          <div class="bg-surface-container border border-titanium-slate p-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="font-serif text-2xl sm:text-3xl text-white">Jobs &amp; Internships (Careers)</h1>
+              <p class="text-sm text-muted-silver mt-1">
+                Manage listings displayed on <code class="text-primary-light">careers</code> and synchronised with the application form.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a
+                href="careers.html?preview=1"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 border border-primary/60 text-primary-light hover:bg-primary hover:text-black font-mono text-xs uppercase tracking-[0.12em] transition-colors"
+              >
+                <span class="material-symbols-outlined text-[16px]">visibility</span>
+                Careers Page Preview
+              </a>
+              <button
+                type="button"
+                id="btn-career-new"
+                class="inline-flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase tracking-[0.12em] transition-colors"
+              >
+                <span class="material-symbols-outlined text-[16px]">add</span>
+                New Listing
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-surface-container border border-titanium-slate p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+            <div class="flex flex-wrap gap-2" id="career-type-filters">
+              <button type="button" data-career-type="all" class="career-type-btn px-3 py-1.5 border border-primary bg-surface-high text-primary-light font-mono text-[11px] uppercase tracking-wider">All</button>
+              <button type="button" data-career-type="job" class="career-type-btn px-3 py-1.5 border border-titanium-slate bg-carbon-dark text-muted-silver font-mono text-[11px] uppercase tracking-wider">Jobs</button>
+              <button type="button" data-career-type="internship" class="career-type-btn px-3 py-1.5 border border-titanium-slate bg-carbon-dark text-muted-silver font-mono text-[11px] uppercase tracking-wider">Internships</button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="career-status-filter" class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-xs text-white focus:border-primary focus:ring-0">
+                <option value="all">All Statuses</option>
+                <option value="published">Published</option>
+                <option value="draft">Drafts</option>
+              </select>
+              <input id="career-search-input" type="search" placeholder="Search role or location..." class="bg-carbon-dark border border-titanium-slate px-3 py-1.5 text-xs text-white focus:border-primary focus:ring-0 sm:w-64" />
+            </div>
+          </div>
+
+          <div id="list-careers" class="space-y-2.5"></div>
         </section>
       </main>
     </div>
@@ -760,6 +820,6 @@
     <!-- Toast -->
     <div id="admin-toast" class="fixed bottom-6 right-6 z-50 bg-carbon-dark border border-primary/80 text-white px-5 py-3 text-sm shadow-2xl opacity-0 translate-y-2 pointer-events-none transition-all duration-300"></div>
 
-    <script src="js/press-admin.js?v=20261216c"></script>
+    <script src="js/press-admin.js?v=20261216v"></script>
   </body>
 </html>

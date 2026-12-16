@@ -489,6 +489,10 @@ function initComparisonSlider() {
 
   let currentPct = 50;
   let dragging = false;
+  let activePointerId = null;
+  let cachedRect = null;
+  let pendingClientX = null;
+  let rafId = 0;
 
   const setPosition = (pct) => {
     currentPct = Math.max(2, Math.min(98, pct));
@@ -498,30 +502,82 @@ function initComparisonSlider() {
     slider.setAttribute('aria-valuenow', String(Math.round(currentPct)));
   };
 
-  const updateFromClientX = (clientX) => {
-    const rect = slider.getBoundingClientRect();
+  const applyClientX = (clientX) => {
+    const rect = cachedRect || slider.getBoundingClientRect();
     if (!rect.width) return;
     const pct = ((clientX - rect.left) / rect.width) * 100;
     setPosition(pct);
   };
 
-  slider.addEventListener('pointerdown', (e) => {
-    dragging = true;
-    slider.setPointerCapture(e.pointerId);
-    updateFromClientX(e.clientX);
-  });
-
-  slider.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    updateFromClientX(e.clientX);
-  });
-
-  const stopDragging = () => {
-    dragging = false;
+  const scheduleUpdate = (clientX) => {
+    pendingClientX = clientX;
+    if (rafId) return;
+    rafId = requestAnimationFrame(() => {
+      rafId = 0;
+      if (pendingClientX !== null) {
+        const x = pendingClientX;
+        pendingClientX = null;
+        applyClientX(x);
+      }
+    });
   };
 
+  slider.addEventListener('dragstart', (e) => {
+    e.preventDefault();
+  });
+
+  slider.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    dragging = true;
+    activePointerId = e.pointerId;
+    cachedRect = slider.getBoundingClientRect();
+    try {
+      slider.setPointerCapture(e.pointerId);
+    } catch (_) {
+      // Fallback handled by window listeners
+    }
+    applyClientX(e.clientX);
+  });
+
+  const handlePointerMove = (e) => {
+    if (!dragging) return;
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    scheduleUpdate(e.clientX);
+  };
+
+  const stopDragging = (e) => {
+    if (!dragging) return;
+    if (e && activePointerId !== null && e.pointerId !== undefined && e.pointerId !== activePointerId) {
+      return;
+    }
+    if (activePointerId !== null) {
+      try {
+        if (slider.hasPointerCapture(activePointerId)) {
+          slider.releasePointerCapture(activePointerId);
+        }
+      } catch (_) {}
+    }
+    dragging = false;
+    activePointerId = null;
+    cachedRect = null;
+    pendingClientX = null;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  };
+
+  slider.addEventListener('pointermove', handlePointerMove);
   slider.addEventListener('pointerup', stopDragging);
   slider.addEventListener('pointercancel', stopDragging);
+  slider.addEventListener('lostpointercapture', stopDragging);
+  window.addEventListener('pointermove', handlePointerMove);
+  window.addEventListener('pointerup', stopDragging);
+  window.addEventListener('blur', () => stopDragging());
+  window.addEventListener('resize', () => {
+    if (dragging) cachedRect = slider.getBoundingClientRect();
+  });
 
   slider.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') {
@@ -575,8 +631,22 @@ function initAtelierShowcase(prefersReducedMotion) {
       title: 'ITALIAN TOUCH',
       text: 'The design of the SC410 was entrusted to Signum Stile, based in Milan, Italy. This brings a dimension that goes beyond mere aesthetics. A combination of elegance, sensual lines, character and emotion, while giving performance its rightful place. The mechanical elements become objects of desire, making the SC410 much more than a machine.',
       type: 'image',
-      src: 'assets/images/Track-35-Dettaglio-Spalla-e-ruota-posteriore.webp',
-      alt: 'RODIN SC410 GT2 carbon rear haunch and gold centre-lock wheel detail',
+      src: 'assets/images/design-render-champagne.webp',
+      alt: 'RODIN SC410 champagne design render by Signum Stile',
+      slides: [
+        {
+          src: 'assets/images/design-render-champagne.webp',
+          alt: 'RODIN SC410 champagne design render by Signum Stile'
+        },
+        {
+          src: 'assets/images/design-sketch-sinuosa.webp',
+          alt: 'RODIN SC410 sinuosa design sketch'
+        },
+        {
+          src: 'assets/images/design-sketch-speedform.webp',
+          alt: 'RODIN SC410 speedform design sketch'
+        }
+      ],
       darkStage: true
     },
     {
@@ -589,12 +659,29 @@ function initAtelierShowcase(prefersReducedMotion) {
     }
   ];
 
+  const italianSlider = document.getElementById('italian-touch-slider');
+  if (italianSlider) {
+    const slides = Array.from(italianSlider.querySelectorAll('.atelier-card__slide'));
+    if (slides.length > 1) {
+      let slideIdx = 0;
+      setInterval(() => {
+        slides[slideIdx].classList.remove('is-active');
+        slideIdx = (slideIdx + 1) % slides.length;
+        slides[slideIdx].classList.add('is-active');
+      }, 3500);
+    }
+  }
+
   const previewVideos = Array.from(section.querySelectorAll('.js-atelier-video'));
   const mediaWrap = document.getElementById('atelier-modal-media');
   const mediaStage = document.getElementById('atelier-modal-media-stage');
   const modalImg = document.getElementById('atelier-modal-img');
   const modalVideo = document.getElementById('atelier-modal-video');
   const zoomBtn = document.getElementById('atelier-modal-zoom');
+  const sliderControls = document.getElementById('atelier-modal-slider-controls');
+  const slidePrevBtn = document.getElementById('atelier-modal-slide-prev');
+  const slideNextBtn = document.getElementById('atelier-modal-slide-next');
+  const slideCounter = document.getElementById('atelier-modal-slide-counter');
   const titleEl = document.getElementById('atelier-modal-title');
   const textEl = document.getElementById('atelier-modal-text');
   const closeBtn = document.getElementById('atelier-modal-close');
@@ -602,6 +689,7 @@ function initAtelierShowcase(prefersReducedMotion) {
   const nextBtn = document.getElementById('atelier-modal-next');
 
   let activeIdx = 0;
+  let activeSlideIdx = 0;
   let lastTrigger = null;
   let sectionVisible = false;
 
@@ -638,8 +726,23 @@ function initAtelierShowcase(prefersReducedMotion) {
     }
   };
 
+  const renderModalSlide = (slideIndex) => {
+    const ch = CHAPTERS[activeIdx];
+    const slides = Array.isArray(ch?.slides) ? ch.slides : null;
+    if (!slides || slides.length === 0 || !modalImg) return;
+    activeSlideIdx = (slideIndex + slides.length) % slides.length;
+    const current = slides[activeSlideIdx];
+    setZoom(false);
+    modalImg.src = current.src;
+    modalImg.alt = current.alt;
+    if (slideCounter) {
+      slideCounter.textContent = `${activeSlideIdx + 1} / ${slides.length}`;
+    }
+  };
+
   const renderChapter = (index) => {
     activeIdx = (index + CHAPTERS.length) % CHAPTERS.length;
+    activeSlideIdx = 0;
     const ch = CHAPTERS[activeIdx];
 
     setZoom(false);
@@ -653,6 +756,7 @@ function initAtelierShowcase(prefersReducedMotion) {
         modalImg.removeAttribute('src');
       }
       if (zoomBtn) zoomBtn.hidden = true;
+      if (sliderControls) sliderControls.hidden = true;
       if (modalVideo) {
         modalVideo.hidden = false;
         if (modalVideo.getAttribute('src') !== ch.src) {
@@ -678,8 +782,14 @@ function initAtelierShowcase(prefersReducedMotion) {
       }
       if (modalImg) {
         modalImg.hidden = false;
-        modalImg.src = ch.src;
-        modalImg.alt = ch.alt;
+        if (Array.isArray(ch.slides) && ch.slides.length > 0) {
+          renderModalSlide(0);
+          if (sliderControls) sliderControls.hidden = ch.slides.length <= 1;
+        } else {
+          modalImg.src = ch.src;
+          modalImg.alt = ch.alt;
+          if (sliderControls) sliderControls.hidden = true;
+        }
       }
       if (zoomBtn) zoomBtn.hidden = false;
     }
@@ -728,6 +838,8 @@ function initAtelierShowcase(prefersReducedMotion) {
   });
 
   closeBtn?.addEventListener('click', closeModal);
+  slidePrevBtn?.addEventListener('click', () => renderModalSlide(activeSlideIdx - 1));
+  slideNextBtn?.addEventListener('click', () => renderModalSlide(activeSlideIdx + 1));
   modal.querySelector('[data-atelier-close]')?.addEventListener('click', closeModal);
   prevBtn?.addEventListener('click', () => renderChapter(activeIdx - 1));
   nextBtn?.addEventListener('click', () => renderChapter(activeIdx + 1));

@@ -242,7 +242,7 @@ a {
 .nav-drawer__link {
   font-size: clamp(24px, 3vw, 36px);
   font-weight: 300;
-  letter-spacing: 5px;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--color-muted);
   transition: color 0.25s ease, transform 0.25s ease;
@@ -624,21 +624,10 @@ a {
   transition: color 0.25s ease, text-decoration-color 0.25s ease, transform 0.25s ease;
 }
 
-.blur-cta-link::after {
-  content: '\2192';
-  font-size: 1.05em;
-  transition: transform 0.25s ease;
-}
-
 .blur-cta-link:hover,
 .blur-cta-link:focus-visible {
   color: var(--color-gold-light);
   text-decoration-color: var(--color-gold-light);
-  transform: translateX(4px);
-}
-
-.blur-cta-link:hover::after,
-.blur-cta-link:focus-visible::after {
   transform: translateX(4px);
 }
 
@@ -855,6 +844,8 @@ a {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   overflow: hidden;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   touch-action: pan-y;
   cursor: ew-resize;
   --split: 50%;
@@ -873,6 +864,8 @@ a {
   height: 100%;
   object-fit: cover;
   object-position: center 47%;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .comparison-layer--road {
@@ -924,6 +917,7 @@ a {
   box-shadow: 0 0 10px var(--color-gold);
   z-index: 6;
   pointer-events: none;
+  will-change: left;
 }
 
 .comparison-handle {
@@ -941,12 +935,17 @@ a {
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
   display: grid;
   place-items: center;
-  pointer-events: auto;
-  cursor: ew-resize;
+  pointer-events: none;
   transition: transform 0.2s ease;
 }
 
-.comparison-handle:hover {
+.comparison-handle img {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.comparison-viewport:hover .comparison-handle {
   transform: translate(-50%, -50%) scale(1.08);
 }
 
@@ -981,9 +980,9 @@ a {
 
 .atelier-heading {
   margin-top: 0;
-  font-size: clamp(28px, 3vw, 44px);
-  font-weight: 900;
-  line-height: 1.05;
+  font-size: clamp(24px, 2.35vw, 32px);
+  font-weight: 700;
+  line-height: 1.15;
   letter-spacing: -1px;
   text-transform: uppercase;
   color: var(--color-gold);
@@ -1086,6 +1085,26 @@ a {
 .atelier-card__media--photo img {
   object-fit: cover;
   object-position: center 62%;
+}
+
+.atelier-card__media--slider {
+  position: relative;
+}
+
+.atelier-card__slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 0.7s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.atelier-card__slide.is-active {
+  opacity: 1;
+  z-index: 1;
 }
 
 .atelier-card--plate:hover .atelier-card__media--plate img {
@@ -1341,6 +1360,53 @@ a {
   color: var(--color-black);
 }
 
+.atelier-modal__slider-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: rgba(7, 7, 7, 0.86);
+  border: 1px solid rgba(162, 141, 91, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+.atelier-modal__slider-controls[hidden] {
+  display: none;
+}
+
+.atelier-modal__slide-btn {
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--color-white);
+  font-size: 18px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.atelier-modal__slide-btn:hover {
+  border-color: var(--color-gold);
+  color: var(--color-gold-light);
+}
+
+.atelier-modal__slide-counter {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  color: var(--color-gold-light);
+  min-width: 38px;
+  text-align: center;
+}
+
 .atelier-modal__content {
   min-height: 0;
   overflow-y: auto;
@@ -1428,7 +1494,7 @@ a {
   position: relative;
   width: 100%;
   background: var(--color-gold);
-  padding: 15px 0 20px;
+  padding: 15px 0 clamp(92px, 9vw, 140px);
   display: flex;
   flex-direction: column;
   gap: 17px;
@@ -1584,7 +1650,7 @@ a {
 .contact-card {
   width: 100%;
   max-width: 768px;
-  background: rgba(0, 0, 0, 0.1);
+  background: #d6d2c4;
   border: 1px solid rgba(0, 0, 0, 0.2);
   padding: 78px 58px 56px;
 }
@@ -2084,6 +2150,10 @@ a {
   .gallery-slide,
   .gallery-slide--wide {
     flex: 0 0 88%;
+  }
+
+  .gallery-section {
+    padding-bottom: 76px;
   }
 
   .configurator-mount {

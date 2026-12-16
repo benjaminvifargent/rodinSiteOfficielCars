@@ -324,10 +324,11 @@
 }
 
 .story-chapter__title {
-  font-size: clamp(32px, 3.8vw, 56px);
-  font-weight: 900;
-  line-height: 0.98;
-  letter-spacing: -1.4px;
+  font-family: var(--font-primary);
+  font-size: clamp(24px, 2.35vw, 32px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -1px;
   text-transform: uppercase;
   color: var(--color-white);
 }
@@ -346,6 +347,10 @@
   font-weight: 300;
   line-height: 1.78;
   color: rgba(255, 255, 255, 0.86);
+}
+
+.story-p--lead {
+  font-size: clamp(18px, 1.6vw, 24px);
 }
 
 .story-p--accent {
@@ -588,6 +593,33 @@
   transform: scale(1.035);
 }
 
+.story-tile--fzed-fit img {
+  object-fit: cover;
+  object-position: 52% 52%;
+  transform: scale(1.1);
+  transform-origin: 52% 52%;
+}
+
+.story-tile--fzed-fit:hover img,
+.story-tile--fzed-fit:focus-visible img {
+  transform: scale(1.14);
+}
+
+.story-tile--fzero-fit img {
+  object-fit: cover;
+  object-position: center 54%;
+}
+
+.story-tile--crop-hangar img {
+  transform: scale(1.08);
+  transform-origin: right bottom;
+}
+
+.story-tile--crop-hangar:hover img,
+.story-tile--crop-hangar:focus-visible img {
+  transform: scale(1.115);
+}
+
 /* Chapter 01 Diptych */
 .story-diptych {
   display: grid;
@@ -599,30 +631,25 @@
   aspect-ratio: 4 / 3;
 }
 
-/* Chapter 02 Mosaic (8 items in 4-col grid -> 0 gaps) */
+/* Chapter 02 Mosaic (6 items split around central gold spine) */
 .story-mosaic {
   margin-top: 52px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(64px, 9vw, 152px);
+  row-gap: 20px;
+  align-items: stretch;
+}
+
+.story-mosaic__group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
-.story-tile--feature {
+.story-mosaic__wide {
   grid-column: span 2;
-  grid-row: span 2;
-  aspect-ratio: auto;
-  min-height: 100%;
-}
-
-.story-mosaic > .story-tile:nth-child(6) {
-  grid-column: span 2;
-  aspect-ratio: 16 / 9;
-}
-
-.story-mosaic > .story-tile:nth-child(7),
-.story-mosaic > .story-tile:nth-child(8) {
-  aspect-ratio: auto;
-  min-height: 100%;
+  aspect-ratio: 16 / 10;
 }
 
 /* Chapter 03 Racing Grid (2 wide + 3 standard) */
@@ -651,10 +678,22 @@
   aspect-ratio: 4 / 5;
 }
 
-/* Chapter 05 FZED Panoramic + Asymmetric 1+4 grid split around spine */
+/* Chapter 05 FZED + FZERO Duo + Asymmetric 1+4 grid split around spine */
 .story-tile--panoramic {
   margin-top: 48px;
   aspect-ratio: 21 / 8;
+}
+
+.story-duo-panoramic {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(64px, 9vw, 152px);
+  row-gap: 20px;
+}
+
+.story-duo-panoramic .story-tile {
+  aspect-ratio: 2.7 / 1;
 }
 
 .story-asymmetric {
@@ -908,20 +947,8 @@
   }
 
   .story-mosaic {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .story-tile--feature,
-  .story-mosaic > .story-tile:nth-child(6) {
-    grid-column: span 2;
-    grid-row: span 1;
-    aspect-ratio: 16 / 10;
-  }
-
-  .story-mosaic > .story-tile:nth-child(7),
-  .story-mosaic > .story-tile:nth-child(8) {
-    aspect-ratio: 3 / 2;
-    min-height: 0;
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 
   .story-grid--racing {
@@ -937,7 +964,8 @@
     grid-column: span 2;
   }
 
-  .story-asymmetric {
+  .story-asymmetric,
+  .story-duo-panoramic {
     grid-template-columns: 1fr;
   }
 
@@ -964,6 +992,7 @@
   .story-diptych,
   .story-portraits,
   .story-mosaic,
+  .story-mosaic__group,
   .story-grid--racing,
   .story-asymmetric__quad,
   .story-metrics,
@@ -971,8 +1000,7 @@
     grid-template-columns: 1fr;
   }
 
-  .story-tile--feature,
-  .story-mosaic > .story-tile:nth-child(6),
+  .story-mosaic__wide,
   .story-grid--racing .story-tile--wide:first-child {
     grid-column: span 1;
     aspect-ratio: 3 / 2;

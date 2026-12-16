@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { getMailConfigSummary, sendMail } = require('./lib/mailer');
+const { createDefaultCareerJobs } = require('./lib/default-careers');
 const {
   escapeHtml,
   getDefaultNewsletterContent,
@@ -453,6 +454,7 @@ function createInitialData() {
     submissions: [],
     newsletterSubscribers: [],
     newsletters: [createDefaultNewsletterDraft()],
+    careerJobs: createDefaultCareerJobs(),
   };
 }
 
@@ -485,6 +487,10 @@ function ensureExtendedData(data) {
   }
   if (!Array.isArray(data.newsletters) || data.newsletters.length === 0) {
     data.newsletters = [createDefaultNewsletterDraft()];
+    dirty = true;
+  }
+  if (!Array.isArray(data.careerJobs)) {
+    data.careerJobs = createDefaultCareerJobs();
     dirty = true;
   }
   return dirty;
@@ -574,15 +580,15 @@ const uploadCareers = multer({
     },
   }),
   limits: {
-    fileSize: 20 * 1024 * 1024,
+    fileSize: 5 * 1024 * 1024,
     files: 10,
   },
   fileFilter: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
-    if (ext === '.pdf' || ext === '.jpg' || ext === '.jpeg') {
+    if (ext === '.pdf' || ext === '.jpg' || ext === '.jpeg' || ext === '.jpe' || ext === '.png') {
       cb(null, true);
     } else {
-      cb(new Error('Seuls les fichiers PDF et JPG/JPEG sont acceptés.'));
+      cb(new Error('Only PDF, JPG/JPEG and PNG files are accepted.'));
     }
   },
 });
@@ -1178,13 +1184,16 @@ app.post('/api/careers', (req, res) => {
 
     const fullName = String(req.body?.fullName || '').trim();
     const email = String(req.body?.email || '').trim().toLowerCase();
+    const phone = String(req.body?.phone || '').trim();
     const role = String(req.body?.role || '').trim();
     const portfolio = String(req.body?.portfolio || '').trim();
-    const message = String(req.body?.message || '').trim();
+    const rawMessage = String(req.body?.message || '').trim();
 
-    if (!fullName || !EMAIL_REGEX.test(email) || !role || !message) {
-      return res.status(400).json({ error: 'Veuillez renseigner tous les champs obligatoires.' });
+    if (!fullName || !EMAIL_REGEX.test(email) || !phone || !role) {
+      return res.status(400).json({ error: 'Please complete all required fields.' });
     }
+
+    const message = rawMessage || `Expression of Interest — ${role}`;
 
     const attachments = (req.files || []).map((f) => ({
       filename: f.originalname,
@@ -1203,6 +1212,7 @@ app.post('/api/careers', (req, res) => {
       status: 'new',
       fullName,
       email,
+      phone,
       role,
       portfolio,
       contactMode: 'email',
@@ -1725,6 +1735,179 @@ app.post('/api/admin/newsletters/:id/send', requireAdmin, async (req, res) => {
       failedCount,
     },
   });
+});
+
+/* ==========================================================================
+   CAREERS JOBS & INTERNSHIPS (PUBLIC + ADMIN)
+   ========================================================================== */
+
+function sanitizeCareerSections(rawSections) {
+  if (!Array.isArray(rawSections)) return [];
+  return rawSections
+    .map((sec) => {
+      const heading = String(sec?.heading || '').trim();
+      const body = String(sec?.body || '').trim();
+      const rawBullets = Array.isArray(sec?.bullets)
+        ? sec.bullets
+        : String(sec?.bullets || '').split(/\r?\n/);
+      const bullets = rawBullets.map((b) => String(b || '').trim()).filter(Boolean);
+      if (!heading && !body && bullets.length === 0) return null;
+      return { heading, body, bullets };
+    })
+    .filter(Boolean);
+}
+
+function normalizeCareerJobPayload(body, existing = null) {
+  const title = body?.title !== undefined ? String(body.title).trim() : existing?.title || '';
+  const type =
+    body?.type !== undefined
+      ? body.type === 'internship'
+        ? 'internship'
+        : 'job'
+      : existing?.type === 'internship'
+      ? 'internship'
+      : 'job';
+  const location =
+    body?.location !== undefined
+      ? String(body.location).trim()
+      : existing?.location || 'HQ IN NEW ZEALAND';
+  const status =
+    body?.status !== undefined
+      ? body.status === 'draft'
+        ? 'draft'
+        : 'published'
+      : existing?.status === 'draft'
+      ? 'draft'
+      : 'published';
+  const intro = body?.intro !== undefined ? String(body.intro).trim() : existing?.intro || '';
+  const sections =
+    body?.sections !== undefined
+      ? sanitizeCareerSections(body.sections)
+      : existing?.sections || [];
+  const closing = body?.closing !== undefined ? String(body.closing).trim() : existing?.closing || '';
+  const applyLabel =
+    body?.applyLabel !== undefined
+      ? String(body.applyLabel).trim() || 'REGISTER YOUR INTEREST'
+      : existing?.applyLabel || 'REGISTER YOUR INTEREST';
+
+  let externalUrl =
+    body?.externalUrl !== undefined ? String(body.externalUrl).trim() : existing?.externalUrl || '';
+  if (externalUrl && !/^https?:\/\//i.test(externalUrl)) {
+    externalUrl = '';
+  }
+
+  return {
+    title,
+    type,
+    location: location || 'HQ IN NEW ZEALAND',
+    status,
+    intro,
+    sections,
+    closing,
+    applyLabel,
+    externalUrl,
+  };
+}
+
+app.get('/api/careers/jobs', (req, res) => {
+  const includeDrafts = req.query.preview === '1' && Boolean(getAdminFromReq(req));
+  const data = readData();
+  const jobs = includeDrafts
+    ? data.careerJobs
+    : data.careerJobs.filter((j) => j.status === 'published');
+  res.json({ jobs, preview: includeDrafts });
+});
+
+app.get('/api/admin/careers', requireAdmin, (_req, res) => {
+  const data = readData();
+  res.json({ jobs: data.careerJobs });
+});
+
+app.post('/api/admin/careers', requireAdmin, (req, res) => {
+  const data = readData();
+  const now = new Date().toISOString();
+
+  if (req.body?.sourceId) {
+    const src = data.careerJobs.find((j) => j.id === req.body.sourceId);
+    if (!src) return res.status(404).json({ error: 'Offre source introuvable.' });
+    const copy = {
+      ...JSON.parse(JSON.stringify(src)),
+      id: `job-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+      title: `${src.title} (Copie)`,
+      status: 'draft',
+      createdAt: now,
+      updatedAt: now,
+    };
+    data.careerJobs.push(copy);
+    writeData(data);
+    return res.status(201).json({ job: copy });
+  }
+
+  const normalized = normalizeCareerJobPayload(req.body);
+  if (!normalized.title) {
+    return res.status(400).json({ error: 'Le titre de l’offre est requis.' });
+  }
+
+  const baseSlug = sanitizeSlug(normalized.title) || 'position';
+  let id = `job-${baseSlug}`;
+  let suffix = 2;
+  while (data.careerJobs.some((j) => j.id === id)) {
+    id = `job-${baseSlug}-${suffix++}`;
+  }
+
+  const job = {
+    id,
+    ...normalized,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  data.careerJobs.push(job);
+  writeData(data);
+  return res.status(201).json({ job });
+});
+
+app.put('/api/admin/careers/reorder', requireAdmin, (req, res) => {
+  const orderedIds = Array.isArray(req.body?.orderedIds) ? req.body.orderedIds : null;
+  if (!orderedIds) return res.status(400).json({ error: 'orderedIds requis.' });
+
+  const data = readData();
+  const map = new Map(data.careerJobs.map((j) => [j.id, j]));
+  const reordered = [];
+  orderedIds.forEach((id) => {
+    if (map.has(id)) {
+      reordered.push(map.get(id));
+      map.delete(id);
+    }
+  });
+  map.forEach((j) => reordered.push(j));
+  data.careerJobs = reordered;
+  writeData(data);
+  res.json({ jobs: data.careerJobs });
+});
+
+app.put('/api/admin/careers/:id', requireAdmin, (req, res) => {
+  const data = readData();
+  const job = data.careerJobs.find((j) => j.id === req.params.id);
+  if (!job) return res.status(404).json({ error: 'Offre introuvable.' });
+
+  const normalized = normalizeCareerJobPayload(req.body, job);
+  if (!normalized.title) {
+    return res.status(400).json({ error: 'Le titre de l’offre est requis.' });
+  }
+
+  Object.assign(job, normalized, { updatedAt: new Date().toISOString() });
+  writeData(data);
+  res.json({ job });
+});
+
+app.delete('/api/admin/careers/:id', requireAdmin, (req, res) => {
+  const data = readData();
+  const idx = data.careerJobs.findIndex((j) => j.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Offre introuvable.' });
+  data.careerJobs.splice(idx, 1);
+  writeData(data);
+  res.json({ ok: true });
 });
 
 // Healthcheck Coolify

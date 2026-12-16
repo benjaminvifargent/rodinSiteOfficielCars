@@ -25,7 +25,7 @@
     />
 
     <link rel="stylesheet" href="css/fonts.css" />
-    <link rel="stylesheet" href="css/styles.css?v=20261216a" />
+    <link rel="stylesheet" href="css/styles.css?v=20261216s" />
 
     <!-- GSAP + ScrollTrigger -->
     <script
@@ -36,7 +36,7 @@
       src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"
       defer
     ></script>
-    <script src="js/main.js?v=20261216b" defer></script>
+    <script src="js/main.js?v=20261216o" defer></script>
   </head>
   <body>
     <!-- ===================================================================
@@ -94,6 +94,7 @@
       </button>
 
       <nav class="nav-drawer__nav" aria-label="Menu">
+        <a href="index.html" class="nav-drawer__link">Home</a>
         <a href="#sc410-gt2" class="nav-drawer__link">Cars</a>
         <a
           href="https://www.rodinmotorsport.com/"
@@ -101,7 +102,7 @@
           rel="noopener noreferrer"
           class="nav-drawer__link"
         >
-          Motorsports
+          Motorsport
         </a>
         <a href="story.html" class="nav-drawer__link">Story</a>
         <a href="log-press.html" class="nav-drawer__link">Media</a>
@@ -360,7 +361,7 @@
           <h3 class="sc410-intro__title">THE TRACK IS NOT THE FINISH LINE</h3>
           <p class="sc410-intro__body">
             A new kind of machine.<br />
-            A new territory for Rodin.<br />
+            A new territory for RODIN.<br />
             The same obsession with engineering, lightness and purpose.<br />
             Born from motorsport. Built to deliver a pure, immersive, and
             unforgettable driving experience.
@@ -385,16 +386,18 @@
               width="2400"
               height="1600"
               decoding="async"
+              draggable="false"
             />
           </div>
 
           <div class="comparison-layer comparison-layer--road">
             <img
-              src="assets/images/sc410-road-champagne.png"
+              src="assets/images/sc410-road-champagne.webp"
               alt="RODIN Road Spec Champagne (SC410)"
-              width="1024"
-              height="682"
+              width="2400"
+              height="1600"
               decoding="async"
+              draggable="false"
             />
           </div>
 
@@ -408,6 +411,7 @@
                 alt=""
                 width="12"
                 height="9.32"
+                draggable="false"
               />
             </div>
           </div>
@@ -522,10 +526,25 @@
           </article>
 
           <article class="atelier-card atelier-card--plate js-mosaic-item" data-atelier-index="3">
-            <div class="atelier-card__media atelier-card__media--plate atelier-card__media--photo">
+            <div class="atelier-card__media atelier-card__media--plate atelier-card__media--photo atelier-card__media--slider" id="italian-touch-slider">
               <img
-                src="assets/images/Track-35-Dettaglio-Spalla-e-ruota-posteriore.webp"
-                alt="RODIN SC410 GT2 carbon rear haunch and gold centre-lock wheel detail"
+                src="assets/images/design-render-champagne.webp"
+                alt="RODIN SC410 champagne design render by Signum Stile"
+                class="atelier-card__slide is-active"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                src="assets/images/design-sketch-sinuosa.webp"
+                alt="RODIN SC410 sinuosa design sketch"
+                class="atelier-card__slide"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                src="assets/images/design-sketch-speedform.webp"
+                alt="RODIN SC410 speedform design sketch"
+                class="atelier-card__slide"
                 loading="lazy"
                 decoding="async"
               />
@@ -587,8 +606,77 @@
            6. GOLD GALLERY (25:18)
            ================================================================= -->
       <section class="gallery-section" id="gallery" data-node-id="25:18">
-        <!-- Row 1 -->
+        <!-- Row 1 (GT2) -->
         <div class="gallery-row js-reveal" data-gallery-row="0">
+          <div class="gallery-track">
+            <figure class="gallery-slide">
+              <img
+                src="assets/images/gallery-gt2-2r.webp"
+                alt="RODIN SC410 GT2 gallery photo 2R"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <figure class="gallery-slide">
+              <img
+                src="assets/images/gallery-gt2-5r.webp"
+                alt="RODIN SC410 GT2 gallery photo 5R"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <figure class="gallery-slide">
+              <img
+                src="assets/images/gallery-gt2-8r.webp"
+                alt="RODIN SC410 GT2 gallery photo 8R"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <figure class="gallery-slide">
+              <img
+                src="assets/images/gallery-gt2-10r.webp"
+                alt="RODIN SC410 GT2 gallery photo 10R"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <figure class="gallery-slide">
+              <img
+                src="assets/images/gallery-gt2-13r.webp"
+                alt="RODIN SC410 GT2 gallery photo 13R"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <figure class="gallery-slide">
+              <img
+                src="assets/images/gallery-gt2-15r.webp"
+                alt="RODIN SC410 GT2 gallery photo 15R"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          </div>
+
+          <button
+            type="button"
+            class="gallery-arrow gallery-arrow--prev"
+            aria-label="Previous Track photo"
+          >
+            <img src="assets/svg/chevron-left.svg?v=20261207k" alt="" width="25.5" height="97.4" />
+          </button>
+          <button
+            type="button"
+            class="gallery-arrow gallery-arrow--next"
+            aria-label="Next Track photo"
+          >
+            <img src="assets/svg/chevron-right.svg?v=20261207k" alt="" width="25.5" height="97.4" />
+          </button>
+        </div>
+
+        <!-- Row 2 (Road) -->
+        <div class="gallery-row js-reveal" data-gallery-row="1">
           <div class="gallery-track">
             <figure class="gallery-slide">
               <img
@@ -663,75 +751,6 @@
             <img src="assets/svg/chevron-right.svg?v=20261207k" alt="" width="25.5" height="97.4" />
           </button>
         </div>
-
-        <!-- Row 2 -->
-        <div class="gallery-row js-reveal" data-gallery-row="1">
-          <div class="gallery-track">
-            <figure class="gallery-slide">
-              <img
-                src="assets/images/gallery-gt2-2r.webp"
-                alt="RODIN SC410 GT2 gallery photo 2R"
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-            <figure class="gallery-slide">
-              <img
-                src="assets/images/gallery-gt2-5r.webp"
-                alt="RODIN SC410 GT2 gallery photo 5R"
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-            <figure class="gallery-slide">
-              <img
-                src="assets/images/gallery-gt2-8r.webp"
-                alt="RODIN SC410 GT2 gallery photo 8R"
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-            <figure class="gallery-slide">
-              <img
-                src="assets/images/gallery-gt2-10r.webp"
-                alt="RODIN SC410 GT2 gallery photo 10R"
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-            <figure class="gallery-slide">
-              <img
-                src="assets/images/gallery-gt2-13r.webp"
-                alt="RODIN SC410 GT2 gallery photo 13R"
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-            <figure class="gallery-slide">
-              <img
-                src="assets/images/gallery-gt2-15r.webp"
-                alt="RODIN SC410 GT2 gallery photo 15R"
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-          </div>
-
-          <button
-            type="button"
-            class="gallery-arrow gallery-arrow--prev"
-            aria-label="Previous Track photo"
-          >
-            <img src="assets/svg/chevron-left.svg?v=20261207k" alt="" width="25.5" height="97.4" />
-          </button>
-          <button
-            type="button"
-            class="gallery-arrow gallery-arrow--next"
-            aria-label="Next Track photo"
-          >
-            <img src="assets/svg/chevron-right.svg?v=20261207k" alt="" width="25.5" height="97.4" />
-          </button>
-        </div>
       </section>
 
       <!-- =================================================================
@@ -745,7 +764,7 @@
             id="configurator-frame"
             class="configurator-iframe"
             title="RODIN SC 410 Interactive Colour Configurator"
-            data-src="configurateur/index.html?embed=1"
+            data-src="configurateur/index.html?embed=1&v=t85"
             allow="clipboard-write; web-share"
           ></iframe>
         </div>
@@ -1009,6 +1028,11 @@
                 preload="metadata"
                 hidden
               ></video>
+            </div>
+            <div class="atelier-modal__slider-controls" id="atelier-modal-slider-controls" hidden>
+              <button type="button" class="atelier-modal__slide-btn" id="atelier-modal-slide-prev" aria-label="Previous visual">&#8249;</button>
+              <span class="atelier-modal__slide-counter" id="atelier-modal-slide-counter">1 / 3</span>
+              <button type="button" class="atelier-modal__slide-btn" id="atelier-modal-slide-next" aria-label="Next visual">&#8250;</button>
             </div>
             <button
               type="button"

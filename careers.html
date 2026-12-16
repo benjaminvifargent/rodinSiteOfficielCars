@@ -6,12 +6,12 @@
     <title>RODIN Cars — Careers</title>
     <meta
       name="description"
-      content="Careers at RODIN Motorsport: apply via open vacancies or submit a speculative application. Nearly 500 race victories across FIA Formula 2, Formula 3, FREC, GB3, British F4, F1 Academy and British GT."
+      content="Join the team at Rodin Cars and take your career to the next level. Enquire to start your journey towards a rewarding job in automotive and engineering."
     />
     <meta property="og:title" content="RODIN Cars — Careers" />
     <meta
       property="og:description"
-      content="Apply to work at RODIN Motorsport via open vacancies applications, or contacting us via careers@rodinmotorsport.com."
+      content="Join the team at Rodin Cars and take your career to the next level. Enquire to start your journey towards a rewarding job in automotive and engineering."
     />
     <meta property="og:type" content="website" />
 
@@ -23,8 +23,8 @@
     />
 
     <link rel="stylesheet" href="css/fonts.css" />
-    <link rel="stylesheet" href="css/styles.css?v=20261209b" />
-    <link rel="stylesheet" href="css/careers.css?v=20261214a" />
+    <link rel="stylesheet" href="css/styles.css?v=20261216m" />
+    <link rel="stylesheet" href="css/careers.css?v=20261216t" />
 
     <script
       src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"
@@ -34,8 +34,8 @@
       src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"
       defer
     ></script>
-    <script src="js/main.js?v=20261216b" defer></script>
-    <script src="js/careers.js?v=20261216b" defer></script>
+    <script src="js/main.js?v=20261216n" defer></script>
+    <script src="js/careers.js?v=20261216t" defer></script>
   </head>
   <body class="careers-page">
     <!-- Fixed Header -->
@@ -99,7 +99,7 @@
           rel="noopener noreferrer"
           class="nav-drawer__link"
         >
-          Motorsports
+          Motorsport
         </a>
         <a href="story.html" class="nav-drawer__link">Story</a>
         <a href="log-press.html" class="nav-drawer__link">Media</a>
@@ -111,11 +111,11 @@
     </div>
 
     <main class="careers-main">
-      <!-- 1. Fullscreen Hero -->
+      <!-- 1. Hero -->
       <section class="careers-hero" aria-labelledby="careers-title">
         <div class="careers-hero__media" aria-hidden="true">
           <img
-            src="assets/images/story/04-motorsport-department/m1.png"
+            src="assets/images/photoCareers.jpg"
             alt=""
             decoding="async"
             fetchpriority="high"
@@ -124,231 +124,147 @@
         <div class="careers-hero__scrim" aria-hidden="true"></div>
 
         <div class="careers-hero__inner">
-          <p class="careers-eyebrow">RODIN MOTORSPORT · FARNHAM, UNITED KINGDOM</p>
           <h1 class="careers-hero__title" id="careers-title">CAREERS</h1>
-          <p class="careers-hero__lead">
-            Apply to work at RODIN Motorsport via open vacancies applications, or contacting us via the information below.
-          </p>
-          <div class="careers-hero__actions">
-            <a href="#vacancies" class="careers-btn careers-btn--primary">VIEW VACANCIES</a>
-            <a href="#speculative-apply" class="careers-btn careers-btn--ghost">SPECULATIVE APPLICATION</a>
+        </div>
+      </section>
+
+      <!-- 2. Join The Rodin Team — HQ in New Zealand -->
+      <section class="careers-section careers-positions" aria-labelledby="join-team-heading">
+        <div class="careers-container">
+          <div class="careers-positions__intro js-careers-reveal">
+            <h2 class="careers-split-heading" id="join-team-heading">
+              <span class="careers-split-heading__gold">JOIN THE</span>
+              <span>RODIN TEAM</span>
+            </h2>
+            <p class="careers-positions__lead">
+              Rodin Cars are currently looking to fill the below positions.<br />
+              Please click on the job title for the full job description and application process.
+            </p>
+            <div class="careers-filters" id="careers-type-filters" role="group" aria-label="Filter positions" hidden>
+              <button type="button" class="careers-filter-btn is-active" data-career-filter="all">ALL</button>
+              <button type="button" class="careers-filter-btn" data-career-filter="job">JOBS</button>
+              <button type="button" class="careers-filter-btn" data-career-filter="internship">INTERNSHIPS</button>
+            </div>
+          </div>
+
+          <div id="careers-jobs-root" aria-live="polite">
+            <p class="careers-empty-note">Loading open positions...</p>
           </div>
         </div>
       </section>
 
-      <!-- 2. How To Apply & Vacancies -->
-      <section class="careers-section careers-vacancies" id="vacancies" aria-labelledby="vacancies-heading">
-        <div class="careers-container careers-vacancies__grid">
-          <div class="careers-how js-careers-reveal">
-            <p class="careers-eyebrow">RECRUITMENT</p>
-            <h2 class="careers-heading" id="vacancies-heading">HOW TO APPLY</h2>
+      <!-- 3. Expressions of Interest -->
+      <section class="careers-section careers-eoi" id="careers-form-section" aria-labelledby="eoi-heading">
+        <div class="careers-container careers-eoi__grid">
+          <div class="careers-eoi__info js-careers-reveal">
+            <h2 class="careers-split-heading" id="eoi-heading">
+              <span class="careers-split-heading__gold">EXPRESSIONS</span>
+              <span>OF INTEREST</span>
+            </h2>
 
             <div class="careers-copy">
               <p>
-                Available vacancies will be published below - outlining the position of the role, alongside key information of what is required in the role.
+                If you have the skills, the drive and the passion to be an integral member of the Rodin Cars team, we want to hear from you!
               </p>
               <p>
-                All applicants must ensure they meet the requirements in the advertised vacancy before proceeding with their application for the role.
+                Please upload your CV below and we will keep your details for future consideration.
               </p>
+              <p>Thank you for your interest in Rodin Cars.</p>
               <p>
-                If you wish to apply for a role, please follow the information and send your CV and cover letter, stating which role you are applying for, to
-                <a href="mailto:careers@rodinmotorsport.com" class="careers-inline-link">careers@rodinmotorsport.com</a>.
-              </p>
-              <p>
-                If no vacancies are listed, we do accept Speculative Applications via the link below.
+                When applying we kindly request that you include the following information in your application:
               </p>
             </div>
 
-            <div class="careers-contact-card">
-              <div class="careers-contact-card__row">
-                <span>APPLICATIONS</span>
-                <a href="mailto:careers@rodinmotorsport.com">careers@rodinmotorsport.com</a>
-              </div>
-              <div class="careers-contact-card__row">
-                <span>TELEPHONE</span>
-                <a href="tel:+441252322033">01252 322 033</a>
-              </div>
-              <div class="careers-contact-card__row">
-                <span>HEADQUARTERS</span>
-                <strong>7 Coxbridge Business Park, Alton Road, Farnham, Surrey, GU10 5EH</strong>
-              </div>
-            </div>
+            <ul class="careers-requirements">
+              <li>
+                <strong>Resume/CV:</strong> Please provide a detailed resume highlighting your academic achievements, relevant coursework, skills, and any previous work experience.
+              </li>
+              <li>
+                <strong>Cover Letter:</strong> Craft a thoughtful cover letter that demonstrates your passion for our industry, explains why you are interested in interning with us, and outlines how your skills and experiences align with our organization’s goals.
+              </li>
+              <li>
+                <strong>Academic Transcript:</strong> Include an official or unofficial copy of your academic transcript, showcasing your academic performance and courses related to the internship field.
+              </li>
+              <li>
+                <strong>References:</strong> Please provide at least two references who can speak to your skills, work ethic, and potential as an intern. These can be professors, previous employers, or any other professional contacts.
+              </li>
+            </ul>
           </div>
 
-          <div class="careers-board js-careers-reveal">
-            <div class="careers-board__header">
-              <span class="careers-eyebrow">OPEN POSITIONS</span>
-              <span class="careers-status-pill">0 ACTIVE ROLES</span>
-            </div>
+          <div class="careers-eoi__form-wrap js-careers-reveal">
+            <h3 class="careers-eoi__form-title">EXPRESSIONS OF INTEREST</h3>
 
-            <div class="careers-empty-state">
-              <h3 class="careers-empty-state__title">VACANCIES</h3>
-              <p class="careers-empty-state__text">
-                There are currently no listed vacancies available. Please check back again soon!
-              </p>
-              <p class="careers-empty-state__sub">
-                Alternatively, please send a Speculative Application using the button below:
-              </p>
-              <div class="careers-empty-state__actions">
-                <a href="#speculative-apply" class="careers-btn careers-btn--primary">APPLY NOW</a>
-                <a href="mailto:careers@rodinmotorsport.com?subject=Speculative%20Application%20%E2%80%94%20RODIN%20Motorsport" class="careers-btn careers-btn--ghost">
-                  EMAIL DIRECTLY
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. Why Join Us? (Full-Bleed Split) -->
-      <section class="careers-why" aria-labelledby="why-join-heading">
-        <div class="careers-why__media">
-          <img
-            src="assets/images/story/05-not-our-first-try/fzed-fzero-engineers.jpg"
-            alt="RODIN engineers working on race chassis"
-            loading="lazy"
-            decoding="async"
-          />
-          <div class="careers-why__media-scrim" aria-hidden="true"></div>
-        </div>
-
-        <div class="careers-why__body">
-          <p class="careers-eyebrow js-careers-reveal">HERITAGE &amp; AMBITION</p>
-          <h2 class="careers-heading js-careers-reveal" id="why-join-heading">WHY JOIN US?</h2>
-
-          <div class="careers-copy js-careers-reveal">
-            <p>
-              Rodin Motorsport is one of the most successful racing teams in the world, taking nearly 500 victories in their history - with some of the greatest drivers to grace the sport.
-            </p>
-            <p>
-              Some of today’s most successful drivers have passed through the doors of the team, including racers in F1, IndyCar, WTCC and DTM.
-            </p>
-            <p>
-              Current F1 drivers such as Lando Norris, George Russell, Kevin Magnussen and Carlos Sainz among others, add up to almost half of the current F1 field who are team alumni.
-            </p>
-            <p>
-              The team became RODIN Motorsport in early 2024 following investment from Australian businessman and entrepreneur David Dicker. Working closely with the New Zealand based car manufacturer RODIN Cars, the team is ready to start a new era of racing under a new name.
-            </p>
-          </div>
-
-          <div class="careers-metrics js-careers-reveal">
-            <div class="careers-metric">
-              <span class="careers-metric__val">~500</span>
-              <span class="careers-metric__label">RACE VICTORIES</span>
-            </div>
-            <div class="careers-metric">
-              <span class="careers-metric__val">~50%</span>
-              <span class="careers-metric__label">F1 GRID ALUMNI</span>
-            </div>
-            <div class="careers-metric">
-              <span class="careers-metric__val">7</span>
-              <span class="careers-metric__label">RACING CATEGORIES</span>
-            </div>
-          </div>
-
-          <ul class="careers-series js-careers-reveal" aria-label="Competing Championships">
-            <li>FIA Formula 2</li>
-            <li>FIA Formula 3</li>
-            <li>FREC</li>
-            <li>GB3</li>
-            <li>British F4</li>
-            <li>F1 Academy</li>
-            <li>British GT</li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- 4. Speculative Application Form -->
-      <section class="careers-section careers-apply" id="speculative-apply" aria-labelledby="apply-heading">
-        <div class="careers-container careers-apply__wrap">
-          <div class="careers-apply__intro js-careers-reveal">
-            <p class="careers-eyebrow">SPECULATIVE APPLICATION</p>
-            <h2 class="careers-heading" id="apply-heading">SEND YOUR APPLICATION</h2>
-            <p class="careers-copy__lead">
-              Introduce yourself and share your background in motorsport engineering, track operations, composite manufacturing or team support.
-            </p>
-          </div>
-
-          <form class="careers-form js-careers-reveal" id="careers-form" novalidate>
-            <div class="careers-form__row">
+            <form class="careers-form" id="careers-form" novalidate>
               <div class="careers-field">
                 <label for="careers-name">FULL NAME *</label>
                 <input
                   type="text"
                   id="careers-name"
                   name="fullName"
-                  placeholder="Your full name"
                   required
+                  autocomplete="name"
                 />
               </div>
+
               <div class="careers-field">
-                <label for="careers-email">EMAIL ADDRESS *</label>
+                <label for="careers-email">EMAIL *</label>
                 <input
                   type="email"
                   id="careers-email"
                   name="email"
-                  placeholder="you@domain.com"
                   required
+                  autocomplete="email"
                 />
               </div>
-            </div>
 
-            <div class="careers-form__row">
               <div class="careers-field">
-                <label for="careers-role">DEPARTMENT / ROLE OF INTEREST *</label>
+                <label for="careers-phone">PHONE *</label>
+                <input
+                  type="tel"
+                  id="careers-phone"
+                  name="phone"
+                  required
+                  autocomplete="tel"
+                />
+              </div>
+
+              <div class="careers-field">
+                <label for="careers-role">POSITION *</label>
                 <select id="careers-role" name="role" required>
-                  <option value="">Select a department</option>
-                  <option value="Race & Performance Engineering">Race &amp; Performance Engineering</option>
-                  <option value="Mechanics & Trackside Operations">Mechanics &amp; Trackside Operations</option>
-                  <option value="Composite & Manufacturing">Composite &amp; Manufacturing</option>
-                  <option value="Simulation & Data Analysis">Simulation &amp; Data Analysis</option>
-                  <option value="Team Management & Logistics">Team Management &amp; Logistics</option>
-                  <option value="Speculative / Other">Speculative / Other</option>
+                  <option value="">Please select one</option>
+                  <option value="General Expression of Interest">General Expression of Interest</option>
                 </select>
               </div>
+
               <div class="careers-field">
-                <label for="careers-cv">CV / PORTFOLIO LINK (OPTIONAL)</label>
-                <input
-                  type="url"
-                  id="careers-cv"
-                  name="portfolio"
-                  placeholder="https://linkedin.com/in/..."
-                />
+                <label for="careers-attachments">UPLOAD CV</label>
+                <div class="careers-dropzone" id="careers-dropzone">
+                  <input
+                    type="file"
+                    id="careers-attachments"
+                    name="attachments"
+                    accept=".jpg,.jpeg,.jpe,.pdf,.png,image/jpeg,application/pdf,image/png"
+                    multiple
+                  />
+                  <span class="careers-dropzone__prompt">
+                    Drag and Drop (or) <span class="careers-dropzone__link">Choose Files</span>
+                  </span>
+                  <span class="careers-field__hint" id="careers-attachments-list">Note: Max file upload of 5mb.</span>
+                </div>
               </div>
-            </div>
 
-            <div class="careers-field">
-              <label for="careers-message">COVER LETTER / EXPERIENCE *</label>
-              <textarea
-                id="careers-message"
-                name="message"
-                rows="5"
-                placeholder="Tell us about your motorsport experience, qualifications and availability..."
-                required
-              ></textarea>
-            </div>
+              <div class="careers-note-box">
+                <span class="careers-note-box__label">PLEASE NOTE:</span>
+                <p>While Rodin Cars will not respond to a General Expression of Interest, they will be reviewed monthly.</p>
+              </div>
 
-            <div class="careers-field">
-              <label for="careers-attachments">ATTACHMENTS — CV, PROJECT PHOTOS (PDF / JPG, OPTIONAL)</label>
-              <input
-                type="file"
-                id="careers-attachments"
-                name="attachments"
-                accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"
-                multiple
-              />
-              <span class="careers-field__hint" id="careers-attachments-list">Accepted formats: PDF, JPG / JPEG. You can select multiple files.</span>
-            </div>
+              <div class="careers-form__actions">
+                <button type="submit" class="careers-btn careers-btn--primary">SUBMIT</button>
+              </div>
 
-            <div class="careers-form__footer">
-              <p class="careers-form__note">
-                Your application and attachments are transmitted directly to our Motorsport Engineering &amp; Talent team (<a href="mailto:careers@rodinmotorsport.com" class="careers-inline-link">careers@rodinmotorsport.com</a>).
-              </p>
-              <button type="submit" class="careers-btn careers-btn--primary">SUBMIT APPLICATION</button>
-            </div>
-
-            <p class="careers-form__feedback" id="careers-feedback" role="status" aria-live="polite"></p>
-          </form>
+              <p class="careers-form__feedback" id="careers-feedback" role="status" aria-live="polite"></p>
+            </form>
+          </div>
         </div>
       </section>
     </main>
