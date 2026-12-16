@@ -115,10 +115,15 @@
 
     <script>
       (async () => {
+        const viewParam = new URLSearchParams(window.location.search).get('view');
+        const targetUrl = viewParam
+          ? `press-admin.html?view=${encodeURIComponent(viewParam)}`
+          : 'press-admin.html';
+
         try {
           const check = await fetch('/api/admin/me');
           if (check.ok) {
-            window.location.replace('press-admin.html');
+            window.location.replace(targetUrl);
             return;
           }
         } catch {}
@@ -146,7 +151,7 @@
             if (!res.ok) {
               throw new Error(data.error || 'Identifiants invalides');
             }
-            window.location.href = 'press-admin.html';
+            window.location.href = targetUrl;
           } catch (err) {
             errEl.textContent = err.message;
             errEl.classList.remove('hidden');

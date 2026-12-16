@@ -3,6 +3,10 @@
    ========================================================================== */
 
 (() => {
+  const VALID_VIEWS = new Set(['model', 'keys', 'submissions', 'newsletters', 'subscribers']);
+  const requestedView = new URLSearchParams(window.location.search).get('view');
+  const initialView = VALID_VIEWS.has(requestedView) ? requestedView : 'model';
+
   const state = {
     models: [],
     pressKeys: [],
@@ -12,8 +16,9 @@
     mailStatus: null,
     selectedModelId: null,
     selectedNewsletterId: null,
-    activeView: 'model', // 'model' | 'keys' | 'submissions' | 'newsletters' | 'subscribers'
+    activeView: initialView, // 'model' | 'keys' | 'submissions' | 'newsletters' | 'subscribers'
     activeTab: 'info', // 'info' | 'photos' | 'videos' | 'telemetry'
+    modelsDropdownOpen: initialView === 'model',
     subChannelFilter: 'all',
     subStatusFilter: 'all',
     subSearch: '',
@@ -116,9 +121,9 @@
       pill.textContent = `SMTP Actif (${state.mailStatus.host})`;
       pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-emerald-500/50 bg-emerald-950/30 font-mono text-[10px] tracking-[0.12em] uppercase text-emerald-300';
     } else {
-      pill.textContent = 'SMTP Simulation (Coolify)';
+      pill.textContent = 'SMTP Simulation';
       pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-amber-500/50 bg-amber-950/30 font-mono text-[10px] tracking-[0.12em] uppercase text-amber-300';
-      pill.title = 'Ajoutez SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS dans Coolify pour activer les envois réels.';
+      pill.title = 'Configurez les variables SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS pour activer les envois réels.';
     }
   }
 
@@ -180,6 +185,18 @@
   function renderSidebar() {
     const activeKeysCount = state.pressKeys.filter((k) => k.active).length;
     keysCountBadge.textContent = String(activeKeysCount);
+    const modelsCountBadge = document.getElementById('models-count-badge');
+    if (modelsCountBadge) {
+      modelsCountBadge.textContent = String(state.models.length);
+    }
+    const modelsPanel = document.getElementById('models-dropdown-panel');
+    const modelsToggle = document.getElementById('btn-toggle-models-dropdown');
+    const modelsChevron = document.getElementById('models-dropdown-chevron');
+    if (modelsPanel && modelsToggle && modelsChevron) {
+      modelsPanel.classList.toggle('hidden', !state.modelsDropdownOpen);
+      modelsToggle.setAttribute('aria-expanded', String(state.modelsDropdownOpen));
+      modelsChevron.classList.toggle('rotate-180', state.modelsDropdownOpen);
+    }
     if (submissionsCountBadge) {
       const newSubs = state.submissions.filter((s) => s.status === 'new').length;
       submissionsCountBadge.textContent = `${newSubs}/${state.submissions.length}`;
@@ -1451,6 +1468,11 @@
       state.activeTab = tab.dataset.tab;
       render();
     });
+  });
+
+  document.getElementById('btn-toggle-models-dropdown')?.addEventListener('click', () => {
+    state.modelsDropdownOpen = !state.modelsDropdownOpen;
+    renderSidebar();
   });
 
   document.getElementById('btn-nav-keys').addEventListener('click', () => {
