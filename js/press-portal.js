@@ -570,7 +570,7 @@
         </button>
         <div class="absolute bottom-3 right-3 z-10 flex items-center gap-2">
           <button type="button" class="p-2 bg-carbon-dark/85 backdrop-blur border border-titanium-border hover:border-primary text-pure-white hover:text-primary transition-colors js-add-photo" data-photo-idx="${idx}" title="Ajouter à la sélection">
-            <span class="material-symbols-outlined text-[18px]">add</span>
+            <span class="material-symbols-outlined text-[18px]">shopping_basket</span>
           </button>
           <button type="button" class="p-2 bg-carbon-dark/85 backdrop-blur border border-titanium-border hover:border-primary hover:bg-primary text-pure-white hover:text-absolute-black transition-colors js-download-photo" data-photo-idx="${idx}" title="Télécharger">
             <span class="material-symbols-outlined text-[18px]">download</span>
