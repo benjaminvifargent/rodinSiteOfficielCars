@@ -25,9 +25,42 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.addEventListener('load', () => {
       ScrollTrigger.refresh();
+      syncHashScrollPosition();
     });
   }
+
+  if (window.location.hash && !window.location.hash.startsWith('#sel=')) {
+    requestAnimationFrame(() => syncHashScrollPosition());
+  }
 });
+
+let programmaticScrollUntil = 0;
+let activeSpeedScrollTween = null;
+
+function scrollToSectionTarget(target, smooth = true) {
+  if (!target) return;
+  programmaticScrollUntil = Date.now() + (smooth ? 1600 : 600);
+  if (activeSpeedScrollTween) {
+    activeSpeedScrollTween.kill();
+    activeSpeedScrollTween = null;
+  }
+  if (typeof ScrollTrigger !== 'undefined') {
+    ScrollTrigger.refresh();
+  }
+  const header = document.getElementById('site-header');
+  const offset = header ? header.offsetHeight : 0;
+  const top = Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY - offset));
+  window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+}
+
+function syncHashScrollPosition() {
+  const hash = window.location.hash;
+  if (!hash || hash.startsWith('#sel=')) return;
+  const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+  if (target) {
+    scrollToSectionTarget(target, false);
+  }
+}
 
 /* --------------------------------------------------------------------------
    1. Sticky Header & Fullscreen Burger Drawer
@@ -59,13 +92,29 @@ function initHeaderAndDrawer() {
   if (closeBtn) closeBtn.addEventListener('click', () => setOpen(false));
 
   drawer.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
+    link.addEventListener('click', (e) => {
       const reason = link.getAttribute('data-select-reason');
       if (reason) {
         const reasonSelect = document.querySelector('#contact-form select[name="reason"]');
         if (reasonSelect) reasonSelect.value = reason;
       }
       setOpen(false);
+
+      const href = link.getAttribute('href') || '';
+      if (href.includes('#')) {
+        const url = new URL(href, window.location.href);
+        const norm = (p) => (p === '/' ? '/index.html' : p);
+        if (norm(url.pathname) === norm(window.location.pathname) && url.hash) {
+          const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+          if (target) {
+            e.preventDefault();
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, '', url.hash);
+            }
+            requestAnimationFrame(() => scrollToSectionTarget(target, true));
+          }
+        }
+      }
     });
   });
 
@@ -351,29 +400,31 @@ function initSpeedBlurSections() {
     start: 'top 88%',
     once: true,
     onEnter: () => {
-      const targetY = Math.round(section.getBoundingClientRect().top + window.scrollY);
-      const scrollProxy = { y: window.scrollY };
-      let scrollTween = null;
+      if (Date.now() >= programmaticScrollUntil) {
+        const targetY = Math.round(section.getBoundingClientRect().top + window.scrollY);
+        const scrollProxy = { y: window.scrollY };
 
-      const cancelOnReverseWheel = (e) => {
-        if (e.deltaY < -5 && scrollTween) {
-          scrollTween.kill();
-          scrollTween = null;
-        }
-      };
-      window.addEventListener('wheel', cancelOnReverseWheel, { passive: true });
+        const cancelOnReverseWheel = (e) => {
+          if (e.deltaY < -5 && activeSpeedScrollTween) {
+            activeSpeedScrollTween.kill();
+            activeSpeedScrollTween = null;
+          }
+        };
+        window.addEventListener('wheel', cancelOnReverseWheel, { passive: true });
 
-      scrollTween = gsap.to(scrollProxy, {
-        y: targetY,
-        duration: 0.75,
-        ease: 'power4.out',
-        onUpdate: () => {
-          window.scrollTo({ top: scrollProxy.y, behavior: 'instant' });
-        },
-        onComplete: () => {
-          window.removeEventListener('wheel', cancelOnReverseWheel);
-        }
-      });
+        activeSpeedScrollTween = gsap.to(scrollProxy, {
+          y: targetY,
+          duration: 0.75,
+          ease: 'power4.out',
+          onUpdate: () => {
+            window.scrollTo({ top: scrollProxy.y, behavior: 'instant' });
+          },
+          onComplete: () => {
+            activeSpeedScrollTween = null;
+            window.removeEventListener('wheel', cancelOnReverseWheel);
+          }
+        });
+      }
 
       const tl = gsap.timeline();
 

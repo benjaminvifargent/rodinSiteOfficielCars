@@ -11,6 +11,38 @@ document.addEventListener('DOMContentLoaded', () => {
   const forgotBtn = document.getElementById('forgot-key-btn');
 
   const VALID_PRESS_KEYS = ['RODIN2025', 'RODIN-PRESS-2025', 'PRESS2025'];
+  const DEFAULT_SESSION_TTL_MS = 1000 * 60 * 60 * 4; // 4 hours timeout by default
+  const REMEMBER_SESSION_TTL_MS = 1000 * 60 * 60 * 24; // 24 hours if "Keep press session active" is checked
+
+  const clearPressSession = () => {
+    sessionStorage.removeItem('rodin_press_auth');
+    sessionStorage.removeItem('rodin_press_user');
+    localStorage.removeItem('rodin_press_auth');
+    localStorage.removeItem('rodin_press_user');
+    localStorage.removeItem('rodin_press_expires_at');
+    localStorage.removeItem('rodin_press_ttl');
+  };
+
+  const isPressSessionValid = () => {
+    const hasAuth =
+      localStorage.getItem('rodin_press_auth') === '1' ||
+      sessionStorage.getItem('rodin_press_auth') === '1';
+    if (!hasAuth) return false;
+    const expiresAt = Number(localStorage.getItem('rodin_press_expires_at') || 0);
+    if (expiresAt > 0 && Date.now() > expiresAt) {
+      clearPressSession();
+      return false;
+    }
+    return true;
+  };
+
+  // Auto-redirect accredited journalists back to the portal while within the timeout window
+  if (isPressSessionValid()) {
+    const ttl = Number(localStorage.getItem('rodin_press_ttl')) || DEFAULT_SESSION_TTL_MS;
+    localStorage.setItem('rodin_press_expires_at', String(Date.now() + ttl));
+    window.location.replace('press-topics.html');
+    return;
+  }
 
   if (toggleKeyBtn && keyInput) {
     toggleKeyBtn.addEventListener('click', () => {
@@ -61,14 +93,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (authenticated) {
+        const ttl = remember ? REMEMBER_SESSION_TTL_MS : DEFAULT_SESSION_TTL_MS;
         sessionStorage.setItem('rodin_press_auth', '1');
         sessionStorage.setItem('rodin_press_user', email);
-        if (remember) {
-          localStorage.setItem('rodin_press_auth', '1');
-          localStorage.setItem('rodin_press_user', email);
-        }
+        localStorage.setItem('rodin_press_auth', '1');
+        localStorage.setItem('rodin_press_user', email);
+        localStorage.setItem('rodin_press_ttl', String(ttl));
+        localStorage.setItem('rodin_press_expires_at', String(Date.now() + ttl));
         statusEl.textContent = 'Accreditation verified. Redirecting to the Press Portal...';
-        window.location.href = 'press-models.html';
+        window.location.href = 'press-topics.html';
         return;
       }
 

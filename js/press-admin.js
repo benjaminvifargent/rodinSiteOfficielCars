@@ -29,6 +29,7 @@
     careerStatusFilter: 'all',
     careerSearch: '',
     nlViewport: 'desktop',
+    editingPressKits: [],
   };
 
   // DOM refs
@@ -125,10 +126,10 @@
     if (!pill || !state.mailStatus) return;
     if (state.mailStatus.configured) {
       pill.textContent = `SMTP Active (${state.mailStatus.host})`;
-      pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-emerald-500/50 bg-emerald-950/30 font-mono text-[10px] tracking-[0.12em] uppercase text-emerald-300';
+      pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-emerald-500/50 bg-emerald-950/30 font-mono text-[10px] uppercase text-emerald-300';
     } else {
       pill.textContent = 'SMTP Simulation';
-      pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-amber-500/50 bg-amber-950/30 font-mono text-[10px] tracking-[0.12em] uppercase text-amber-300';
+      pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-amber-500/50 bg-amber-950/30 font-mono text-[10px] uppercase text-amber-300';
       pill.title = 'Configure SMTP_HOST, SMTP_PORT, SMTP_USER, and SMTP_PASS environment variables to enable live email delivery.';
     }
   }
@@ -225,19 +226,22 @@
       careersCountBadge.textContent = `${pubJobs}/${state.careerJobs.length}`;
     }
 
-    const categoryLabels = { route: 'Road', piste: 'Track' };
+    const categoryLabels = { route: 'Road', piste: 'Track', corporate: 'Corporate' };
+    const topicLabels = { product: 'Product', motorsport: 'Motorsport', corporate: 'Corporate' };
     sidebarModelsList.innerHTML = state.models
       .map((m, idx) => {
         const isSelected = state.activeView === 'model' && m.id === state.selectedModelId;
         const isDraft = m.status === 'draft';
+        const topicName = topicLabels[m.topic || 'product'] || 'Product';
         return `
           <div class="group flex items-center gap-1.5 border ${isSelected ? 'border-primary bg-surface-high' : 'border-titanium-slate bg-carbon-dark hover:border-primary/50'} px-2.5 py-2 transition-colors">
             <button type="button" class="flex-1 text-left min-w-0 js-select-model" data-id="${escapeHtml(m.id)}">
               <div class="text-sm font-medium text-white truncate">${escapeHtml(m.name)}</div>
               <div class="flex items-center gap-2 mt-0.5">
-                <span class="font-mono text-[10px] uppercase tracking-wider ${isDraft ? 'text-amber-400' : 'text-emerald-400'}">
+                <span class="font-mono text-[10px] uppercase ${isDraft ? 'text-amber-400' : 'text-emerald-400'}">
                   ${isDraft ? 'Draft' : 'Published'}
                 </span>
+                <span class="font-mono text-[10px] text-primary-light uppercase">${escapeHtml(topicName)}</span>
                 <span class="font-mono text-[10px] text-muted-silver uppercase">${escapeHtml(categoryLabels[m.category] || m.category)}</span>
               </div>
             </button>
@@ -297,14 +301,15 @@
   }
 
   function renderModelEditor(model) {
-    const categoryLabels = { route: 'Road', piste: 'Track' };
+    const categoryLabels = { route: 'Road', piste: 'Track', corporate: 'Corporate' };
+    const topicLabels = { product: 'Product', motorsport: 'Motorsport', corporate: 'Corporate' };
     document.getElementById('editor-model-title').textContent = model.name;
-    document.getElementById('editor-model-id').textContent = `ID: ${model.id} • Category: ${categoryLabels[model.category] || model.category}`;
+    document.getElementById('editor-model-id').textContent = `ID: ${model.id} • Topic: ${topicLabels[model.topic || 'product'] || 'Product'} • Category: ${categoryLabels[model.category] || model.category}`;
 
     const isDraft = model.status === 'draft';
     const pill = document.getElementById('editor-model-status-pill');
     pill.textContent = isDraft ? 'Draft' : 'Published';
-    pill.className = `px-2.5 py-0.5 font-mono text-[10px] tracking-[0.16em] uppercase border ${
+    pill.className = `px-2.5 py-0.5 font-mono text-[10px] uppercase border ${
       isDraft ? 'border-amber-500/60 text-amber-300 bg-amber-950/30' : 'border-emerald-500/60 text-emerald-300 bg-emerald-950/30'
     }`;
 
@@ -320,7 +325,7 @@
 
     document.querySelectorAll('.admin-tab').forEach((tab) => {
       const active = tab.dataset.tab === state.activeTab;
-      tab.className = `admin-tab px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] border transition-colors ${
+      tab.className = `admin-tab px-4 py-2 font-mono text-xs uppercase border transition-colors ${
         active
           ? 'border-primary bg-primary text-black font-semibold'
           : 'border-titanium-slate bg-surface-container text-muted-silver hover:text-white'
@@ -331,35 +336,146 @@
       panel.classList.toggle('hidden', panel.id !== `panel-${state.activeTab}`);
     });
 
-    // Populate Info & Press Kit fields
+    // Populate Info & Press Kits fields
     document.getElementById('field-name').value = model.name || '';
+    const topicEl = document.getElementById('field-topic');
+    if (topicEl) topicEl.value = model.topic || 'product';
     document.getElementById('field-category').value = model.category || 'route';
     document.getElementById('field-subtitle').value = model.subtitle || '';
-    document.getElementById('field-summaryStats').value = model.summaryStats || '';
     document.getElementById('field-badge').value = model.badge || '';
-    document.getElementById('field-heading').value = model.heading || '';
     document.getElementById('field-coverImage').value = model.coverImage || '';
     document.getElementById('preview-cover').src = model.coverImage || '';
 
-    const kit = model.pressKit || {};
-    document.getElementById('field-kit-tag').value = kit.tag || '';
-    document.getElementById('field-kit-meta').value = kit.meta || '';
-    document.getElementById('field-kit-title').value = kit.title || '';
-    document.getElementById('field-kit-desc').value = kit.desc || '';
-    document.getElementById('field-kit-filename').value = kit.filename || '';
-    document.getElementById('field-kit-weight').value = kit.weight || '';
-    document.getElementById('field-kit-fileUrl').value = kit.fileUrl || '';
+    const rawKits = Array.isArray(model.pressKits) && model.pressKits.length > 0
+      ? model.pressKits
+      : (model.pressKit && (model.pressKit.title || model.pressKit.fileUrl || model.pressKit.filename)
+          ? [{ id: 'kit-1', ...model.pressKit }]
+          : []);
+    state.editingPressKits = rawKits.map((k, idx) => ({
+      id: k.id || `kit-${idx + 1}`,
+      title: k.title || '',
+      desc: k.desc || '',
+      filename: k.filename || '',
+      fileUrl: k.fileUrl || '',
+    }));
+    renderAdminPressKits();
 
     renderPhotosList(model);
     renderVideosList(model);
     renderTelemetryList(model);
   }
 
+  function syncPressKitsFromDom() {
+    const container = document.getElementById('admin-presskits-list');
+    if (!container) return;
+    const cards = Array.from(container.querySelectorAll('.js-kit-card'));
+    if (cards.length === 0) return;
+    state.editingPressKits = cards.map((card, idx) => ({
+      id: card.dataset.kitId || `kit-${idx + 1}`,
+      title: card.querySelector('.js-kit-title').value.trim(),
+      desc: card.querySelector('.js-kit-desc').value.trim(),
+      filename: card.querySelector('.js-kit-filename').value.trim(),
+      fileUrl: card.querySelector('.js-kit-fileUrl').value.trim(),
+    }));
+  }
+
+  function renderAdminPressKits() {
+    const container = document.getElementById('admin-presskits-list');
+    if (!container) return;
+    if (state.editingPressKits.length === 0) {
+      container.innerHTML = `<div class="p-4 border border-dashed border-titanium-slate text-center text-xs text-muted-silver">No press kits yet. Click "Add Press Kit".</div>`;
+      return;
+    }
+
+    container.innerHTML = state.editingPressKits
+      .map(
+        (kit, idx) => `
+      <div class="js-kit-card bg-carbon-dark border border-titanium-slate p-4 space-y-4" data-kit-id="${escapeHtml(kit.id)}">
+        <div class="flex items-center justify-between gap-2 border-b border-titanium-slate/70 pb-2">
+          <span class="font-mono text-[11px] uppercase text-primary-light">
+            Press Kit #${idx + 1}${idx === state.editingPressKits.length - 1 ? ' (Latest — shown first)' : ''}
+          </span>
+          <div class="flex items-center gap-1">
+            <button type="button" class="p-1 border border-titanium-slate text-muted-silver hover:text-white disabled:opacity-25 js-kit-move" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="Move Up">
+              <span class="material-symbols-outlined text-[14px]">keyboard_arrow_up</span>
+            </button>
+            <button type="button" class="p-1 border border-titanium-slate text-muted-silver hover:text-white disabled:opacity-25 js-kit-move" data-idx="${idx}" data-dir="1" ${idx === state.editingPressKits.length - 1 ? 'disabled' : ''} title="Move Down">
+              <span class="material-symbols-outlined text-[14px]">keyboard_arrow_down</span>
+            </button>
+            <button type="button" class="p-1 border border-red-900/50 text-red-400 hover:bg-red-950/60 js-kit-del" data-idx="${idx}" title="Delete">
+              <span class="material-symbols-outlined text-[14px]">delete</span>
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="md:col-span-2">
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1.5">Press Kit Title</label>
+            <input type="text" value="${escapeHtml(kit.title)}" class="js-kit-title w-full bg-surface-container border border-titanium-slate px-3.5 py-2 text-sm text-white focus:border-primary focus:ring-0" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1.5">Description</label>
+            <textarea rows="2" class="js-kit-desc w-full bg-surface-container border border-titanium-slate px-3.5 py-2 text-sm text-white focus:border-primary focus:ring-0">${escapeHtml(kit.desc)}</textarea>
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1.5">Download Filename</label>
+            <input type="text" value="${escapeHtml(kit.filename)}" class="js-kit-filename w-full bg-surface-container border border-titanium-slate px-3.5 py-2 text-sm text-white focus:border-primary focus:ring-0" />
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1.5">PDF File (URL or Upload)</label>
+            <div class="flex gap-2">
+              <input type="text" value="${escapeHtml(kit.fileUrl)}" placeholder="uploads/files/..." class="js-kit-fileUrl flex-1 bg-surface-container border border-titanium-slate px-3 py-2 text-sm text-white focus:border-primary focus:ring-0" />
+              <label class="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-surface-high hover:bg-primary hover:text-black text-xs font-mono uppercase cursor-pointer transition-colors whitespace-nowrap">
+                <span class="material-symbols-outlined text-[15px]">upload_file</span>
+                Upload PDF
+                <input type="file" accept=".pdf,application/pdf" class="hidden js-kit-upload" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+      `
+      )
+      .join('');
+
+    container.querySelectorAll('.js-kit-move').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        syncPressKitsFromDom();
+        const i = Number(btn.dataset.idx);
+        const target = i + Number(btn.dataset.dir);
+        if (target < 0 || target >= state.editingPressKits.length) return;
+        [state.editingPressKits[i], state.editingPressKits[target]] = [state.editingPressKits[target], state.editingPressKits[i]];
+        renderAdminPressKits();
+      });
+    });
+
+    container.querySelectorAll('.js-kit-del').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        syncPressKitsFromDom();
+        state.editingPressKits.splice(Number(btn.dataset.idx), 1);
+        renderAdminPressKits();
+      });
+    });
+
+    container.querySelectorAll('.js-kit-upload').forEach((input) => {
+      input.addEventListener('change', async () => {
+        const f = input.files?.[0];
+        if (!f) return;
+        const card = input.closest('.js-kit-card');
+        const res = await uploadFile(f, 'pdf');
+        if (card) {
+          card.querySelector('.js-kit-fileUrl').value = res.fileUrl;
+          card.querySelector('.js-kit-filename').value = res.filename;
+        }
+        showToast('PDF press kit uploaded.');
+      });
+    });
+  }
+
   function renderSectionItemControls(section, item, idx, total) {
     const isDraft = item.status === 'draft';
     return `
       <div class="flex items-center gap-1.5 flex-shrink-0">
-        <button type="button" class="px-2 py-1 border text-[10px] font-mono uppercase tracking-wider js-toggle-item-status ${
+        <button type="button" class="px-2 py-1 border text-[10px] font-mono uppercase js-toggle-item-status ${
           isDraft ? 'border-amber-500/50 text-amber-300' : 'border-emerald-500/50 text-emerald-300'
         }" data-section="${section}" data-id="${escapeHtml(item.id)}" data-status="${isDraft ? 'published' : 'draft'}">
           ${isDraft ? 'Draft' : 'Published'}
@@ -394,9 +510,8 @@
           <div class="flex items-center gap-4 min-w-0">
             <img src="${escapeHtml(photo.src)}" alt="" class="w-24 h-16 object-cover bg-black border border-titanium-slate flex-shrink-0" />
             <div class="min-w-0">
-              <div class="text-sm font-medium text-white truncate">${escapeHtml(photo.title)}</div>
-              <div class="font-mono text-xs text-primary mt-0.5">${escapeHtml(photo.meta)}</div>
-              <div class="font-mono text-[11px] text-muted-silver truncate">${escapeHtml(photo.downloadName)}</div>
+              <div class="text-sm font-medium text-white truncate">${escapeHtml(photo.downloadName || photo.title || photo.src)}</div>
+              <div class="font-mono text-[11px] text-muted-silver truncate">${escapeHtml(photo.src)}</div>
             </div>
           </div>
           ${renderSectionItemControls('photos', photo, idx, items.length)}
@@ -421,8 +536,7 @@
           <div class="flex items-center gap-4 min-w-0">
             <img src="${escapeHtml(vid.poster)}" alt="" class="w-24 h-16 object-cover bg-black border border-titanium-slate flex-shrink-0" />
             <div class="min-w-0">
-              <div class="text-sm font-medium text-white truncate">${escapeHtml(vid.title)}</div>
-              <div class="font-mono text-xs text-primary mt-0.5">${escapeHtml(vid.duration)} • ${escapeHtml(vid.meta)}</div>
+              <div class="text-sm font-medium text-white truncate">${escapeHtml(vid.downloadName || vid.title || vid.src)}</div>
               <div class="font-mono text-[11px] text-muted-silver truncate">${escapeHtml(vid.src)}</div>
             </div>
           </div>
@@ -451,7 +565,7 @@
             </div>
             <div class="min-w-0">
               <div class="text-sm font-medium text-white truncate">${escapeHtml(row.doc)}</div>
-              <div class="font-mono text-xs text-primary mt-0.5">${escapeHtml(row.val)} • ${escapeHtml(row.format)}</div>
+              <div class="font-mono text-xs text-primary mt-0.5">${escapeHtml(row.format || '')}</div>
               <div class="font-mono text-[11px] text-muted-silver truncate">${escapeHtml(row.file)}</div>
             </div>
           </div>
@@ -523,12 +637,13 @@
 
   function openPhotoModal(model, existing = null) {
     const isEdit = Boolean(existing);
+    let uploadedWeight = existing?.weight || '';
     openModal(
       isEdit ? 'Edit Photo' : 'Add HD Photo',
       `
       <form id="modal-photo-form" class="space-y-4">
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Photo File (Auto WebP + original HD preserved)</label>
+          <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Photo File (Auto WebP + original HD preserved)</label>
           <div class="flex gap-2">
             <input id="mp-src" type="text" required value="${escapeHtml(existing?.src || '')}" placeholder="uploads/previews/..." class="flex-1 bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
             <label class="px-3 py-2 bg-surface-high hover:bg-primary hover:text-black font-mono text-xs uppercase cursor-pointer">
@@ -538,27 +653,13 @@
           </div>
           <input id="mp-downloadSrc" type="hidden" value="${escapeHtml(existing?.downloadSrc || existing?.src || '')}" />
         </div>
-        <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Title</label>
-          <input id="mp-title" type="text" required value="${escapeHtml(existing?.title || '')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
-        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Format / Type</label>
-            <input id="mp-type" type="text" value="${escapeHtml(existing?.type || 'JPG / RAW')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Size</label>
-            <input id="mp-weight" type="text" value="${escapeHtml(existing?.weight || '')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Download Filename</label>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Download Filename</label>
             <input id="mp-downloadName" type="text" value="${escapeHtml(existing?.downloadName || '')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Status</label>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Status</label>
             <select id="mp-status" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">
               <option value="published" ${existing?.status !== 'draft' ? 'selected' : ''}>Published</option>
               <option value="draft" ${existing?.status === 'draft' ? 'selected' : ''}>Draft</option>
@@ -581,29 +682,32 @@
           const res = await uploadFile(f, 'photo');
           root.querySelector('#mp-src').value = res.src;
           root.querySelector('#mp-downloadSrc').value = res.downloadSrc;
-          root.querySelector('#mp-weight').value = res.weight;
+          uploadedWeight = res.weight || uploadedWeight;
           if (!root.querySelector('#mp-downloadName').value) {
             root.querySelector('#mp-downloadName').value = res.filename;
-          }
-          if (!root.querySelector('#mp-title').value) {
-            root.querySelector('#mp-title').value = res.filename.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
           }
           showToast('Photo optimised and uploaded.');
         });
 
         root.querySelector('#modal-photo-form').addEventListener('submit', async (e) => {
           e.preventDefault();
-          const type = root.querySelector('#mp-type').value.trim() || 'JPG';
-          const weight = root.querySelector('#mp-weight').value.trim() || 'HD';
+          const src = root.querySelector('#mp-src').value.trim();
+          const downloadSrc = root.querySelector('#mp-downloadSrc').value.trim() || src;
+          const downloadName = root.querySelector('#mp-downloadName').value.trim() || existing?.downloadName || src.split('/').pop() || 'Rodin_Press_Photo.jpg';
+          const fallbackTitle = existing?.title || downloadName.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+          const extType = (downloadName.split('.').pop() || 'JPG').toUpperCase();
+          const type = existing?.type || extType;
+          const weight = uploadedWeight || existing?.weight || '';
+          const meta = weight ? `${weight} • ${type}` : (existing?.meta || type);
           const payload = {
-            src: root.querySelector('#mp-src').value.trim(),
-            downloadSrc: root.querySelector('#mp-downloadSrc').value.trim() || root.querySelector('#mp-src').value.trim(),
-            title: root.querySelector('#mp-title').value.trim(),
-            alt: root.querySelector('#mp-title').value.trim(),
+            src,
+            downloadSrc,
+            title: fallbackTitle,
+            alt: existing?.alt || fallbackTitle,
             type,
             weight,
-            meta: `${weight} • ${type}`,
-            downloadName: root.querySelector('#mp-downloadName').value.trim() || 'Rodin_Press_Photo.jpg',
+            meta,
+            downloadName,
             status: root.querySelector('#mp-status').value,
           };
           const url = isEdit
@@ -629,11 +733,7 @@
       `
       <form id="modal-video-form" class="space-y-4">
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Title</label>
-          <input id="mv-title" type="text" required value="${escapeHtml(existing?.title || '')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
-        </div>
-        <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Video File (Server upload or external 4K URL)</label>
+          <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Video File (Server upload or external 4K URL)</label>
           <div class="flex gap-2">
             <input id="mv-src" type="text" required value="${escapeHtml(existing?.src || '')}" placeholder="uploads/files/... or https://..." class="flex-1 bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
             <label class="px-3 py-2 bg-surface-high hover:bg-primary hover:text-black font-mono text-xs uppercase cursor-pointer">
@@ -643,7 +743,7 @@
           </div>
         </div>
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Poster Image (Thumbnail)</label>
+          <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Poster Image (Thumbnail)</label>
           <div class="flex gap-2">
             <input id="mv-poster" type="text" required value="${escapeHtml(existing?.poster || '')}" class="flex-1 bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
             <label class="px-3 py-2 bg-surface-high hover:bg-primary hover:text-black font-mono text-xs uppercase cursor-pointer">
@@ -654,21 +754,11 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Duration / Resolution</label>
-            <input id="mv-duration" type="text" value="${escapeHtml(existing?.duration || '02:00 • 4K 60FPS')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Metadata</label>
-            <input id="mv-meta" type="text" value="${escapeHtml(existing?.meta || 'ProRes 422 HQ • 4K')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Download Filename</label>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Download Filename</label>
             <input id="mv-downloadName" type="text" value="${escapeHtml(existing?.downloadName || '')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Status</label>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Status</label>
             <select id="mv-status" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">
               <option value="published" ${existing?.status !== 'draft' ? 'selected' : ''}>Published</option>
               <option value="draft" ${existing?.status === 'draft' ? 'selected' : ''}>Draft</option>
@@ -707,13 +797,16 @@
 
         root.querySelector('#modal-video-form').addEventListener('submit', async (e) => {
           e.preventDefault();
+          const src = root.querySelector('#mv-src').value.trim();
+          const downloadName = root.querySelector('#mv-downloadName').value.trim() || existing?.downloadName || src.split('/').pop() || 'Rodin_Video_4K.mp4';
+          const fallbackTitle = existing?.title || downloadName.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
           const payload = {
-            title: root.querySelector('#mv-title').value.trim(),
-            src: root.querySelector('#mv-src').value.trim(),
+            title: fallbackTitle,
+            src,
             poster: root.querySelector('#mv-poster').value.trim(),
-            duration: root.querySelector('#mv-duration').value.trim(),
-            meta: root.querySelector('#mv-meta').value.trim(),
-            downloadName: root.querySelector('#mv-downloadName').value.trim() || 'Rodin_Video_4K.mp4',
+            duration: existing?.duration || '',
+            meta: existing?.meta || '',
+            downloadName,
             status: root.querySelector('#mv-status').value,
           };
           const url = isEdit
@@ -739,31 +832,25 @@
       `
       <form id="modal-tel-form" class="space-y-4">
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Document</label>
+          <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Document</label>
           <input id="mt-doc" type="text" required value="${escapeHtml(existing?.doc || '')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Key Value</label>
-            <input id="mt-val" type="text" required value="${escapeHtml(existing?.val || '')}" placeholder="e.g. 2,280 kg @ 240 km/h" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Material Icon</label>
-            <select id="mt-icon" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">
-              <option value="description" ${existing?.icon === 'description' ? 'selected' : ''}>description (Document)</option>
-              <option value="speed" ${existing?.icon === 'speed' ? 'selected' : ''}>speed (Telemetry)</option>
-              <option value="air" ${existing?.icon === 'air' ? 'selected' : ''}>air (Aero)</option>
-              <option value="engineering" ${existing?.icon === 'engineering' ? 'selected' : ''}>engineering (Engineering)</option>
-            </select>
-          </div>
+        <div>
+          <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Material Icon</label>
+          <select id="mt-icon" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">
+            <option value="description" ${existing?.icon === 'description' ? 'selected' : ''}>description (Document)</option>
+            <option value="speed" ${existing?.icon === 'speed' ? 'selected' : ''}>speed (Telemetry)</option>
+            <option value="air" ${existing?.icon === 'air' ? 'selected' : ''}>air (Aero)</option>
+            <option value="engineering" ${existing?.icon === 'engineering' ? 'selected' : ''}>engineering (Engineering)</option>
+          </select>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Format &amp; Size</label>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Format &amp; Size</label>
             <input id="mt-format" type="text" value="${escapeHtml(existing?.format || 'PDF • 5 MB')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Status</label>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Status</label>
             <select id="mt-status" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">
               <option value="published" ${existing?.status !== 'draft' ? 'selected' : ''}>Published</option>
               <option value="draft" ${existing?.status === 'draft' ? 'selected' : ''}>Draft</option>
@@ -771,7 +858,7 @@
           </div>
         </div>
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">PDF / CSV File</label>
+          <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">PDF / CSV File</label>
           <div class="flex gap-2">
             <input id="mt-fileUrl" type="text" value="${escapeHtml(existing?.fileUrl || '')}" placeholder="uploads/files/..." class="flex-1 bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
             <label class="px-3 py-2 bg-surface-high hover:bg-primary hover:text-black font-mono text-xs uppercase cursor-pointer">
@@ -804,7 +891,7 @@
           e.preventDefault();
           const payload = {
             doc: root.querySelector('#mt-doc').value.trim(),
-            val: root.querySelector('#mt-val').value.trim(),
+            val: existing?.val || '',
             icon: root.querySelector('#mt-icon').value,
             format: root.querySelector('#mt-format').value.trim(),
             fileUrl: root.querySelector('#mt-fileUrl').value.trim(),
@@ -892,7 +979,7 @@
   }
 
   /* ========================================================================
-     6TH STITCH TEMPLATE: SEND CONFIDENTIAL ACCESS & PRESS TOKEN KEYS
+     SEND CONFIDENTIAL ACCESS & PRESS TOKEN KEYS
      ======================================================================== */
   function openPressTokenModal(defaults = {}) {
     const activeKeys = state.pressKeys.filter((k) => k.active);
@@ -903,39 +990,104 @@
           .join('')
       : `<option value="${escapeHtml(defaultToken)}">${escapeHtml(defaultToken)}</option>`;
 
+    const scopeModels = state.models || [];
+    const scopeItemTypes = [
+      { id: 'press-kit', label: 'Press Kit PDF' },
+      { id: 'photos', label: 'HD Photos' },
+      { id: 'videos', label: 'Videos & Audio' },
+      { id: 'telemetry', label: 'Telemetry Sheets' },
+    ];
+    const validityHourPresets = [
+      '6 hours',
+      '12 hours',
+      '24 hours',
+      '48 hours',
+      '72 hours',
+      '96 hours',
+      '168 hours (7 days)',
+      '720 hours (30 days)',
+    ];
+    const defaultValidity = defaults.validity || '72 hours';
+    const presetMatched = validityHourPresets.includes(defaultValidity);
+    const defaultFutureIso = (() => {
+      const d = new Date(Date.now() + 72 * 3600 * 1000);
+      d.setMinutes(0, 0, 0);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    })();
+
     openModal(
-      'Send Confidential Access & Token Key (Stitch Template)',
+      'Send Confidential Access & Token Key',
       `
       <form id="modal-press-token-form" class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Journalist / Recipient Name</label>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Journalist / Recipient Name</label>
             <input id="pt-name" type="text" required value="${escapeHtml(defaults.recipientName || '')}" placeholder="e.g. Mr. James Thornton" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Journalist Email *</label>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Journalist Email *</label>
             <input id="pt-email" type="email" required value="${escapeHtml(defaults.recipientEmail || '')}" placeholder="journalist@media.com" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Press Token Key</label>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Press Token Key</label>
             <select id="pt-token" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">${keyOptions}</select>
           </div>
-          <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Accredited Scope</label>
-            <input id="pt-scope" type="text" value="${escapeHtml(defaults.scopeLabel || 'Full Master 8K + Press Kits')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+          <div id="pt-scope">
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Accredited Scope</label>
+            <button type="button" id="pt-scope-toggle" class="w-full bg-carbon-dark border border-titanium-slate hover:border-primary px-3 py-2 text-sm text-white flex items-center justify-between gap-2 text-left">
+              <span id="pt-scope-summary" class="truncate">All Models &amp; Items</span>
+              <span id="pt-scope-chevron" class="material-symbols-outlined text-[18px] text-muted-silver flex-shrink-0 transition-transform">expand_more</span>
+            </button>
+            <div id="pt-scope-menu" class="hidden mt-1.5 bg-carbon-dark border border-primary/50 p-3 space-y-3 max-h-60 overflow-y-auto">
+              <div>
+                <div class="font-mono text-[10px] uppercase text-primary mb-1.5">Vehicles &amp; Topics</div>
+                <div class="space-y-1.5">
+                  ${scopeModels
+                    .map(
+                      (m) => `
+                      <label class="flex items-center gap-2 text-xs text-white cursor-pointer select-none">
+                        <input type="checkbox" class="js-pt-scope-model accent-[#A28D5B]" value="${escapeHtml(m.name)}" checked />
+                        <span class="truncate">${escapeHtml(m.name)}</span>
+                      </label>`
+                    )
+                    .join('')}
+                </div>
+              </div>
+              <div class="border-t border-titanium-slate/60 pt-2.5">
+                <div class="font-mono text-[10px] uppercase text-primary mb-1.5">Accessible Items</div>
+                <div class="space-y-1.5">
+                  ${scopeItemTypes
+                    .map(
+                      (it) => `
+                      <label class="flex items-center gap-2 text-xs text-white cursor-pointer select-none">
+                        <input type="checkbox" class="js-pt-scope-item accent-[#A28D5B]" value="${escapeHtml(it.label)}" checked />
+                        <span>${escapeHtml(it.label)}</span>
+                      </label>`
+                    )
+                    .join('')}
+                </div>
+              </div>
+            </div>
           </div>
-          <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Validity</label>
-            <input id="pt-validity" type="text" value="${escapeHtml(defaults.validity || '72 hours')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
+          <div id="pt-validity" class="space-y-1.5">
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Validity</label>
+            <select id="pt-validity-select" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">
+              ${validityHourPresets
+                .map((p) => `<option value="${escapeHtml(p)}" ${(presetMatched ? p === defaultValidity : false) ? 'selected' : ''}>${escapeHtml(p)}</option>`)
+                .join('')}
+              <option value="__custom_datetime__" ${!presetMatched ? 'selected' : ''}>Custom date &amp; time...</option>
+            </select>
+            <input id="pt-validity-datetime" type="datetime-local" value="${escapeHtml(defaultFutureIso)}" class="${presetMatched ? 'hidden ' : ''}w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
           <button type="button" id="pt-btn-preview" class="px-4 py-2 border border-titanium-slate hover:border-primary text-xs font-mono uppercase text-primary-light">
-            Preview Stitch Email
+            Preview Email
           </button>
-          <button type="submit" class="px-5 py-2.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase tracking-wider">
+          <button type="submit" class="px-5 py-2.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase">
             Send Token Email
           </button>
         </div>
@@ -945,12 +1097,78 @@
       </form>
       `,
       (root) => {
+        const scopeToggle = root.querySelector('#pt-scope-toggle');
+        const scopeMenu = root.querySelector('#pt-scope-menu');
+        const scopeChevron = root.querySelector('#pt-scope-chevron');
+        const scopeSummaryEl = root.querySelector('#pt-scope-summary');
+        const validitySelect = root.querySelector('#pt-validity-select');
+        const validityDatetime = root.querySelector('#pt-validity-datetime');
+
+        const getScopeSelection = () => {
+          const modelBoxes = Array.from(root.querySelectorAll('.js-pt-scope-model'));
+          const itemBoxes = Array.from(root.querySelectorAll('.js-pt-scope-item'));
+          const selectedModels = modelBoxes.filter((cb) => cb.checked).map((cb) => cb.value);
+          const selectedItems = itemBoxes.filter((cb) => cb.checked).map((cb) => cb.value);
+          return { modelBoxes, itemBoxes, selectedModels, selectedItems };
+        };
+
+        const computeScopeLabel = () => {
+          const { modelBoxes, itemBoxes, selectedModels, selectedItems } = getScopeSelection();
+          const allModelsChecked = modelBoxes.length > 0 && selectedModels.length === modelBoxes.length;
+          const allItemsChecked = itemBoxes.length > 0 && selectedItems.length === itemBoxes.length;
+
+          const modelsText = allModelsChecked
+            ? 'All Models'
+            : selectedModels.length > 0
+              ? selectedModels.join(', ')
+              : 'No Model Selected';
+          const itemsText = allItemsChecked
+            ? 'Full Master 8K + Press Kits'
+            : selectedItems.length > 0
+              ? selectedItems.join(', ')
+              : 'No Item Selected';
+
+          scopeSummaryEl.textContent = allModelsChecked && allItemsChecked
+            ? 'All Models & Items'
+            : `${selectedModels.length} model(s) · ${selectedItems.length} item(s)`;
+
+          return `${modelsText} — ${itemsText}`;
+        };
+
+        computeScopeLabel();
+
+        scopeToggle.addEventListener('click', () => {
+          const opening = scopeMenu.classList.toggle('hidden') === false;
+          scopeChevron.style.transform = opening ? 'rotate(180deg)' : '';
+        });
+
+        root.querySelectorAll('.js-pt-scope-model, .js-pt-scope-item').forEach((cb) => {
+          cb.addEventListener('change', computeScopeLabel);
+        });
+
+        validitySelect.addEventListener('change', () => {
+          const isCustom = validitySelect.value === '__custom_datetime__';
+          validityDatetime.classList.toggle('hidden', !isCustom);
+        });
+
+        const getValidityLabel = () => {
+          if (validitySelect.value !== '__custom_datetime__') {
+            return validitySelect.value;
+          }
+          const raw = validityDatetime.value;
+          if (!raw) return '72 hours';
+          const dt = new Date(raw);
+          if (Number.isNaN(dt.getTime())) return raw.replace('T', ' ');
+          const pad = (n) => String(n).padStart(2, '0');
+          return `Until ${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+        };
+
         const readPayload = () => ({
           recipientName: root.querySelector('#pt-name').value.trim(),
           recipientEmail: root.querySelector('#pt-email').value.trim(),
           tokenCode: root.querySelector('#pt-token').value,
-          scopeLabel: root.querySelector('#pt-scope').value.trim(),
-          validity: root.querySelector('#pt-validity').value.trim(),
+          scopeLabel: computeScopeLabel(),
+          validity: getValidityLabel(),
           submissionId: defaults.submissionId || null,
         });
 
@@ -1012,7 +1230,7 @@
   function renderSubmissions() {
     document.querySelectorAll('.sub-channel-btn').forEach((btn) => {
       const active = btn.dataset.channel === state.subChannelFilter;
-      btn.className = `sub-channel-btn px-3 py-1.5 border font-mono text-[11px] uppercase tracking-wider ${
+      btn.className = `sub-channel-btn px-3 py-1.5 border font-mono text-[11px] uppercase ${
         active
           ? 'border-primary bg-surface-high text-primary-light'
           : 'border-titanium-slate bg-carbon-dark text-muted-silver hover:text-white'
@@ -1076,7 +1294,7 @@
               </div>
             </div>
             <div class="flex items-center gap-2 flex-shrink-0">
-              <button type="button" class="px-3.5 py-2 bg-surface-high hover:bg-primary hover:text-black font-mono text-xs uppercase tracking-wider transition-colors js-open-sub" data-id="${escapeHtml(s.id)}">
+              <button type="button" class="px-3.5 py-2 bg-surface-high hover:bg-primary hover:text-black font-mono text-xs uppercase transition-colors js-open-sub" data-id="${escapeHtml(s.id)}">
                 Open &amp; Emails
               </button>
               <button type="button" class="p-2 border border-red-900/50 text-red-400 hover:bg-red-950/60 js-del-sub" data-id="${escapeHtml(s.id)}" title="Delete">
@@ -1161,7 +1379,7 @@
 
         <div class="border-t border-titanium-slate pt-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-mono text-[11px] uppercase tracking-wider text-primary">Generated Emails (Stitch Templates)</span>
+            <span class="font-mono text-[11px] uppercase text-primary">Generated Emails (Stitch Templates)</span>
             <div class="flex flex-wrap gap-2">
               <button type="button" class="px-3 py-1.5 border border-titanium-slate hover:border-primary font-mono text-[11px] uppercase js-sub-preview" data-kind="client">
                 Preview Client Email
@@ -1525,7 +1743,7 @@
   function renderCareers() {
     document.querySelectorAll('.career-type-btn').forEach((btn) => {
       const active = btn.dataset.careerType === state.careerTypeFilter;
-      btn.className = `career-type-btn px-3 py-1.5 border font-mono text-[11px] uppercase tracking-wider ${
+      btn.className = `career-type-btn px-3 py-1.5 border font-mono text-[11px] uppercase ${
         active
           ? 'border-primary bg-surface-high text-primary-light'
           : 'border-titanium-slate bg-carbon-dark text-muted-silver hover:text-white'
@@ -1686,25 +1904,25 @@
       <form id="modal-career-form" class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="sm:col-span-2">
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Role Title *</label>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Role Title *</label>
             <input id="cj-title" type="text" required value="${escapeHtml(existing?.title || '')}" placeholder="e.g. Aerodynamics Engineer" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Listing Type</label>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Listing Type</label>
             <select id="cj-type" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">
               <option value="job" ${existing?.type !== 'internship' ? 'selected' : ''}>Job</option>
               <option value="internship" ${existing?.type === 'internship' ? 'selected' : ''}>Internship</option>
             </select>
           </div>
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Status</label>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Status</label>
             <select id="cj-status" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">
               <option value="published" ${existing?.status !== 'draft' ? 'selected' : ''}>Published</option>
               <option value="draft" ${existing?.status === 'draft' ? 'selected' : ''}>Draft</option>
             </select>
           </div>
           <div class="sm:col-span-2">
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Location / Entity (Grouping) *</label>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Location / Entity (Grouping) *</label>
             <input id="cj-location" list="cj-location-list" type="text" required value="${escapeHtml(existing?.location || 'HQ IN NEW ZEALAND')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
             <datalist id="cj-location-list">
               ${knownLocations.map((loc) => `<option value="${escapeHtml(loc)}"></option>`).join('')}
@@ -1713,14 +1931,14 @@
         </div>
 
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Introduction Paragraph</label>
+          <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Introduction Paragraph</label>
           <textarea id="cj-intro" rows="3" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" placeholder="General role overview...">${escapeHtml(existing?.intro || '')}</textarea>
         </div>
 
         <div class="border-t border-titanium-slate pt-4 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-primary">Listing Sections</span>
-            <button type="button" id="cj-add-section" class="inline-flex items-center gap-1 px-3 py-1 bg-surface-high hover:bg-primary hover:text-black font-mono text-[10px] uppercase tracking-wider transition-colors">
+            <span class="font-mono text-[11px] uppercase text-primary">Listing Sections</span>
+            <button type="button" id="cj-add-section" class="inline-flex items-center gap-1 px-3 py-1 bg-surface-high hover:bg-primary hover:text-black font-mono text-[10px] uppercase transition-colors">
               <span class="material-symbols-outlined text-[14px]">add</span>
               Add Section
             </button>
@@ -1729,23 +1947,23 @@
         </div>
 
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Closing Text (optional)</label>
+          <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Closing Text (optional)</label>
           <input id="cj-closing" type="text" value="${escapeHtml(existing?.closing || '')}" placeholder="e.g. Ready to push the limits of innovation?" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">CTA Button Label</label>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">CTA Button Label</label>
             <input id="cj-applyLabel" type="text" value="${escapeHtml(existing?.applyLabel || 'REGISTER YOUR INTEREST')}" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Optional External URL (if empty: on-site application form)</label>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Optional External URL (if empty: on-site application form)</label>
             <input id="cj-externalUrl" type="url" value="${escapeHtml(existing?.externalUrl || '')}" placeholder="https://..." class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
           </div>
         </div>
 
         <div class="flex justify-end gap-2 pt-3 border-t border-titanium-slate">
-          <button type="submit" class="px-5 py-2.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase tracking-wider">
+          <button type="submit" class="px-5 py-2.5 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase">
             ${isEdit ? 'Save Changes' : 'Create Listing'}
           </button>
         </div>
@@ -1778,7 +1996,7 @@
               (sec, idx) => `
               <div class="cj-section-card bg-carbon-dark border border-titanium-slate p-3.5 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="font-mono text-[10px] uppercase tracking-wider text-primary-light">Section ${idx + 1}</span>
+                  <span class="font-mono text-[10px] uppercase text-primary-light">Section ${idx + 1}</span>
                   <div class="flex items-center gap-1">
                     <button type="button" class="p-1 border border-titanium-slate text-muted-silver hover:text-white disabled:opacity-25 js-sec-move" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="Move Up">
                       <span class="material-symbols-outlined text-[14px]">keyboard_arrow_up</span>
@@ -2055,18 +2273,29 @@
       `
       <form id="modal-new-model-form" class="space-y-4">
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Model Name</label>
+          <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Model Name</label>
           <input id="nm-name" type="text" required placeholder="e.g. RODIN SC410 LE MANS" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
         </div>
-        <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Category</label>
-          <select id="nm-category" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">
-            <option value="route">Road</option>
-            <option value="piste">Track</option>
-          </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Topic (Press Hub)</label>
+            <select id="nm-topic" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">
+              <option value="product">Product</option>
+              <option value="motorsport">Motorsport</option>
+              <option value="corporate">Corporate</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Category</label>
+            <select id="nm-category" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white">
+              <option value="route">Road</option>
+              <option value="piste">Track</option>
+              <option value="corporate">Corporate / Brand</option>
+            </select>
+          </div>
         </div>
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Short Description</label>
+          <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Short Description</label>
           <input id="nm-subtitle" type="text" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
         </div>
         <div class="flex justify-end pt-2">
@@ -2084,6 +2313,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               name: root.querySelector('#nm-name').value.trim(),
+              topic: root.querySelector('#nm-topic').value,
               category: root.querySelector('#nm-category').value,
               subtitle: root.querySelector('#nm-subtitle').value.trim(),
               status: 'draft',
@@ -2122,30 +2352,34 @@
     showToast('Model deleted.');
   });
 
+  document.getElementById('btn-add-presskit')?.addEventListener('click', () => {
+    syncPressKitsFromDom();
+    state.editingPressKits.push({
+      id: `kit-${Date.now()}`,
+      title: '',
+      desc: '',
+      filename: '',
+      fileUrl: '',
+    });
+    renderAdminPressKits();
+  });
+
   document.getElementById('form-model-info').addEventListener('submit', async (e) => {
     e.preventDefault();
     const model = getSelectedModel();
     if (!model) return;
+    syncPressKitsFromDom();
     await api(`/api/admin/models/${encodeURIComponent(model.id)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name: document.getElementById('field-name').value.trim(),
+        topic: document.getElementById('field-topic')?.value || 'product',
         category: document.getElementById('field-category').value,
         subtitle: document.getElementById('field-subtitle').value.trim(),
-        summaryStats: document.getElementById('field-summaryStats').value.trim(),
         badge: document.getElementById('field-badge').value.trim(),
-        heading: document.getElementById('field-heading').value.trim(),
         coverImage: document.getElementById('field-coverImage').value.trim(),
-        pressKit: {
-          tag: document.getElementById('field-kit-tag').value.trim(),
-          meta: document.getElementById('field-kit-meta').value.trim(),
-          title: document.getElementById('field-kit-title').value.trim(),
-          desc: document.getElementById('field-kit-desc').value.trim(),
-          filename: document.getElementById('field-kit-filename').value.trim(),
-          weight: document.getElementById('field-kit-weight').value.trim(),
-          fileUrl: document.getElementById('field-kit-fileUrl').value.trim(),
-        },
+        pressKits: state.editingPressKits,
       }),
     });
     await loadAll();
@@ -2159,16 +2393,6 @@
     document.getElementById('field-coverImage').value = res.src;
     document.getElementById('preview-cover').src = res.src;
     showToast('Cover image optimised as WebP.');
-  });
-
-  document.getElementById('upload-kit-pdf').addEventListener('change', async (e) => {
-    const f = e.target.files[0];
-    if (!f) return;
-    const res = await uploadFile(f, 'pdf');
-    document.getElementById('field-kit-fileUrl').value = res.fileUrl;
-    document.getElementById('field-kit-filename').value = res.filename;
-    document.getElementById('field-kit-weight').value = res.weight;
-    showToast('PDF press kit uploaded.');
   });
 
   document.getElementById('btn-add-photo').addEventListener('click', () => {
@@ -2206,11 +2430,11 @@
       `
       <form id="modal-pw-form" class="space-y-4">
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">Current Password</label>
+          <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">Current Password</label>
           <input id="pw-current" type="password" required class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
         </div>
         <div>
-          <label class="block font-mono text-[11px] uppercase tracking-wider text-muted-silver mb-1">New Password (min. 8 characters)</label>
+          <label class="block font-mono text-[11px] uppercase text-muted-silver mb-1">New Password (min. 8 characters)</label>
           <input id="pw-new" type="password" required minlength="8" class="w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
         </div>
         <div class="flex justify-end pt-2">

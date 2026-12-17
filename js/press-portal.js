@@ -5,15 +5,37 @@
 (() => {
   const urlParams = new URLSearchParams(window.location.search);
   const isPreviewMode = urlParams.get('preview') === '1';
+  const DEFAULT_SESSION_TTL_MS = 1000 * 60 * 60 * 4; // 4 hours
 
-  const isAuthenticated =
-    isPreviewMode ||
+  const clearPressSession = () => {
+    sessionStorage.removeItem('rodin_press_auth');
+    sessionStorage.removeItem('rodin_press_user');
+    localStorage.removeItem('rodin_press_auth');
+    localStorage.removeItem('rodin_press_user');
+    localStorage.removeItem('rodin_press_expires_at');
+    localStorage.removeItem('rodin_press_ttl');
+  };
+
+  const hasStoredAuth =
     sessionStorage.getItem('rodin_press_auth') === '1' ||
     localStorage.getItem('rodin_press_auth') === '1';
+  const expiresAt = Number(localStorage.getItem('rodin_press_expires_at') || 0);
+  const isSessionExpired = hasStoredAuth && expiresAt > 0 && Date.now() > expiresAt;
+
+  if (isSessionExpired) {
+    clearPressSession();
+  }
+
+  const isAuthenticated = isPreviewMode || (hasStoredAuth && !isSessionExpired);
 
   if (!isAuthenticated) {
     window.location.replace('log-press.html');
     return;
+  }
+
+  if (!isPreviewMode) {
+    const ttl = Number(localStorage.getItem('rodin_press_ttl')) || DEFAULT_SESSION_TTL_MS;
+    localStorage.setItem('rodin_press_expires_at', String(Date.now() + ttl));
   }
 
   const PRESS_MODELS = {
@@ -272,10 +294,7 @@
   function initSharedControls() {
     document.querySelectorAll('.js-press-logout').forEach((btn) => {
       btn.addEventListener('click', () => {
-        sessionStorage.removeItem('rodin_press_auth');
-        sessionStorage.removeItem('rodin_press_user');
-        localStorage.removeItem('rodin_press_auth');
-        localStorage.removeItem('rodin_press_user');
+        clearPressSession();
         window.location.href = 'log-press.html';
       });
     });
@@ -291,13 +310,84 @@
     }
   }
 
+  async function initTopicsPage() {
+    const topicsGrid = document.getElementById('press-topics-grid');
+    if (!topicsGrid) return;
+
+    const previewSuffix = isPreviewMode ? '&preview=1' : '';
+    topicsGrid.querySelectorAll('a[data-topic-card]').forEach((card) => {
+      const t = card.getAttribute('data-topic-card');
+      card.setAttribute('href', `press-models.html?topic=${encodeURIComponent(t)}${previewSuffix}`);
+    });
+
+    try {
+      const res = await fetch(`/api/press/models${isPreviewMode ? '?preview=1' : ''}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.preview) {
+        const banner = document.createElement('div');
+        banner.className =
+          'bg-primary text-black text-center py-2 px-4 font-mono text-xs uppercase tracking-widest';
+        banner.textContent = 'Admin Preview Mode — Draft models and media are visible';
+        document.body.prepend(banner);
+      }
+      const models = data.models || [];
+      ['corporate', 'product', 'motorsport'].forEach((topicKey) => {
+        const count = models.filter((m) => (m.topic || 'product') === topicKey).length;
+        const badge = topicsGrid.querySelector(`[data-topic-count="${topicKey}"]`);
+        if (badge) {
+          badge.textContent = `${count} ${count === 1 ? 'Dossier' : 'Dossiers'}`;
+        }
+      });
+    } catch {
+      // ignore
+    }
+  }
+
   async function initModelsPage() {
     const grid = document.getElementById('models-grid');
     if (!grid) return;
 
-    const previewQuery = isPreviewMode ? '?preview=1' : '';
+    const topicParam = urlParams.get('topic');
+    const validTopic = ['corporate', 'product', 'motorsport'].includes(topicParam) ? topicParam : null;
+    const topicMeta = {
+      corporate: {
+        title: 'CORPORATE',
+        subtitle: 'General brand dossiers, official RODIN logotypes, leadership background, and Mt Lyford headquarters photography.',
+      },
+      product: {
+        title: 'PRODUCT',
+        subtitle: 'Road and track vehicles, technical data sheets, HD photography, 4K videos, and accessories.',
+      },
+      motorsport: {
+        title: 'MOTORSPORT',
+        subtitle: 'Competition prototypes and track heritage, including RODIN FZED and RODIN FZERO press resources.',
+      },
+    };
+
+    const titleEl = document.getElementById('models-page-title');
+    const subtitleEl = document.getElementById('models-page-subtitle');
+    const categoryFiltersEl = document.getElementById('models-category-filters');
+    const backTopicsEl = document.getElementById('models-back-topics');
+
+    if (validTopic && topicMeta[validTopic]) {
+      if (titleEl) titleEl.textContent = topicMeta[validTopic].title;
+      if (subtitleEl) subtitleEl.textContent = topicMeta[validTopic].subtitle;
+      if (categoryFiltersEl && validTopic !== 'product') {
+        categoryFiltersEl.classList.add('hidden');
+      }
+    }
+    if (backTopicsEl && isPreviewMode) {
+      backTopicsEl.href = 'press-topics.html?preview=1';
+    }
+
+    const queryParts = [];
+    if (isPreviewMode) queryParts.push('preview=1');
+    if (validTopic) queryParts.push(`topic=${encodeURIComponent(validTopic)}`);
+    const queryStr = queryParts.length ? `?${queryParts.join('&')}` : '';
+
     try {
-      const res = await fetch(`/api/press/models${previewQuery}`);
+      const res = await fetch(`/api/press/models${queryStr}`);
       if (res.ok) {
         const data = await res.json();
         const models = data.models || [];
@@ -440,6 +530,11 @@
     }
 
     // Update model headers & press kit
+    const backLink = document.getElementById('media-back-link');
+    if (backLink) {
+      const t = model.topic || 'product';
+      backLink.href = `press-models.html?topic=${encodeURIComponent(t)}${isPreviewMode ? '&preview=1' : ''}`;
+    }
     const badgeEl = document.getElementById('model-badge');
     const headingEl = document.getElementById('media-page-heading');
     const kitTagEl = document.getElementById('presskit-tag');
@@ -449,36 +544,37 @@
     const kitPreviewBtn = document.getElementById('presskit-preview-btn');
     const kitDownloadBtn = document.getElementById('presskit-download-btn');
 
-    if (badgeEl) badgeEl.textContent = model.badge;
-    if (headingEl) headingEl.textContent = model.heading;
-    document.title = `RODIN — ${model.heading}`;
+    const kitsList = Array.isArray(model.pressKits) && model.pressKits.length > 0
+      ? [...model.pressKits].reverse()
+      : (model.pressKit ? [model.pressKit] : []);
+    const activePressKit = kitsList[0] || {};
+    const extraPressKits = kitsList.slice(1);
 
-    if (kitTagEl) kitTagEl.textContent = model.pressKit.tag;
-    if (kitMetaEl) kitMetaEl.textContent = model.pressKit.meta;
-    if (kitTitleEl) kitTitleEl.textContent = model.pressKit.title;
-    if (kitDescEl) kitDescEl.textContent = model.pressKit.desc;
+    if (badgeEl) badgeEl.textContent = model.badge;
+    if (headingEl) headingEl.textContent = model.name || model.heading || '';
+    document.title = `RODIN — ${model.name || model.heading || 'Media Library'}`;
+
+    if (kitTagEl) kitTagEl.textContent = activePressKit.tag || '';
+    if (kitMetaEl) kitMetaEl.textContent = activePressKit.meta || '';
+    if (kitTitleEl) kitTitleEl.textContent = activePressKit.title || '';
+    if (kitDescEl) kitDescEl.textContent = activePressKit.desc || '';
+    model.pressKit = activePressKit;
 
     // Render Photos
     photosGrid.innerHTML = model.photos
       .map(
         (photo, idx) => `
-      <div class="carbon-card group flex flex-col overflow-hidden" data-searchable="${photo.title.toLowerCase()} ${photo.type.toLowerCase()}">
-        <button type="button" class="relative w-full aspect-[16/10] bg-surface-container-lowest overflow-hidden text-left js-preview-photo" data-photo-idx="${idx}" aria-label="Aperçu ${photo.title}">
-          <img alt="${photo.alt}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" src="${photo.src}" loading="lazy"/>
+      <div class="carbon-card group relative aspect-[16/10] bg-surface-container-lowest overflow-hidden" data-searchable="${(photo.title || '').toLowerCase()} ${(photo.type || '').toLowerCase()}">
+        <button type="button" class="w-full h-full block text-left js-preview-photo" data-photo-idx="${idx}" aria-label="Aperçu ${photo.title || photo.downloadName || 'Photo'}">
+          <img alt="${photo.alt || photo.title || ''}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" src="${photo.src}" loading="lazy"/>
         </button>
-        <div class="p-5 flex items-center justify-between gap-4">
-          <div class="min-w-0">
-            <h3 class="font-headline-sm text-[17px] text-pure-white truncate">${photo.title}</h3>
-            <span class="font-label-technical text-label-technical text-primary">${photo.meta}</span>
-          </div>
-          <div class="flex items-center gap-2 flex-shrink-0">
-            <button type="button" class="p-2 border border-titanium-border hover:border-primary text-muted-silver hover:text-primary transition-colors js-add-photo" data-photo-idx="${idx}" title="Ajouter à la sélection">
-              <span class="material-symbols-outlined text-[18px]">add</span>
-            </button>
-            <button type="button" class="p-2 bg-surface-container-high hover:bg-primary text-pure-white hover:text-absolute-black transition-colors js-download-photo" data-photo-idx="${idx}" title="Télécharger">
-              <span class="material-symbols-outlined text-[18px]">download</span>
-            </button>
-          </div>
+        <div class="absolute bottom-3 right-3 z-10 flex items-center gap-2">
+          <button type="button" class="p-2 bg-carbon-dark/85 backdrop-blur border border-titanium-border hover:border-primary text-pure-white hover:text-primary transition-colors js-add-photo" data-photo-idx="${idx}" title="Ajouter à la sélection">
+            <span class="material-symbols-outlined text-[18px]">add</span>
+          </button>
+          <button type="button" class="p-2 bg-carbon-dark/85 backdrop-blur border border-titanium-border hover:border-primary hover:bg-primary text-pure-white hover:text-absolute-black transition-colors js-download-photo" data-photo-idx="${idx}" title="Télécharger">
+            <span class="material-symbols-outlined text-[18px]">download</span>
+          </button>
         </div>
       </div>`
       )
@@ -491,24 +587,23 @@
       const videoCardsHtml = model.videos
         .map(
           (vid, idx) => `
-        <div class="carbon-card p-5 flex flex-col justify-between" data-searchable="${vid.title.toLowerCase()} ${vid.meta.toLowerCase()} 4k video">
-          <div>
-            <button type="button" class="relative w-full aspect-video bg-surface-container-lowest mb-4 overflow-hidden block text-left group js-preview-video" data-video-idx="${idx}" aria-label="Lire ${vid.title}">
-              <img alt="${vid.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="${vid.poster}" loading="lazy"/>
-              <div class="absolute inset-0 bg-absolute-black/40 flex items-center justify-center">
-                <div class="w-12 h-12 rounded-full bg-primary/90 text-absolute-black flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <span class="material-symbols-outlined text-2xl ml-0.5">play_arrow</span>
-                </div>
+        <div class="carbon-card group relative aspect-video bg-surface-container-lowest overflow-hidden" data-searchable="${(vid.title || '').toLowerCase()} ${(vid.meta || '').toLowerCase()} 4k video">
+          <button type="button" class="w-full h-full block text-left js-preview-video" data-video-idx="${idx}" aria-label="Lire ${vid.title || vid.downloadName || 'Vidéo'}">
+            <img alt="${vid.title || vid.downloadName || ''}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="${vid.poster}" loading="lazy"/>
+            <div class="absolute inset-0 bg-absolute-black/35 flex items-center justify-center">
+              <div class="w-12 h-12 rounded-full bg-primary/90 text-absolute-black flex items-center justify-center group-hover:scale-110 transition-transform">
+                <span class="material-symbols-outlined text-2xl ml-0.5">play_arrow</span>
               </div>
-              <div class="absolute bottom-2.5 left-2.5 bg-carbon-dark/90 px-2 py-0.5 text-label-sm font-label-sm text-pure-white">${vid.duration}</div>
-            </button>
-            <h3 class="font-headline-sm text-[17px] text-pure-white mb-1">${vid.title}</h3>
-            <p class="font-body-md text-body-md text-muted-silver mb-4">${vid.meta}</p>
-          </div>
-          <button type="button" class="w-full bg-surface-container-high py-2.5 text-pure-white font-label-technical text-label-technical uppercase tracking-widest hover:bg-primary hover:text-absolute-black transition-colors flex items-center justify-center gap-2 js-download-video" data-video-idx="${idx}">
-            <span class="material-symbols-outlined text-[16px]">download</span>
-            <span>Télécharger (MP4 / MOV)</span>
+            </div>
           </button>
+          <div class="absolute bottom-3 right-3 z-10 flex items-center gap-2">
+            <button type="button" class="p-2 bg-carbon-dark/85 backdrop-blur border border-titanium-border hover:border-primary text-pure-white hover:text-primary transition-colors js-add-video" data-video-idx="${idx}" title="Ajouter à la sélection">
+              <span class="material-symbols-outlined text-[18px]">add</span>
+            </button>
+            <button type="button" class="p-2 bg-carbon-dark/85 backdrop-blur border border-titanium-border hover:border-primary hover:bg-primary text-pure-white hover:text-absolute-black transition-colors js-download-video" data-video-idx="${idx}" title="Télécharger">
+              <span class="material-symbols-outlined text-[18px]">download</span>
+            </button>
+          </div>
         </div>`
         )
         .join('');
@@ -528,7 +623,6 @@
             <span class="material-symbols-outlined text-primary text-[20px]">${row.icon}</span>
             <span>${row.doc}</span>
           </td>
-          <td class="p-4 font-label-technical text-primary">${row.val}</td>
           <td class="p-4 text-muted-silver text-xs font-label-technical">${row.format}</td>
           <td class="p-4 text-right">
             <button type="button" class="text-pure-white hover:text-primary js-download-telemetry" data-telemetry-idx="${idx}" title="Télécharger ${row.file}">
@@ -540,22 +634,148 @@
         .join('');
     }
 
-    // Basket state
+    // Optional extra press kits (display latest first in main card, older ones in dropdown)
+    const extraKitsEl = document.getElementById('presskit-extra-list');
+    const extraKits = extraPressKits;
+    if (extraKitsEl && extraKits.length > 0) {
+      extraKitsEl.innerHTML = extraKits
+        .map(
+          (kit, idx) => `
+        <div class="carbon-card p-6 lg:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 border-l-2 border-l-primary/50">
+          <div class="flex items-start gap-5 max-w-3xl">
+            <div class="w-14 h-16 bg-surface-container-lowest border border-titanium-border flex flex-col items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-primary text-2xl">picture_as_pdf</span>
+              <span class="font-label-sm text-label-sm text-muted-silver mt-0.5">PDF</span>
+            </div>
+            <div>
+              <h3 class="font-headline-sm text-headline-sm text-pure-white mb-1">${kit.title || ''}</h3>
+              <p class="font-body-md text-body-md text-muted-silver">${kit.desc || ''}</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full lg:w-auto">
+            <button type="button" class="w-full sm:w-auto px-5 py-2.5 border border-titanium-border text-pure-white font-label-technical text-label-technical uppercase tracking-widest hover:border-primary hover:text-primary transition-colors whitespace-nowrap js-extra-kit-preview" data-kit-idx="${idx}">
+              Aperçu
+            </button>
+            <button type="button" class="w-full sm:w-auto px-5 py-2.5 bg-primary text-absolute-black font-label-technical text-label-technical uppercase tracking-widest font-semibold hover:bg-primary-fixed transition-colors whitespace-nowrap flex items-center justify-center gap-2 js-extra-kit-download" data-kit-idx="${idx}">
+              <span class="material-symbols-outlined text-[16px]">download</span>
+              <span>Télécharger</span>
+            </button>
+          </div>
+        </div>`
+        )
+        .join('');
+
+      extraKitsEl.addEventListener('click', (e) => {
+        const prevBtn = e.target.closest('.js-extra-kit-preview');
+        if (prevBtn) {
+          const kit = extraKits[Number(prevBtn.dataset.kitIdx)];
+          if (!kit) return;
+          openPreviewModal({
+            tag: '// DOSSIER DE PRESSE',
+            title: kit.title || 'Dossier de Presse',
+            bodyHtml: kit.fileUrl
+              ? `<iframe src="${kit.fileUrl}" class="w-full h-[65vh] border border-titanium-border bg-black"></iframe>`
+              : `<div class="p-6 bg-surface-container-lowest border border-titanium-border"><p class="text-on-surface leading-relaxed">${kit.desc || ''}</p></div>`,
+            onDownload: () => {
+              if (kit.fileUrl) triggerLocalDownload(kit.fileUrl, kit.filename);
+              showToast(`Téléchargement lancé : ${kit.filename || 'Press_Kit.pdf'}`);
+            },
+          });
+          return;
+        }
+        const dlBtn = e.target.closest('.js-extra-kit-download');
+        if (dlBtn) {
+          const kit = extraKits[Number(dlBtn.dataset.kitIdx)];
+          if (kit) {
+            if (kit.fileUrl) triggerLocalDownload(kit.fileUrl, kit.filename);
+            showToast(`Téléchargement lancé : ${kit.filename || 'Press_Kit.pdf'}`);
+          }
+        }
+      });
+    }
+
+    // Collapsible section dropdowns (Press Kit: 1, Photos: 6, Videos & Audio: 2, Telemetry: 3)
+    const sectionDropdownControllers = [];
+    function setupSectionDropdown({ items, limit, wrapId, btnId, extraContainer }) {
+      const wrap = document.getElementById(wrapId);
+      const btn = document.getElementById(btnId);
+      if (!wrap || !btn) return;
+
+      const overflowCount = extraContainer ? items.length : Math.max(0, items.length - limit);
+      if (overflowCount <= 0) {
+        wrap.classList.add('hidden');
+        return;
+      }
+
+      wrap.classList.remove('hidden');
+      let expanded = false;
+      const labelEl = btn.querySelector('.js-toggle-label');
+      const iconEl = btn.querySelector('.js-toggle-icon');
+
+      const sync = (forceExpand = false) => {
+        const showAll = expanded || forceExpand;
+        if (extraContainer) {
+          extraContainer.classList.toggle('hidden', !showAll);
+        } else {
+          items.forEach((el, idx) => {
+            if (idx >= limit) {
+              el.classList.toggle('hidden', !showAll);
+            }
+          });
+        }
+        if (labelEl) {
+          labelEl.textContent = showAll ? 'Réduire' : `Afficher tout (+${overflowCount})`;
+        }
+        if (iconEl) {
+          iconEl.classList.toggle('rotate-180', showAll);
+        }
+        btn.setAttribute('aria-expanded', String(showAll));
+      };
+
+      btn.addEventListener('click', () => {
+        expanded = !expanded;
+        sync(false);
+      });
+
+      sync(false);
+      sectionDropdownControllers.push({ sync });
+    }
+
+    setupSectionDropdown({
+      items: extraKits,
+      limit: 0,
+      wrapId: 'toggle-wrap-presskit',
+      btnId: 'toggle-btn-presskit',
+      extraContainer: extraKitsEl,
+    });
+    setupSectionDropdown({
+      items: Array.from(photosGrid ? photosGrid.children : []),
+      limit: 6,
+      wrapId: 'toggle-wrap-photo',
+      btnId: 'toggle-btn-photo',
+    });
+    setupSectionDropdown({
+      items: Array.from(videosGrid ? videosGrid.children : []),
+      limit: 3,
+      wrapId: 'toggle-wrap-video',
+      btnId: 'toggle-btn-video',
+    });
+    const audioTracksList = document.getElementById('audio-tracks-list');
+    setupSectionDropdown({
+      items: Array.from(audioTracksList ? audioTracksList.children : []),
+      limit: 2,
+      wrapId: 'toggle-wrap-audio',
+      btnId: 'toggle-btn-audio',
+    });
+    setupSectionDropdown({
+      items: Array.from(telemetryBody ? telemetryBody.children : []),
+      limit: 3,
+      wrapId: 'toggle-wrap-telemetry',
+      btnId: 'toggle-btn-telemetry',
+    });
+
+    // Basket state (no pre-selection: start empty)
     const basket = [];
-    if (model.pressKit && model.pressKit.basketName) {
-      basket.push({
-        name: model.pressKit.basketName,
-        type: 'PDF',
-        weight: parseFloat(model.pressKit.weight) || 28.0,
-      });
-    }
-    if (model.photos && model.photos[0]) {
-      basket.push({
-        name: model.photos[0].title,
-        type: model.photos[0].type,
-        weight: parseFloat(model.photos[0].weight) || 42.8,
-      });
-    }
 
     function updateBasketUI() {
       const container = document.getElementById('basketItemsContainer');
@@ -700,14 +920,15 @@
       if (previewBtn) {
         const photo = model.photos[Number(previewBtn.dataset.photoIdx)];
         if (!photo) return;
-        openPreviewModal({
-          tag: '// APERÇU PHOTOTHÈQUE HD',
-          title: photo.title,
-          bodyHtml: `
+          const metaLine = [photo.meta].filter(Boolean).join('');
+          openPreviewModal({
+            tag: '// APERÇU PHOTOTHÈQUE HD',
+            title: photo.title || photo.downloadName || 'Photo HD',
+            bodyHtml: `
             <div class="w-full bg-surface-container-lowest border border-titanium-border overflow-hidden">
-              <img src="${photo.src}" alt="${photo.alt}" class="w-full max-h-[60vh] object-contain mx-auto" />
+              <img src="${photo.src}" alt="${photo.alt || photo.title || ''}" class="w-full max-h-[60vh] object-contain mx-auto" />
             </div>
-            <p class="mt-3 text-xs font-label-technical text-primary uppercase">${photo.meta}</p>`,
+            ${metaLine ? `<p class="mt-3 text-xs font-label-technical text-primary uppercase">${metaLine}</p>` : ''}`,
           onDownload: () => {
             triggerLocalDownload(photo.downloadSrc || photo.src, photo.downloadName);
             showToast(`Téléchargement lancé : ${photo.downloadName}`);
@@ -739,19 +960,27 @@
         if (previewBtn) {
           const vid = model.videos[Number(previewBtn.dataset.videoIdx)];
           if (!vid) return;
+          const vidMetaLine = [vid.duration, vid.meta].filter(Boolean).join(' • ');
           openPreviewModal({
             tag: '// LECTURE FLUX B-ROLL 4K',
-            title: vid.title,
+            title: vid.title || vid.downloadName || 'Vidéo 4K',
             bodyHtml: `
               <div class="w-full bg-absolute-black border border-titanium-border overflow-hidden">
                 <video src="${vid.src}" poster="${vid.poster}" controls autoplay playsinline class="w-full max-h-[60vh]"></video>
               </div>
-              <p class="mt-3 text-xs font-label-technical text-primary uppercase">${vid.duration} • ${vid.meta}</p>`,
+              ${vidMetaLine ? `<p class="mt-3 text-xs font-label-technical text-primary uppercase">${vidMetaLine}</p>` : ''}`,
             onDownload: () => {
               triggerLocalDownload(vid.src, vid.downloadName);
               showToast(`Téléchargement lancé : ${vid.downloadName}`);
             },
           });
+          return;
+        }
+
+        const addVidBtn = e.target.closest('.js-add-video');
+        if (addVidBtn) {
+          const vid = model.videos[Number(addVidBtn.dataset.videoIdx)];
+          if (vid) addToBasket(vid.title, 'VIDEO', vid.weight || '180 MB');
           return;
         }
 
@@ -832,8 +1061,9 @@
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
         const term = e.target.value.trim().toLowerCase();
+        sectionDropdownControllers.forEach((ctrl) => ctrl.sync(Boolean(term)));
         document.querySelectorAll('.asset-group .carbon-card').forEach((card) => {
-          const text = card.textContent.toLowerCase();
+          const text = (card.dataset.searchable || card.textContent).toLowerCase();
           card.style.display = !term || text.includes(term) ? '' : 'none';
         });
       });
@@ -892,6 +1122,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     initSharedControls();
+    initTopicsPage();
     initModelsPage();
     initMediaPage();
   });

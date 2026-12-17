@@ -153,6 +153,7 @@ function createInitialData() {
       {
         id: 'sintura-road',
         name: 'RODIN SC410 ROAD',
+        topic: 'product',
         category: 'route',
         subtitle: 'Grand touring automotive sculpture. Satin gold livery and carbon monocoque.',
         summaryStats: '24 HD Photos • 4 4K Videos • V10 Audio • PDF Press Kit',
@@ -303,6 +304,7 @@ function createInitialData() {
       {
         id: 'fzero-track',
         name: 'RODIN SC410 GT2 TRACK',
+        topic: 'product',
         category: 'piste',
         subtitle: 'Pure track hypercar. Exposed carbon fibre and extreme aerodynamics.',
         summaryStats: '32 HD Photos • 6 4K Videos • V10 Audio • Telemetry Sheets',
@@ -450,7 +452,9 @@ function createInitialData() {
           },
         ],
       },
+      ...createDefaultTopicModels(),
     ],
+    topicsSeeded: true,
     submissions: [],
     newsletterSubscribers: [],
     newsletters: [createDefaultNewsletterDraft()],
@@ -475,8 +479,252 @@ function createDefaultNewsletterDraft() {
   };
 }
 
+function createDefaultTopicModels() {
+  return [
+    {
+      id: 'rodin-fzed',
+      name: 'RODIN FZED',
+      topic: 'motorsport',
+      category: 'piste',
+      subtitle: '675 HP Cosworth-powered open-wheel track weapon built in New Zealand.',
+      summaryStats: '4 HD Photos • Motorsport Archive',
+      coverImage: 'assets/images/story/05-not-our-first-try/fzed-track-04.jpg',
+      coverAlt: 'RODIN FZED on track',
+      badge: 'RODIN FZED • MOTORSPORT ARCHIVE',
+      heading: 'Motorsport Media — RODIN FZED',
+      status: 'published',
+      pressKit: {
+        tag: 'MOTORSPORT DOSSIER',
+        meta: 'EN • OFFICIAL ARCHIVE',
+        title: 'RODIN FZED — Technical Overview & Track Heritage',
+        desc: 'Official press documentation for the 2016 RODIN FZED carbon-composite single-seater powered by Cosworth.',
+        filename: 'RODIN_FZED_Press_Overview.pdf',
+        fileUrl: '',
+        basketName: 'RODIN FZED Press Overview',
+        weight: '—',
+      },
+      photos: [
+        {
+          id: 'fzed-photo-1',
+          title: 'RODIN FZED — On Track Motion',
+          meta: 'HD • JPG',
+          type: 'JPG',
+          weight: 'HD',
+          src: 'assets/images/story/05-not-our-first-try/fzed-track-04.jpg',
+          downloadSrc: 'assets/images/story/05-not-our-first-try/fzed-track-04.jpg',
+          alt: 'RODIN FZED in motion on track',
+          downloadName: 'RODIN_FZED_Track.jpg',
+          status: 'published',
+        },
+        {
+          id: 'fzed-photo-2',
+          title: 'RODIN FZED — Side Profile Studio',
+          meta: 'HD • PNG',
+          type: 'PNG',
+          weight: 'HD',
+          src: 'assets/images/story/05-not-our-first-try/fzed-profile.png',
+          downloadSrc: 'assets/images/story/05-not-our-first-try/fzed-profile.png',
+          alt: 'RODIN FZED side profile',
+          downloadName: 'RODIN_FZED_Profile.png',
+          status: 'published',
+        },
+        {
+          id: 'fzed-photo-3',
+          title: 'RODIN FZED — Carbon Bodywork Detail',
+          meta: 'HD • JPG',
+          type: 'JPG',
+          weight: 'HD',
+          src: 'assets/images/story/05-not-our-first-try/fzed-static-13.jpg',
+          downloadSrc: 'assets/images/story/05-not-our-first-try/fzed-static-13.jpg',
+          alt: 'RODIN FZED carbon bodywork detail',
+          downloadName: 'RODIN_FZED_Carbon_Detail.jpg',
+          status: 'published',
+        },
+        {
+          id: 'fzed-photo-4',
+          title: 'RODIN Engineers — FZED & FZERO Chassis',
+          meta: 'HD • JPG',
+          type: 'JPG',
+          weight: 'HD',
+          src: 'assets/images/story/05-not-our-first-try/fzed-fzero-engineers.jpg',
+          downloadSrc: 'assets/images/story/05-not-our-first-try/fzed-fzero-engineers.jpg',
+          alt: 'RODIN engineers working on FZED and FZERO',
+          downloadName: 'RODIN_FZED_Engineers.jpg',
+          status: 'published',
+        },
+      ],
+      videos: [],
+      telemetry: [],
+    },
+    {
+      id: 'rodin-fzero',
+      name: 'RODIN FZERO',
+      topic: 'motorsport',
+      category: 'piste',
+      subtitle: 'Zero-restrictions 1,000+ HP twin-turbo V10 hypercar conceived for ultimate lap times.',
+      summaryStats: '4 HD Photos • Motorsport Archive',
+      coverImage: 'assets/images/story/05-not-our-first-try/fzero-mt-lyford-16.jpg',
+      coverAlt: 'RODIN FZERO testing at Mt Lyford',
+      badge: 'RODIN FZERO • MOTORSPORT ARCHIVE',
+      heading: 'Motorsport Media — RODIN FZERO',
+      status: 'published',
+      pressKit: {
+        tag: 'MOTORSPORT DOSSIER',
+        meta: 'EN • OFFICIAL ARCHIVE',
+        title: 'RODIN FZERO — Zero-Restrictions Hypercar Dossier',
+        desc: 'Official media dossier for the RODIN FZERO featuring the bespoke RC.TEN twin-turbo V10 engine and extreme ground-effect aerodynamics.',
+        filename: 'RODIN_FZERO_Press_Overview.pdf',
+        fileUrl: '',
+        basketName: 'RODIN FZERO Press Overview',
+        weight: '—',
+      },
+      photos: [
+        {
+          id: 'fzero-photo-1',
+          title: 'RODIN FZERO — Mt Lyford Track Test',
+          meta: 'HD • JPG',
+          type: 'JPG',
+          weight: 'HD',
+          src: 'assets/images/story/05-not-our-first-try/fzero-mt-lyford-16.jpg',
+          downloadSrc: 'assets/images/story/05-not-our-first-try/fzero-mt-lyford-16.jpg',
+          alt: 'RODIN FZERO testing at Mt Lyford',
+          downloadName: 'RODIN_FZERO_Mt_Lyford_16.jpg',
+          status: 'published',
+        },
+        {
+          id: 'fzero-photo-2',
+          title: 'RODIN FZERO — Circuit Perspective',
+          meta: 'HD • JPG',
+          type: 'JPG',
+          weight: 'HD',
+          src: 'assets/images/story/05-not-our-first-try/fzero-mt-lyford-22.jpg',
+          downloadSrc: 'assets/images/story/05-not-our-first-try/fzero-mt-lyford-22.jpg',
+          alt: 'RODIN FZERO on Mt Lyford circuit',
+          downloadName: 'RODIN_FZERO_Mt_Lyford_22.jpg',
+          status: 'published',
+        },
+        {
+          id: 'fzero-photo-3',
+          title: 'RODIN FZERO — Hypercar Profile',
+          meta: 'HD • JPG',
+          type: 'JPG',
+          weight: 'HD',
+          src: 'assets/images/story/05-not-our-first-try/fzero-hypercar.jpg',
+          downloadSrc: 'assets/images/story/05-not-our-first-try/fzero-hypercar.jpg',
+          alt: 'RODIN FZERO hypercar',
+          downloadName: 'RODIN_FZERO_Hypercar.jpg',
+          status: 'published',
+        },
+        {
+          id: 'fzero-photo-4',
+          title: 'RODIN RC.TEN — Twin-Turbo V10 Powertrain',
+          meta: 'HD • JPG',
+          type: 'JPG',
+          weight: 'HD',
+          src: 'assets/images/story/05-not-our-first-try/rc-ten-engine.jpg',
+          downloadSrc: 'assets/images/story/05-not-our-first-try/rc-ten-engine.jpg',
+          alt: 'RODIN RC.TEN V10 engine',
+          downloadName: 'RODIN_RC_TEN_Engine.jpg',
+          status: 'published',
+        },
+      ],
+      videos: [],
+      telemetry: [],
+    },
+    {
+      id: 'rodin-corporate-brand',
+      name: 'RODIN BRAND & IDENTITY',
+      topic: 'corporate',
+      category: 'corporate',
+      subtitle: 'Official brand guidelines, RODIN logotypes, and Mt Lyford headquarters photography.',
+      summaryStats: '3 Brand Assets • Corporate Press Kit',
+      coverImage: 'assets/images/story/02-not-a-common-location/mt-lyford-documentary-13.webp',
+      coverAlt: 'RODIN Mt Lyford Headquarters',
+      badge: 'RODIN CORPORATE • BRAND & IDENTITY',
+      heading: 'Corporate Media — Brand & Identity',
+      status: 'published',
+      pressKit: {
+        tag: 'CORPORATE PRESS KIT',
+        meta: 'EN • BRAND GUIDELINES',
+        title: 'RODIN Cars — Corporate Profile & Brand Guidelines',
+        desc: 'Official corporate overview, brand story, leadership background, and usage guidelines for RODIN trademarks and logotypes.',
+        filename: 'RODIN_Corporate_Brand_Kit.pdf',
+        fileUrl: '',
+        basketName: 'RODIN Corporate Brand Kit',
+        weight: '—',
+      },
+      photos: [
+        {
+          id: 'corp-asset-1',
+          title: 'RODIN Official Logotype (Champagne SVG)',
+          meta: 'Vector • SVG',
+          type: 'SVG',
+          weight: 'Vector',
+          src: 'assets/svg/rodin-logo-champagne.svg',
+          downloadSrc: 'assets/svg/rodin-logo-champagne.svg',
+          alt: 'RODIN official champagne logo SVG',
+          downloadName: 'RODIN_Logo_Champagne.svg',
+          status: 'published',
+        },
+        {
+          id: 'corp-asset-2',
+          title: 'Mt Lyford Headquarters — Southern Alps',
+          meta: 'HD • WebP',
+          type: 'WebP',
+          weight: 'HD',
+          src: 'assets/images/story/02-not-a-common-location/mt-lyford-documentary-13.webp',
+          downloadSrc: 'assets/images/story/02-not-a-common-location/mt-lyford-documentary-13.webp',
+          alt: 'RODIN Mt Lyford headquarters beneath the Southern Alps',
+          downloadName: 'RODIN_Mt_Lyford_HQ.webp',
+          status: 'published',
+        },
+        {
+          id: 'corp-asset-3',
+          title: 'Mt Lyford Facility — Engineering & Manufacturing',
+          meta: 'HD • WebP',
+          type: 'WebP',
+          weight: 'HD',
+          src: 'assets/images/story/02-not-a-common-location/mt-lyford-documentary-01.webp',
+          downloadSrc: 'assets/images/story/02-not-a-common-location/mt-lyford-documentary-01.webp',
+          alt: 'RODIN Mt Lyford manufacturing facility',
+          downloadName: 'RODIN_Mt_Lyford_Facility.webp',
+          status: 'published',
+        },
+      ],
+      videos: [],
+      telemetry: [],
+    },
+  ];
+}
+
 function ensureExtendedData(data) {
   let dirty = false;
+    if (Array.isArray(data.models)) {
+    const validTopics = new Set(['product', 'motorsport', 'corporate']);
+    data.models.forEach((m) => {
+      if (!validTopics.has(m.topic)) {
+        m.topic = 'product';
+        dirty = true;
+      }
+      if (!Array.isArray(m.pressKits)) {
+        m.pressKits = m.pressKit && (m.pressKit.title || m.pressKit.fileUrl || m.pressKit.filename)
+          ? [{ id: m.pressKit.id || 'kit-1', ...m.pressKit }]
+          : [];
+        dirty = true;
+      }
+    });
+    if (!data.topicsSeeded) {
+      const defaults = createDefaultTopicModels();
+      defaults.forEach((def) => {
+        if (!data.models.some((m) => m.id === def.id)) {
+          data.models.push(def);
+          dirty = true;
+        }
+      });
+      data.topicsSeeded = true;
+      dirty = true;
+    }
+  }
   if (!Array.isArray(data.submissions)) {
     data.submissions = [];
     dirty = true;
@@ -674,6 +922,19 @@ app.post('/api/admin/logout', (_req, res) => {
 app.get('/api/admin/me', (req, res) => {
   const admin = getAdminFromReq(req);
   if (!admin) return res.status(401).json({ error: 'Non authentifié' });
+  // Sliding timeout: refresh session cookie while the admin navigates between storefront and admin
+  const refreshedToken = signSession({
+    adminId: admin.id,
+    email: admin.email,
+    exp: Date.now() + SESSION_TTL_MS,
+  });
+  res.cookie(SESSION_COOKIE, refreshedToken, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: SESSION_TTL_MS,
+    path: '/',
+  });
   return res.json({ admin });
 });
 
@@ -716,21 +977,40 @@ function filterModelForPublic(model, includeDrafts) {
   if (!includeDrafts && model.status === 'draft') return null;
   const filterItems = (items = []) =>
     includeDrafts ? items : items.filter((item) => item.status !== 'draft');
+  const photos = filterItems(model.photos);
+  const videos = filterItems(model.videos);
+  const telemetry = filterItems(model.telemetry);
+  const pressKits = Array.isArray(model.pressKits) && model.pressKits.length > 0
+    ? model.pressKits
+    : (model.pressKit && (model.pressKit.title || model.pressKit.fileUrl || model.pressKit.filename) ? [model.pressKit] : []);
+
+  const statsParts = [];
+  if (photos.length > 0) statsParts.push(`${photos.length} HD ${photos.length === 1 ? 'Photo' : 'Photos'}`);
+  if (videos.length > 0) statsParts.push(`${videos.length} ${videos.length === 1 ? 'Video' : 'Videos'}`);
+  if (pressKits.length > 0) statsParts.push(`${pressKits.length} PDF Press ${pressKits.length === 1 ? 'Kit' : 'Kits'}`);
+  if (telemetry.length > 0) statsParts.push(`${telemetry.length} Telemetry ${telemetry.length === 1 ? 'Sheet' : 'Sheets'}`);
+
   return {
     ...model,
-    photos: filterItems(model.photos),
-    videos: filterItems(model.videos),
-    telemetry: filterItems(model.telemetry),
+    summaryStats: statsParts.join(' • ') || 'Official Press Resources',
+    pressKits,
+    pressKit: pressKits[pressKits.length - 1] || model.pressKit || {},
+    photos,
+    videos,
+    telemetry,
   };
 }
 
 app.get('/api/press/models', (req, res) => {
   const includeDrafts = req.query.preview === '1' && Boolean(getAdminFromReq(req));
+  const topicFilter = ['product', 'motorsport', 'corporate'].includes(req.query.topic)
+    ? req.query.topic
+    : null;
   const data = readData();
   const models = data.models
     .map((m) => filterModelForPublic(m, includeDrafts))
-    .filter(Boolean);
-  res.json({ models, preview: includeDrafts });
+    .filter((m) => Boolean(m) && (!topicFilter || (m.topic || 'product') === topicFilter));
+  res.json({ models, preview: includeDrafts, topic: topicFilter });
 });
 
 app.get('/api/press/models/:id', (req, res) => {
@@ -815,27 +1095,39 @@ app.post('/api/admin/models', requireAdmin, (req, res) => {
     id = `${baseId}-${suffix++}`;
   }
 
+  const validTopics = new Set(['product', 'motorsport', 'corporate']);
+  const validCategories = new Set(['route', 'piste', 'corporate']);
+  const topic = validTopics.has(req.body?.topic) ? req.body.topic : 'product';
+  const category = validCategories.has(req.body?.category)
+    ? req.body.category
+    : topic === 'corporate'
+      ? 'corporate'
+      : topic === 'motorsport'
+        ? 'piste'
+        : 'route';
+
+  const defaultKit = {
+    id: 'kit-1',
+    title: `${name} — Official Press Kit`,
+    desc: '',
+    filename: `${sanitizeSlug(name)}_Press_Kit.pdf`,
+    fileUrl: '',
+  };
+
   const newModel = {
     id,
     name,
-    category: req.body?.category === 'piste' ? 'piste' : 'route',
+    topic,
+    category,
     subtitle: String(req.body?.subtitle || '').trim(),
-    summaryStats: String(req.body?.summaryStats || 'HD Photos • 4K Videos • PDF Press Kit').trim(),
+    summaryStats: '',
     coverImage: String(req.body?.coverImage || 'assets/images/sc410-road-champagne.webp').trim(),
     coverAlt: String(req.body?.coverAlt || name).trim(),
     badge: String(req.body?.badge || `${name.toUpperCase()} • RESSOURCES OFFICIELLES`).trim(),
-    heading: String(req.body?.heading || `Médiathèque Presse — ${name}`).trim(),
+    heading: name,
     status: req.body?.status === 'published' ? 'published' : 'draft',
-    pressKit: {
-      tag: 'DOSSIER DE PRESSE',
-      meta: 'FR / EN',
-      title: `${name} — Dossier de Presse Officiel`,
-      desc: '',
-      filename: `${sanitizeSlug(name)}_Press_Kit.pdf`,
-      fileUrl: '',
-      basketName: `Dossier de Presse ${name}`,
-      weight: '',
-    },
+    pressKit: defaultKit,
+    pressKits: [defaultKit],
     photos: [],
     videos: [],
     telemetry: [],
@@ -869,14 +1161,30 @@ app.put('/api/admin/models/:id', requireAdmin, (req, res) => {
   const model = data.models.find((m) => m.id === req.params.id);
   if (!model) return res.status(404).json({ error: 'Modèle introuvable.' });
 
-  const fields = ['name', 'category', 'subtitle', 'summaryStats', 'coverImage', 'coverAlt', 'badge', 'heading', 'status'];
+  const fields = ['name', 'topic', 'category', 'subtitle', 'coverImage', 'coverAlt', 'badge', 'status'];
   fields.forEach((f) => {
     if (req.body?.[f] !== undefined) {
       model[f] = req.body[f];
     }
   });
+  if (req.body?.name !== undefined) {
+    model.heading = model.name;
+  }
 
-  if (req.body?.pressKit && typeof req.body.pressKit === 'object') {
+  if (Array.isArray(req.body?.pressKits)) {
+    model.pressKits = req.body.pressKits.map((k, idx) => ({
+      id: String(k?.id || `kit-${Date.now()}-${idx + 1}`),
+      title: String(k?.title || '').trim(),
+      desc: String(k?.desc || '').trim(),
+      filename: String(k?.filename || '').trim(),
+      fileUrl: String(k?.fileUrl || '').trim(),
+    }));
+    const latest = model.pressKits[model.pressKits.length - 1] || {};
+    model.pressKit = {
+      ...(model.pressKit || {}),
+      ...latest,
+    };
+  } else if (req.body?.pressKit && typeof req.body.pressKit === 'object') {
     model.pressKit = {
       ...model.pressKit,
       ...req.body.pressKit,

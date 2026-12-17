@@ -344,7 +344,7 @@
 
 .story-p {
   font-size: clamp(15px, 1.2vw, 18px);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.78;
   color: rgba(255, 255, 255, 0.86);
 }
@@ -837,7 +837,7 @@
   padding: 12px 18px 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 12px;
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: 0.4px;
   color: rgba(255, 255, 255, 0.78);
 }

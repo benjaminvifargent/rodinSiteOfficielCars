@@ -50,7 +50,7 @@
 
 .careers-copy p {
   font-size: clamp(15px, 1.15vw, 17px);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.76;
   color: rgba(255, 255, 255, 0.84);
 }
@@ -155,7 +155,7 @@
   margin-top: 20px;
   max-width: 720px;
   font-size: clamp(15px, 1.15vw, 17px);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.72;
   color: rgba(255, 255, 255, 0.84);
 }
@@ -216,7 +216,7 @@
   background: var(--color-surface-dark);
   border: 1px solid rgba(162, 141, 91, 0.28);
   font-size: 15px;
-  font-weight: 300;
+  font-weight: 400;
   color: rgba(255, 255, 255, 0.8);
 }
 
@@ -353,15 +353,15 @@
 }
 
 .careers-job__content p {
-  font-size: 15px;
-  font-weight: 300;
+  font-size: 17px;
+  font-weight: 400;
   line-height: 1.75;
   color: rgba(255, 255, 255, 0.84);
 }
 
 .careers-job__content h4 {
   margin-top: 10px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 2.2px;
   text-transform: uppercase;
@@ -377,8 +377,8 @@
 }
 
 .careers-job__content li {
-  font-size: 14px;
-  font-weight: 300;
+  font-size: 16px;
+  font-weight: 400;
   line-height: 1.68;
   color: rgba(255, 255, 255, 0.82);
 }
@@ -418,7 +418,7 @@
 
 .careers-requirements li {
   font-size: 14px;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.7;
   color: rgba(255, 255, 255, 0.8);
 }
@@ -529,7 +529,7 @@
 
 .careers-field__hint {
   font-size: 12px;
-  font-weight: 300;
+  font-weight: 400;
   color: var(--color-muted);
 }
 
@@ -552,7 +552,7 @@
 
 .careers-note-box p {
   font-size: 12px;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.6;
   color: rgba(255, 255, 255, 0.78);
 }

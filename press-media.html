@@ -107,7 +107,7 @@
               'headline-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.01em', fontWeight: '400' }],
               'label-technical': ['12px', { lineHeight: '16px', letterSpacing: '0.15em', fontWeight: '500' }],
               'title-md': ['18px', { lineHeight: '26px', fontWeight: '500' }],
-              'body-lg': ['16px', { lineHeight: '26px', fontWeight: '300' }],
+              'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
               'display-hero-mobile': ['42px', { lineHeight: '48px', letterSpacing: '-0.01em', fontWeight: '400' }],
               'label-sm': ['10px', { lineHeight: '14px', letterSpacing: '0.2em', fontWeight: '600' }],
               'headline-md': ['32px', { lineHeight: '40px', fontWeight: '400' }],
@@ -156,7 +156,16 @@
         font-weight: 700 !important;
         letter-spacing: 0.1em;
       }
-      .material-symbols-outlined,
+      .press-section-title {
+      font-family: 'Gotham', 'Montserrat', sans-serif !important;
+      font-size: clamp(24px, 2.35vw, 32px) !important;
+      font-weight: 700 !important;
+      line-height: 1.15 !important;
+      letter-spacing: -1px !important;
+      text-transform: uppercase;
+    }
+
+    .material-symbols-outlined,
       .material-icons {
         font-family: 'Material Symbols Outlined', 'Material Icons' !important;
         font-weight: normal !important;
@@ -173,7 +182,7 @@
       }
     </style>
     <link rel="stylesheet" href="css/press-chrome.css?v=20261214a" />
-    <script src="js/press-portal.js?v=20261216b" defer></script>
+    <script src="js/press-portal.js?v=20261217j" defer></script>
   </head>
   <body
     class="bg-surface-container-lowest text-on-surface font-body-md text-body-md selection:bg-primary selection:text-absolute-black antialiased min-h-screen flex flex-col justify-between"
@@ -201,13 +210,12 @@
             MOTORSPORT
           </a>
           <a href="story.html" class="press-header__link">STORY</a>
-          <a href="press-models.html" class="press-header__link is-active">PRESS</a>
+          <a href="press-topics.html" class="press-header__link is-active">MEDIA</a>
         </nav>
 
         <div class="press-header__actions">
-          <a href="press-models.html" class="press-gate-btn">PRESS GATE</a>
+          <a href="press-topics.html" class="press-gate-btn">PRESS GATE</a>
           <button type="button" class="rodin-gate-btn js-press-logout">LOGOUT</button>
-          <a href="index.html" class="rodin-gate-btn">RODIN GATE</a>
         </div>
       </div>
     </header>
@@ -219,18 +227,16 @@
         <div class="max-w-[1600px] mx-auto">
           <div class="mb-5">
             <a
+              id="media-back-link"
               href="press-models.html"
               class="inline-flex items-center gap-2 font-label-technical text-label-technical uppercase tracking-widest text-muted-silver hover:text-primary transition-colors"
             >
               <span class="material-symbols-outlined text-[16px]">arrow_back</span>
-              <span>Changer de modèle</span>
+              <span>Back to Selection</span>
             </a>
           </div>
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
             <div>
-              <span class="font-label-technical text-label-technical text-primary uppercase tracking-widest block mb-1">
-                // ESPACE PRESSE ACCRÉDITÉ
-              </span>
               <h1
                 id="media-page-heading"
                 class="font-headline-lg text-headline-lg-mobile lg:text-headline-lg text-pure-white"
@@ -238,12 +244,6 @@
                 Médiathèque Presse
               </h1>
             </div>
-            <span
-              id="model-badge"
-              class="font-label-sm text-label-sm text-muted-silver uppercase"
-            >
-              RODIN GT HYPERCAR • RESSOURCES OFFICIELLES 2025
-            </span>
           </div>
 
           <!-- Filter & Search Bar -->
@@ -280,7 +280,7 @@
                 class="filter-tab px-4 py-2 text-label-technical font-label-technical uppercase tracking-widest bg-surface-container-low text-muted-silver hover:text-pure-white hover:bg-surface-container transition-colors whitespace-nowrap"
                 data-filter="video"
               >
-                Vidéos 4K
+                Vidéos
               </button>
               <button
                 type="button"
@@ -309,6 +309,11 @@
       <div class="max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-16 py-12 space-y-16">
         <!-- SECTION 1: COMPACT GLOBAL PRESS KIT -->
         <section class="asset-group" data-category="press-kit">
+          <div class="mb-6 border-b border-titanium-border/40 pb-3">
+            <h2 class="press-section-title text-pure-white">
+              DOSSIER DE PRESSE
+            </h2>
+          </div>
           <div
             class="carbon-card p-6 lg:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 border-l-2 border-l-primary"
           >
@@ -320,17 +325,6 @@
                 <span class="font-label-sm text-label-sm text-muted-silver mt-0.5">PDF</span>
               </div>
               <div>
-                <div class="flex flex-wrap items-center gap-3 mb-1.5">
-                  <span
-                    id="presskit-tag"
-                    class="bg-primary/20 text-primary px-2 py-0.5 text-label-sm font-label-sm uppercase tracking-wider"
-                  >
-                    DOSSIER DE PRESSE MONDIAL 2025
-                  </span>
-                  <span id="presskit-meta" class="text-muted-silver font-label-technical text-label-technical">
-                    84 PAGES • FR / EN • 28 MB
-                  </span>
-                </div>
                 <h2 id="presskit-title" class="font-headline-sm text-headline-sm text-pure-white mb-1">
                   Rodin Cars Atelier — Genèse, Télémétrie GT &amp; Vision Hypercar
                 </h2>
@@ -358,44 +352,45 @@
               </button>
             </div>
           </div>
+          <div id="presskit-extra-list" class="hidden mt-4 space-y-4"></div>
+          <div id="toggle-wrap-presskit" class="hidden mt-5 flex justify-center">
+            <button type="button" id="toggle-btn-presskit" class="inline-flex items-center gap-2 px-5 py-2.5 border border-titanium-border bg-surface-container-low hover:border-primary text-pure-white hover:text-primary font-label-technical text-label-technical uppercase tracking-widest transition-colors">
+              <span class="js-toggle-label">Afficher tout</span>
+              <span class="material-symbols-outlined text-[18px] transition-transform duration-200 js-toggle-icon">expand_more</span>
+            </button>
+          </div>
         </section>
 
-        <!-- SECTION 2: HIGH RESOLUTION PHOTOGRAPHY (6 KEY VISUALS) -->
+        <!-- SECTION 2: HIGH RESOLUTION PHOTOGRAPHY -->
         <section class="asset-group" data-category="photo">
           <div
             class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 border-b border-titanium-border/40 pb-3 gap-2"
           >
             <div>
-              <span class="font-label-technical text-label-technical text-primary uppercase tracking-widest">
-                // PHOTOTHÈQUE OFFICIELLE
-              </span>
-              <h2 class="font-headline-md text-headline-md text-pure-white mt-0.5">
-                Shootings Photographiques Officiels
+              <h2 class="press-section-title text-pure-white">
+                SHOOTINGS PHOTOGRAPHIQUES OFFICIELS
               </h2>
             </div>
-            <span class="font-label-sm text-label-sm text-muted-silver uppercase">
-              ADOBE RGB 1998 / 300 DPI • JPG &amp; RAW
-            </span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="photos-grid"></div>
+          <div id="toggle-wrap-photo" class="hidden mt-6 flex justify-center">
+            <button type="button" id="toggle-btn-photo" class="inline-flex items-center gap-2 px-5 py-2.5 border border-titanium-border bg-surface-container-low hover:border-primary text-pure-white hover:text-primary font-label-technical text-label-technical uppercase tracking-widest transition-colors">
+              <span class="js-toggle-label">Afficher tout</span>
+              <span class="material-symbols-outlined text-[18px] transition-transform duration-200 js-toggle-icon">expand_more</span>
+            </button>
+          </div>
         </section>
 
-        <!-- SECTION 3: CONCISE B-ROLL 4K & AUDIO V10 -->
+        <!-- SECTION 3: CONCISE B-ROLL & AUDIO V10 -->
         <section class="asset-group" data-category="video">
           <div
             class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 border-b border-titanium-border/40 pb-3 gap-2"
           >
             <div>
-              <span class="font-label-technical text-label-technical text-primary uppercase tracking-widest">
-                // FLUX AUDIOVISUELS
-              </span>
-              <h2 class="font-headline-md text-headline-md text-pure-white mt-0.5">
-                Vidéos B-Roll 4K &amp; Audio Moteur V10
+              <h2 class="press-section-title text-pure-white">
+                VIDEOS ET AUDIOS
               </h2>
             </div>
-            <span class="font-label-sm text-label-sm text-muted-silver uppercase">
-              PRORES 422 HQ • WAV 96 KHZ / 24-BIT
-            </span>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" id="videos-grid">
             <!-- Audio V10 Card -->
@@ -409,12 +404,9 @@
                   </span>
                   <div>
                     <h3 class="font-headline-sm text-[17px] text-pure-white">Audio Moteur Rodin V10</h3>
-                    <span class="font-label-sm text-label-sm text-muted-silver uppercase">
-                      Captation Binaurale WAV / FLAC
-                    </span>
                   </div>
                 </div>
-                <div class="space-y-3">
+                <div id="audio-tracks-list" class="space-y-3">
                   <div
                     class="bg-surface-container-lowest p-3 border border-titanium-border/40 flex items-center justify-between"
                   >
@@ -452,13 +444,20 @@
                     </button>
                   </div>
                 </div>
-              </div>
-              <div class="pt-4 mt-4 border-t border-titanium-border/40">
-                <span class="font-label-sm text-label-sm text-primary uppercase block">
-                  Libres de droits éditoriaux TV/Radio
-                </span>
+                <div id="toggle-wrap-audio" class="hidden pt-2 flex justify-center">
+                  <button type="button" id="toggle-btn-audio" class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-titanium-border bg-surface-container-lowest hover:border-primary text-pure-white hover:text-primary font-label-sm text-label-sm uppercase tracking-wider transition-colors">
+                    <span class="js-toggle-label">Afficher tout</span>
+                    <span class="material-symbols-outlined text-[15px] transition-transform duration-200 js-toggle-icon">expand_more</span>
+                  </button>
+                </div>
               </div>
             </div>
+          </div>
+          <div id="toggle-wrap-video" class="hidden mt-6 flex justify-center">
+            <button type="button" id="toggle-btn-video" class="inline-flex items-center gap-2 px-5 py-2.5 border border-titanium-border bg-surface-container-low hover:border-primary text-pure-white hover:text-primary font-label-technical text-label-technical uppercase tracking-widest transition-colors">
+              <span class="js-toggle-label">Afficher tout</span>
+              <span class="material-symbols-outlined text-[18px] transition-transform duration-200 js-toggle-icon">expand_more</span>
+            </button>
           </div>
         </section>
 
@@ -468,16 +467,10 @@
             class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 border-b border-titanium-border/40 pb-3 gap-2"
           >
             <div>
-              <span class="font-label-technical text-label-technical text-primary uppercase tracking-widest">
-                // SPÉCIFICATIONS CERTIFIÉES
-              </span>
-              <h2 class="font-headline-md text-headline-md text-pure-white mt-0.5">
-                Fiches Techniques &amp; Télémétrie
+              <h2 class="press-section-title text-pure-white">
+                FICHES TECHNIQUES &amp; TÉLÉMÉTRIE
               </h2>
             </div>
-            <span class="font-label-sm text-label-sm text-muted-silver uppercase">
-              PDF VECTORIEL &amp; CSV
-            </span>
           </div>
           <div class="carbon-card overflow-hidden">
             <div class="overflow-x-auto">
@@ -486,9 +479,6 @@
                   <tr class="bg-surface-container-lowest border-b border-titanium-border">
                     <th class="p-4 font-label-technical text-label-technical text-primary uppercase">
                       DOCUMENT
-                    </th>
-                    <th class="p-4 font-label-technical text-label-technical text-muted-silver uppercase">
-                      VALEUR CERTIFIÉE
                     </th>
                     <th class="p-4 font-label-technical text-label-technical text-muted-silver uppercase">
                       FORMAT / POIDS
@@ -502,120 +492,11 @@
               </table>
             </div>
           </div>
-        </section>
-
-        <!-- SECTION 5: PRESS RELATIONS CONTACT & TEST DRIVE LOAN REQUEST -->
-        <section class="carbon-card p-8 lg:p-12 specular-border">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div class="lg:col-span-7">
-              <span class="font-label-technical text-label-technical text-primary uppercase tracking-widest">
-                // RELATIONS PRESSE MONDIALES
-              </span>
-              <h2 class="font-headline-lg text-headline-lg-mobile lg:text-headline-lg text-pure-white mt-1 mb-4">
-                Contact &amp; Demande de Prêt d'Essai
-              </h2>
-              <p class="font-body-lg text-body-lg text-ghost-silver mb-8 leading-relaxed">
-                Pour organiser une interview exclusive de David Dicker, planifier un essai piste sur
-                notre tracé d'essai privé ou solliciter des formats spécifiques (ProRes RAW 8K,
-                maquettes techniques 3D CAD), contactez le département relations presse.
-              </p>
-              <div class="space-y-4">
-                <div class="flex items-center gap-4">
-                  <span class="material-symbols-outlined text-primary">person</span>
-                  <div>
-                    <span class="block text-pure-white font-headline-sm text-[16px]">
-                      Julian Armstrong
-                    </span>
-                    <span class="text-muted-silver text-xs font-label-technical uppercase">
-                      Directeur Mondial de la Communication Rodin Cars
-                    </span>
-                  </div>
-                </div>
-                <div class="flex items-center gap-4">
-                  <span class="material-symbols-outlined text-primary">mail</span>
-                  <a
-                    href="mailto:press@rodincars.com"
-                    class="font-label-technical text-pure-white hover:text-primary tracking-wider transition-colors"
-                  >
-                    press@rodincars.com
-                  </a>
-                </div>
-                <div class="flex items-center gap-4">
-                  <span class="material-symbols-outlined text-primary">call</span>
-                  <span class="font-label-technical text-muted-silver tracking-wider">
-                    +44 (0) 20 7946 0880 (Bureau Presse Londres / UK)
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Direct Request Form Box -->
-            <div class="lg:col-span-5 bg-surface-container-lowest p-6 lg:p-8 border border-titanium-border">
-              <h3 class="font-headline-sm text-headline-sm text-pure-white mb-2">
-                Demande de Session Track Test
-              </h3>
-              <p class="font-body-md text-body-md text-muted-silver mb-6">
-                Formulaire réservé aux essayeurs et journalistes titulaires d'une accréditation
-                reconnue.
-              </p>
-              <form class="space-y-4" id="track-request-form">
-                <div>
-                  <label class="block font-label-sm text-label-sm text-muted-silver uppercase mb-1">
-                    Média / Publication
-                  </label>
-                  <input
-                    name="publication"
-                    class="w-full bg-carbon-dark border border-titanium-border px-3 py-2 text-pure-white text-body-md focus:border-primary focus:outline-none"
-                    placeholder="Ex: Top Gear, EVO, Motorsport Magazine"
-                    required
-                    type="text"
-                  />
-                </div>
-                <div>
-                  <label class="block font-label-sm text-label-sm text-muted-silver uppercase mb-1">
-                    Nom &amp; Titre du Journaliste
-                  </label>
-                  <input
-                    name="journalistName"
-                    class="w-full bg-carbon-dark border border-titanium-border px-3 py-2 text-pure-white text-body-md focus:border-primary focus:outline-none"
-                    placeholder="Votre nom complet"
-                    required
-                    type="text"
-                  />
-                </div>
-                <div>
-                  <label class="block font-label-sm text-label-sm text-muted-silver uppercase mb-1">
-                    Email Journaliste
-                  </label>
-                  <input
-                    name="email"
-                    class="w-full bg-carbon-dark border border-titanium-border px-3 py-2 text-pure-white text-body-md focus:border-primary focus:outline-none"
-                    placeholder="journalist@publication.com"
-                    required
-                    type="email"
-                  />
-                </div>
-                <div>
-                  <label class="block font-label-sm text-label-sm text-muted-silver uppercase mb-1">
-                    Circuit Souhaité
-                  </label>
-                  <select
-                    name="circuit"
-                    class="w-full bg-carbon-dark border border-titanium-border px-3 py-2 text-pure-white text-body-md focus:border-primary focus:outline-none"
-                  >
-                    <option>Circuit d'Essai Privé Rodin (Nouvelle-Zélande)</option>
-                    <option>Donington Park Circuit (Royaume-Uni)</option>
-                    <option>Autódromo Internacional do Algarve (Portugal)</option>
-                  </select>
-                </div>
-                <button
-                  class="w-full mt-4 bg-primary text-absolute-black py-3 font-label-technical text-label-technical uppercase tracking-widest font-semibold hover:bg-primary-fixed transition-colors"
-                  type="submit"
-                >
-                  Soumettre l'Accréditation Essai
-                </button>
-              </form>
-            </div>
+          <div id="toggle-wrap-telemetry" class="hidden mt-5 flex justify-center">
+            <button type="button" id="toggle-btn-telemetry" class="inline-flex items-center gap-2 px-5 py-2.5 border border-titanium-border bg-surface-container-low hover:border-primary text-pure-white hover:text-primary font-label-technical text-label-technical uppercase tracking-widest transition-colors">
+              <span class="js-toggle-label">Afficher tout</span>
+              <span class="material-symbols-outlined text-[18px] transition-transform duration-200 js-toggle-icon">expand_more</span>
+            </button>
           </div>
         </section>
       </div>
@@ -629,7 +510,7 @@
       <div class="flex items-center justify-between pb-3 border-b border-titanium-border/60 gap-2">
         <div class="flex items-center space-x-2">
           <span class="material-symbols-outlined text-primary text-[20px]">folder_zip</span>
-          <span class="font-headline-sm text-[16px] text-pure-white">Ma Sélection Presse</span>
+          <span class="font-headline-sm text-[16px] text-pure-white">Ma sélection</span>
         </div>
         <div class="flex items-center gap-2">
           <span

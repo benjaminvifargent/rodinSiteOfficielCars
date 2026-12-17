@@ -102,7 +102,7 @@
             'label-technical': ['12px', { lineHeight: '16px', letterSpacing: '0.15em', fontWeight: '500' }],
             'headline-sm': ['22px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '500' }],
             'display-hero': ['72px', { lineHeight: '80px', letterSpacing: '-0.02em', fontWeight: '400' }],
-            'body-lg': ['16px', { lineHeight: '26px', fontWeight: '300' }],
+            'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
             'headline-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.01em', fontWeight: '400' }],
             'display-hero-mobile': ['42px', { lineHeight: '48px', letterSpacing: '-0.01em', fontWeight: '400' }],
             'headline-lg-mobile': ['32px', { lineHeight: '38px', fontWeight: '400' }],
@@ -158,7 +158,7 @@
     }
   </style>
   <link rel="stylesheet" href="css/press-chrome.css?v=20261214a" />
-  <script src="js/press-portal.js?v=20261214a" defer></script>
+  <script src="js/press-portal.js?v=20261217i" defer></script>
 </head>
 
 <body
@@ -176,13 +176,12 @@
           MOTORSPORT
         </a>
         <a href="story.html" class="press-header__link">STORY</a>
-        <a href="press-models.html" class="press-header__link is-active">PRESS</a>
+        <a href="press-topics.html" class="press-header__link is-active">MEDIA</a>
       </nav>
 
       <div class="press-header__actions">
-        <a href="press-models.html" class="press-gate-btn">PRESS GATE</a>
+        <a href="press-topics.html" class="press-gate-btn">PRESS GATE</a>
         <button type="button" class="rodin-gate-btn js-press-logout">LOGOUT</button>
-        <a href="index.html" class="rodin-gate-btn">RODIN GATE</a>
       </div>
     </div>
   </header>
@@ -191,20 +190,31 @@
   <main class="flex-1 w-full px-5 md:px-10 lg:px-16 pt-[123px] lg:pt-[155px] pb-12 lg:pb-20 max-w-full">
     <!-- 1. Editorial Header -->
     <section class="mb-12 lg:mb-16">
+      <div class="mb-5">
+        <a
+          id="models-back-topics"
+          href="press-topics.html"
+          class="inline-flex items-center gap-2 font-label-technical text-label-technical uppercase tracking-widest text-muted-silver hover:text-primary transition-colors"
+        >
+          <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+          <span>All Topics</span>
+        </a>
+      </div>
       <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 pb-10 border-b border-titanium-slate">
         <div class="max-w-3xl">
           <h1
-            class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-pure-white mb-4">
-            Select a Model
+            id="models-page-title"
+            class="text-[clamp(24px,2.35vw,32px)] font-bold leading-[1.15] tracking-[-1px] uppercase text-pure-white mb-4">
+            SELECT A TOPIC
           </h1>
-          <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
-            Select a vehicle to access press kits, HD photography, 4K videos, audio recordings and
+          <p id="models-page-subtitle" class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
+            Select a vehicle or dossier to access press kits, HD photography, 4K videos, audio recordings and
             technical data sheets.
           </p>
         </div>
         <!-- Filter & quick search -->
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-          <div aria-label="Filter by category" class="inline-flex border border-titanium-slate bg-carbon-dark p-1"
+          <div id="models-category-filters" aria-label="Filter by category" class="inline-flex border border-titanium-slate bg-carbon-dark p-1"
             role="tablist">
             <button
               class="filter-btn px-4 py-2 font-label-sm text-label-sm uppercase bg-primary-container text-on-primary-fixed transition-colors whitespace-nowrap"
