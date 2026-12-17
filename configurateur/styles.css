@@ -16,9 +16,9 @@
 /* 200 / 300 : mêmes métriques verticales que 400 / 500 (typo 730 / 160) — sinon « 8383 » et « R » ne sont pas sur la même ligne */
 @font-face { font-family: "Gotham"; font-style: normal; font-display: swap; font-weight: 100 200; src: url("fonts/gotham-200.woff2") format("woff2"); ascent-override: 73%; descent-override: 16%; line-gap-override: 0%; }
 @font-face { font-family: "Gotham"; font-style: normal; font-display: swap; font-weight: 300; src: url("fonts/gotham-300.woff2") format("woff2"); ascent-override: 73%; descent-override: 16%; line-gap-override: 0%; }
-@font-face { font-family: "Gotham"; font-style: normal; font-display: swap; font-weight: 400; src: url("fonts/gotham-400.woff2") format("woff2"); }
-@font-face { font-family: "Gotham"; font-style: normal; font-display: swap; font-weight: 500; src: url("fonts/gotham-500.woff2") format("woff2"); }
-@font-face { font-family: "Gotham"; font-style: normal; font-display: swap; font-weight: 600 900; src: url("fonts/gotham-700.woff2") format("woff2"); }
+@font-face { font-family: "Gotham"; font-style: normal; font-display: swap; font-weight: 400; src: url("fonts/gotham-400.woff2") format("woff2"); ascent-override: 73%; descent-override: 16%; line-gap-override: 0%; }
+@font-face { font-family: "Gotham"; font-style: normal; font-display: swap; font-weight: 500; src: url("fonts/gotham-500.woff2") format("woff2"); ascent-override: 73%; descent-override: 16%; line-gap-override: 0%; }
+@font-face { font-family: "Gotham"; font-style: normal; font-display: swap; font-weight: 600 900; src: url("fonts/gotham-700.woff2") format("woff2"); ascent-override: 73%; descent-override: 16%; line-gap-override: 0%; }
 @font-face { font-family: "Archivo"; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%;
   src: url("fonts/archivo-latin.woff2?v=t1") format("woff2-variations"), url("fonts/archivo-latin.woff2?v=t1") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -1557,7 +1557,7 @@ body.bg-light .cart2 .act:hover { background: rgba(0,0,0,.06); }
   .mark .tag span { white-space: normal; max-width: calc(100vw - 48px); }
 }
 /* Voile local derrière l'accroche : opacité calculée par teinte (0 quand le fond suffit), dégradé sans flou */
-.mark { position: relative; top: round(12vh, 1px); }   /* accroche descendue de 12 % de la hauteur d’écran */
+.mark { position: relative; top: 12vh; top: round(12vh, 1px); }   /* accroche descendue de 12 % de la hauteur d’écran */
 .mark::before { content: ""; position: absolute; z-index: -1; left: -120px; right: -160px; top: -60px; bottom: -60px; pointer-events: none;
   background: radial-gradient(ellipse farthest-side at 45% 50%, rgb(var(--tag-veil-c, 8 8 9) / var(--tag-veil, 0)) 62%, rgb(var(--tag-veil-c, 8 8 9) / 0));
   transition: opacity 400ms ease; }
