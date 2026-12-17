@@ -1747,11 +1747,11 @@ app.post('/api/admin/press-token/preview', requireAdmin, (req, res) => {
   const baseUrl = getPublicBaseUrl(req);
   const html = renderPressTokenEmail(
     {
-      recipientName: String(req.body?.recipientName || 'Monsieur / Madame').trim(),
-      recipientEmail: String(req.body?.recipientEmail || 'redaction@media.com').trim(),
+      recipientName: String(req.body?.recipientName || 'Dear Colleague').trim(),
+      recipientEmail: String(req.body?.recipientEmail || 'editorial@media.com').trim(),
       tokenCode: String(req.body?.tokenCode || 'RODIN2025').trim().toUpperCase(),
-      scopeLabel: String(req.body?.scopeLabel || 'Full Master 8K + Dossiers Presse').trim(),
-      validity: String(req.body?.validity || '72 heures').trim(),
+      scopeLabel: String(req.body?.scopeLabel || 'Full Master 8K + Press Kits').trim(),
+      validity: String(req.body?.validity || '72 hours').trim(),
       portalUrl: '/log-press.html',
     },
     { baseUrl }
@@ -1763,18 +1763,18 @@ app.post('/api/admin/press-token/send', requireAdmin, async (req, res) => {
   const recipientName = String(req.body?.recipientName || '').trim();
   const recipientEmail = String(req.body?.recipientEmail || '').trim().toLowerCase();
   const tokenCode = String(req.body?.tokenCode || '').trim().toUpperCase();
-  const scopeLabel = String(req.body?.scopeLabel || 'Full Master 8K + Dossiers Presse').trim();
-  const validity = String(req.body?.validity || '72 heures').trim();
+  const scopeLabel = String(req.body?.scopeLabel || 'Full Master 8K + Press Kits').trim();
+  const validity = String(req.body?.validity || '72 hours').trim();
   const submissionId = req.body?.submissionId ? String(req.body.submissionId) : null;
 
   if (!EMAIL_REGEX.test(recipientEmail) || !tokenCode) {
-    return res.status(400).json({ error: 'Email destinataire et clé token requis.' });
+    return res.status(400).json({ error: 'Recipient email and token key required.' });
   }
 
   const baseUrl = getPublicBaseUrl(req);
   const html = renderPressTokenEmail(
     {
-      recipientName: recipientName || 'Cher Confrère',
+      recipientName: recipientName || 'Dear Colleague',
       recipientEmail,
       tokenCode,
       scopeLabel,
@@ -1786,7 +1786,7 @@ app.post('/api/admin/press-token/send', requireAdmin, async (req, res) => {
 
   const result = await sendMail({
     to: recipientEmail,
-    subject: 'RODIN — Vos accès confidentiels & clé d’accréditation presse',
+    subject: 'RODIN — Your Confidential Access & Press Accreditation Token Key',
     html,
   });
 

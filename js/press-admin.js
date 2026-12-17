@@ -1379,7 +1379,7 @@
 
         <div class="border-t border-titanium-slate pt-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-mono text-[11px] uppercase text-primary">Generated Emails (Stitch Templates)</span>
+            <span class="font-mono text-[11px] uppercase text-primary">Generated Emails</span>
             <div class="flex flex-wrap gap-2">
               <button type="button" class="px-3 py-1.5 border border-titanium-slate hover:border-primary font-mono text-[11px] uppercase js-sub-preview" data-kind="client">
                 Preview Client Email
