@@ -1971,9 +1971,11 @@ function removeTile(k) {
   closeTileMenu(false);
   const vis = visibleTiles(), at = vis.findIndex((t) => t.dataset.k === k);
   const nextK = (vis[at + 1] ?? vis[at - 1])?.dataset.k;
-  const code = favList[j].code;
+  const removed = favList[j];
+  const code = removed.code;
   favList.splice(j, 1);
   saveFavs(); updateFav(); updateTileFav(code);
+  trackCfg({ event: "fav_remove", code: removed.code, rim: removed.rim, cal: removed.cal, favorites: favList });
   toast("Removed from favourites");
   nu.active = null;
   nuFilter();
@@ -2016,7 +2018,7 @@ function wireNuancier() {
     const b = e.target.closest("[data-fmt]"); if (!b || b.disabled || tileFor == null) return;
     const c = COLORS[tileFor], f = tileCfgFor;
     closeTileMenu(false);
-    if (b.dataset.fmt === "share") return void share(c);
+    if (b.dataset.fmt === "share") return void share(c, f ? { rim: f.rim, cal: f.cal } : { rim, cal });
     exportImage(b.dataset.fmt, c, xpLayout(), f ? { rim: f.rim, cal: f.cal } : { rim, cal }).catch(() => toast("Sharing failed"));
   });
   $("nuPanel")?.addEventListener("pointerdown", (e) => { if (tileMenuOpen() && !e.target.closest("#tileMenu, [data-tact=share]")) closeTileMenu(false); });
@@ -2205,6 +2207,35 @@ async function copyText(text) {
   } catch { return false; }
 }
 
+/* ---------- Télémétrie anonyme (favoris & partages -> /api/configurator/track) ---------- */
+
+const VISITOR_KEY = "atelier-vid";
+const visitorId = (() => {
+  try {
+    let id = localStorage.getItem(VISITOR_KEY);
+    if (!id || !/^[a-zA-Z0-9_-]{8,64}$/.test(id)) {
+      id = typeof crypto?.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `v-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem(VISITOR_KEY, id);
+    }
+    return id;
+  } catch {
+    return `v-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+})();
+
+function trackCfg(payload) {
+  try {
+    fetch("/api/configurator/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ visitorId, ...payload }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {}
+}
+
 /* ---------- Favoris ---------- */
 
 // Favoris : une liste de configurations { code, rim, cal } — une même teinte peut revenir avec d'autres
@@ -2258,6 +2289,7 @@ function toggleFav(code = COLORS[idx].code) {
   const j = favFind(code), had = j >= 0;
   if (had) favList.splice(j, 1); else favList.push({ code, rim, cal });
   saveFavs();
+  trackCfg({ event: had ? "fav_remove" : "fav_add", code, rim, cal, favorites: favList });
   if (isOpen("nuPanel") && nu.fav) nuFilter();
   updateFav();
   updateTileFav(code);
@@ -2289,9 +2321,11 @@ function offerSelection(list) {
       label: "Add",
       run: () => {
         let added = 0;
-        codes.forEach((c) => { if (!favs.has(c)) { favList.push({ code: c, rim: RIM0, cal: CAL_DEF }); added++; } });
+        const addedCodes = [];
+        codes.forEach((c) => { if (!favs.has(c)) { favList.push({ code: c, rim: RIM0, cal: CAL_DEF }); added++; addedCodes.push(c); } });
         saveFavs(); codes.forEach(updateTileFav);
         saveFavs(); updateFav();
+        if (added > 0) trackCfg({ event: "fav_bulk_add", codes: addedCodes, favorites: favList });
         if (isOpen("nuPanel")) nuFilter();
         toast(added ? `${added} added to favourites` : "Already in your favourites",
           { action: { label: "View", run: showFavs } });
@@ -2301,12 +2335,19 @@ function offerSelection(list) {
 }
 async function shareSelection() {
   if (!favs.size) return;
-  const url = location.href.split("#")[0] + "#sel=" + [...favs].map(slug).join(".");
+  const codes = [...favs];
+  const url = location.href.split("#")[0] + "#sel=" + codes.map(slug).join(".");
   if (navigator.share) {
-    try { await navigator.share({ title: "My selection — SC 410", url }); return; }
+    try {
+      await navigator.share({ title: "My selection — SC 410", url });
+      trackCfg({ event: "share", channel: "selection", codes, code: COLORS[idx]?.code });
+      return;
+    }
     catch (e) { if (e?.name === "AbortError") return; }
   }
-  toast((await copyText(url)) ? "Selection link copied" : "Couldn’t copy");
+  const ok = await copyText(url);
+  if (ok) trackCfg({ event: "share", channel: "selection", codes, code: COLORS[idx]?.code });
+  toast(ok ? "Selection link copied" : "Couldn’t copy");
 }
 
 /* ---------- « Face à face » : 2 à 4 finalistes, trois modes, quatre décors, loupe synchronisée, repères ----------
@@ -3505,20 +3546,26 @@ async function exportImage(fmt, c = COLORS[idx], layout = xpLayout(), cfg = { ri
     if (!blob) throw new Error("toBlob");
     const name = exportName(c);
     hideToast();
-    openExportPreview(blob, name, c, fmt, layout);
+    openExportPreview(blob, name, c, fmt, layout, cfg);
   } finally {
     exporting = false;
     setMenuDisabled(false);
   }
 }
 
-async function share(c = COLORS[idx]) {
+async function share(c = COLORS[idx], cfg = { rim, cal }) {
   const url = location.href.split("#")[0] + "#" + slug(c.code);
   if (navigator.share) {
-    try { await navigator.share({ title: `${dn(c)} — SC 410`, text: `${refOf(c) === c.code ? `${dn(c)} (${c.code})` : refOf(c)} · SC 410 colour chart`, url }); return; }
+    try {
+      await navigator.share({ title: `${dn(c)} — SC 410`, text: `${refOf(c) === c.code ? `${dn(c)} (${c.code})` : refOf(c)} · SC 410 colour chart`, url });
+      trackCfg({ event: "share", channel: "native_share", code: c.code, rim: cfg.rim, cal: cfg.cal });
+      return;
+    }
     catch (e) { if (e?.name === "AbortError") return; }
   }
-  toast((await copyText(url)) ? "Link copied" : "Couldn’t copy");
+  const ok = await copyText(url);
+  if (ok) trackCfg({ event: "share", channel: "copy_link", code: c.code, rim: cfg.rim, cal: cfg.cal });
+  toast(ok ? "Link copied" : "Couldn’t copy");
 }
 
 /* ---------- Liens profonds : #5ZA, #cmp=5ZA,PR0, #sel=5ZA.PR0.6RY (insensibles à la casse) ---------- */
@@ -3697,6 +3744,7 @@ async function start(data) {
   // Favoris d'une ancienne liste de teintes : ignorés (en mémoire seulement) s'ils n'existent plus
   for (let j = favList.length - 1; j >= 0; j--) if (!codeIndex.has(ckey(favList[j].code))) favList.splice(j, 1);
   syncFavs();
+  if (favList.length) trackCfg({ event: "sync_favorites", favorites: favList });
   const allN = $("segAllN"); if (allN) allN.textContent = String(COLORS.length);
 
   measure();
@@ -4066,7 +4114,7 @@ const SHARE_BTNS =
   '<button type="button" class="xp-btn xp-ico" data-xp="more" aria-label="Share" title="Share">' +
   '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 11l8-4M8 13l8 4"/></svg></button>';
 const configUrl = (c) => location.href.split("#")[0] + "#" + slug(c.code);
-async function openExportPreview(blob, name, c, fmt, layout = "a") {
+async function openExportPreview(blob, name, c, fmt, layout = "a", cfg = { rim, cal }) {
   const prev = $("xprev");
   if (!prev?.contains(document.activeElement)) xpLast = document.activeElement;   // changement de mise en page : on garde le point de retour
   prev?.remove();
@@ -4097,31 +4145,47 @@ async function openExportPreview(blob, name, c, fmt, layout = "a") {
     if (act === "close") return closeExportPreview();
     // Partage direct : la feuille de partage du système avec l'image (téléphone, Safari, Chrome récents) → Instagram, Facebook, Messages…
     if (canShare) {
-      try { await navigator.share({ files: [file], title: `${dn(c)} — Rodin SC410` }); closeExportPreview(); }
+      try {
+        await navigator.share({ files: [file], title: `${dn(c)} — Rodin SC410` });
+        trackCfg({ event: "share", channel: "native_file", format: fmt, code: c.code, rim: cfg.rim, cal: cfg.cal });
+        closeExportPreview();
+      }
       catch (err) { if (err?.name !== "AbortError") toast("Sharing failed"); }
       return;
     }
     // Navigateur sans partage de fichiers (ordinateur)
     const link = configUrl(c);
     if (act === "fb") {
+      trackCfg({ event: "share", channel: "facebook", format: fmt, code: c.code, rim: cfg.rim, cal: cfg.cal });
       open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`, "fbshare", "popup,width=640,height=560,noopener");
       return;
     }
     if (act === "ig") {
       // Instagram n'a pas de partage web : l'image est copiée, prête à coller dans Instagram
-      try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); toast("Image copied — paste it into Instagram", { duration: 4200 }); }
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        trackCfg({ event: "share", channel: "instagram", format: fmt, code: c.code, rim: cfg.rim, cal: cfg.cal });
+        toast("Image copied — paste it into Instagram", { duration: 4200 });
+      }
       catch { toast("Instagram sharing opens from your phone", { duration: 4200 }); }
       return;
     }
     if (act === "more") {
       if (navigator.share) {
-        try { await navigator.share({ title: `${dn(c)} — Rodin SC410`, url: link }); return; }
+        try {
+          await navigator.share({ title: `${dn(c)} — Rodin SC410`, url: link });
+          trackCfg({ event: "share", channel: "native_share", format: fmt, code: c.code, rim: cfg.rim, cal: cfg.cal });
+          return;
+        }
         catch (err) { if (err?.name === "AbortError") return; }
       }
-      toast((await copyText(link)) ? "Link copied" : "Couldn’t copy");
+      const ok = await copyText(link);
+      if (ok) trackCfg({ event: "share", channel: "copy_link", format: fmt, code: c.code, rim: cfg.rim, cal: cfg.cal });
+      toast(ok ? "Link copied" : "Couldn’t copy");
       return;
     }
     if (act === "dl") {
+      trackCfg({ event: "share", channel: "download", format: fmt, code: c.code, rim: cfg.rim, cal: cfg.cal });
       const a = Object.assign(document.createElement("a"), { href: url, download: name });
       document.body.append(a); a.click(); a.remove();
       toast("Image saved"); closeExportPreview();

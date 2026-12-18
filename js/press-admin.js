@@ -3,9 +3,9 @@
    ========================================================================== */
 
 (() => {
-  const VALID_VIEWS = new Set(['model', 'keys', 'submissions', 'newsletters', 'subscribers', 'careers']);
+  const VALID_VIEWS = new Set(['dashboard', 'models', 'model', 'keys', 'submissions', 'newsletters', 'subscribers', 'careers']);
   const requestedView = new URLSearchParams(window.location.search).get('view');
-  const initialView = VALID_VIEWS.has(requestedView) ? requestedView : 'model';
+  const initialView = VALID_VIEWS.has(requestedView) ? requestedView : 'dashboard';
 
   const state = {
     models: [],
@@ -14,12 +14,17 @@
     subscribers: [],
     newsletters: [],
     careerJobs: [],
+    configuratorStats: null,
+    dashboardPeriod: 'all',
     mailStatus: null,
     selectedModelId: null,
     selectedNewsletterId: null,
-    activeView: initialView, // 'model' | 'keys' | 'submissions' | 'newsletters' | 'subscribers' | 'careers'
+    activeView: initialView, // 'dashboard' | 'models' | 'model' | 'keys' | 'submissions' | 'newsletters' | 'subscribers' | 'careers'
     activeTab: 'info', // 'info' | 'photos' | 'videos' | 'telemetry'
-    modelsDropdownOpen: false,
+    modelTopicFilter: 'all',
+    modelCategoryFilter: 'all',
+    modelStatusFilter: 'all',
+    modelSearch: '',
     subChannelFilter: 'all',
     subStatusFilter: 'all',
     subSearch: '',
@@ -33,12 +38,14 @@
   };
 
   // DOM refs
-  const sidebarModelsList = document.getElementById('sidebar-models-list');
+  const dashboardFavsBadge = document.getElementById('dashboard-favs-badge');
   const keysCountBadge = document.getElementById('keys-count-badge');
   const submissionsCountBadge = document.getElementById('submissions-count-badge');
   const newslettersCountBadge = document.getElementById('newsletters-count-badge');
   const subscribersCountBadge = document.getElementById('subscribers-count-badge');
   const careersCountBadge = document.getElementById('careers-count-badge');
+  const viewDashboard = document.getElementById('view-dashboard');
+  const viewModels = document.getElementById('view-models');
   const viewModelEditor = document.getElementById('view-model-editor');
   const viewKeys = document.getElementById('view-keys');
   const viewSubmissions = document.getElementById('view-submissions');
@@ -135,13 +142,14 @@
   }
 
   async function loadAll(preserveSelection = true) {
-    const [pressData, subData, subscriberData, nlData, careersData, mailStatus] = await Promise.all([
+    const [pressData, subData, subscriberData, nlData, careersData, mailStatus, configuratorStats] = await Promise.all([
       api('/api/admin/press'),
       api('/api/admin/submissions'),
       api('/api/admin/subscribers'),
       api('/api/admin/newsletters'),
       api('/api/admin/careers'),
       api('/api/admin/mail-status'),
+      api(`/api/admin/configurator/stats?period=${encodeURIComponent(state.dashboardPeriod)}`),
     ]);
 
     state.models = pressData.models || [];
@@ -151,6 +159,7 @@
     state.newsletters = nlData.newsletters || [];
     state.careerJobs = careersData.jobs || [];
     state.mailStatus = mailStatus;
+    state.configuratorStats = configuratorStats;
 
     if (!preserveSelection || !getSelectedModel()) {
       state.selectedModelId = state.models[0]?.id || null;
@@ -162,8 +171,20 @@
     render();
   }
 
+  async function loadConfiguratorStats() {
+    state.configuratorStats = await api(
+      `/api/admin/configurator/stats?period=${encodeURIComponent(state.dashboardPeriod)}`
+    );
+    renderSidebar();
+    if (state.activeView === 'dashboard') {
+      renderDashboard();
+    }
+  }
+
   function render() {
     renderSidebar();
+    viewDashboard?.classList.add('hidden');
+    viewModels?.classList.add('hidden');
     viewModelEditor.classList.add('hidden');
     viewKeys.classList.add('hidden');
     viewSubmissions?.classList.add('hidden');
@@ -171,7 +192,13 @@
     viewSubscribers?.classList.add('hidden');
     viewCareers?.classList.add('hidden');
 
-    if (state.activeView === 'keys') {
+    if (state.activeView === 'dashboard') {
+      viewDashboard?.classList.remove('hidden');
+      renderDashboard();
+    } else if (state.activeView === 'models') {
+      viewModels?.classList.remove('hidden');
+      renderModelsList();
+    } else if (state.activeView === 'keys') {
       viewKeys.classList.remove('hidden');
       renderKeys();
     } else if (state.activeView === 'submissions') {
@@ -196,19 +223,15 @@
   }
 
   function renderSidebar() {
+    if (dashboardFavsBadge) {
+      dashboardFavsBadge.textContent = String(state.configuratorStats?.kpis?.activeFavoriteConfigs ?? 0);
+    }
     const activeKeysCount = state.pressKeys.filter((k) => k.active).length;
     keysCountBadge.textContent = String(activeKeysCount);
     const modelsCountBadge = document.getElementById('models-count-badge');
     if (modelsCountBadge) {
-      modelsCountBadge.textContent = String(state.models.length);
-    }
-    const modelsPanel = document.getElementById('models-dropdown-panel');
-    const modelsToggle = document.getElementById('btn-toggle-models-dropdown');
-    const modelsChevron = document.getElementById('models-dropdown-chevron');
-    if (modelsPanel && modelsToggle && modelsChevron) {
-      modelsPanel.classList.toggle('hidden', !state.modelsDropdownOpen);
-      modelsToggle.setAttribute('aria-expanded', String(state.modelsDropdownOpen));
-      modelsChevron.classList.toggle('rotate-180', state.modelsDropdownOpen);
+      const pubModels = state.models.filter((m) => m.status !== 'draft').length;
+      modelsCountBadge.textContent = `${pubModels}/${state.models.length}`;
     }
     if (submissionsCountBadge) {
       const newSubs = state.submissions.filter((s) => s.status === 'new').length;
@@ -226,47 +249,163 @@
       careersCountBadge.textContent = `${pubJobs}/${state.careerJobs.length}`;
     }
 
+    const navMap = [
+      ['btn-nav-dashboard', ['dashboard']],
+      ['btn-nav-models', ['models', 'model']],
+      ['btn-nav-keys', ['keys']],
+      ['btn-nav-submissions', ['submissions']],
+      ['btn-nav-newsletters', ['newsletters']],
+      ['btn-nav-subscribers', ['subscribers']],
+      ['btn-nav-careers', ['careers']],
+    ];
+    navMap.forEach(([id, activeViews]) => {
+      const btn = document.getElementById(id);
+      if (btn) {
+        const isActive = activeViews.includes(state.activeView);
+        btn.classList.toggle('border-primary', isActive);
+        btn.classList.toggle('bg-surface-high', isActive);
+      }
+    });
+  }
+
+  function renderModelsList() {
+    document.querySelectorAll('.model-topic-btn').forEach((btn) => {
+      const active = btn.dataset.modelTopic === state.modelTopicFilter;
+      btn.className = `model-topic-btn px-3 py-1.5 border font-mono text-[11px] uppercase whitespace-nowrap transition-colors ${
+        active
+          ? 'border-primary bg-surface-high text-primary-light'
+          : 'border-titanium-slate bg-carbon-dark text-muted-silver hover:text-white'
+      }`;
+    });
+
+    const listEl = document.getElementById('list-models');
+    if (!listEl) return;
+
     const categoryLabels = { route: 'Road', piste: 'Track', corporate: 'Corporate' };
     const topicLabels = { product: 'Product', motorsport: 'Motorsport', corporate: 'Corporate' };
-    sidebarModelsList.innerHTML = state.models
-      .map((m, idx) => {
-        const isSelected = state.activeView === 'model' && m.id === state.selectedModelId;
+    const q = state.modelSearch.trim().toLowerCase();
+    const canReorder =
+      state.modelTopicFilter === 'all' &&
+      state.modelCategoryFilter === 'all' &&
+      state.modelStatusFilter === 'all' &&
+      !q;
+
+    const indexed = state.models.map((m, idx) => ({ model: m, idx }));
+    const filtered = indexed.filter(({ model: m }) => {
+      const topic = m.topic || 'product';
+      if (state.modelTopicFilter !== 'all' && topic !== state.modelTopicFilter) return false;
+      if (state.modelCategoryFilter !== 'all' && m.category !== state.modelCategoryFilter) return false;
+      if (state.modelStatusFilter !== 'all' && (m.status || 'published') !== state.modelStatusFilter) return false;
+      if (q) {
+        const hay = `${m.name} ${m.id} ${m.subtitle || ''} ${m.badge || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="xl:col-span-2 bg-surface-container border border-dashed border-titanium-slate p-10 text-center text-sm text-muted-silver">No vehicle models match the current filters.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered
+      .map(({ model: m, idx }) => {
         const isDraft = m.status === 'draft';
         const topicName = topicLabels[m.topic || 'product'] || 'Product';
+        const catName = categoryLabels[m.category] || m.category || 'Road';
+        const kitsCount = Array.isArray(m.pressKits) && m.pressKits.length > 0
+          ? m.pressKits.length
+          : m.pressKit && (m.pressKit.title || m.pressKit.fileUrl || m.pressKit.filename)
+          ? 1
+          : 0;
+        const photosCount = (m.photos || []).length;
+        const videosCount = (m.videos || []).length;
+        const telemetryCount = (m.telemetry || []).length;
+
+        const thumbHtml = m.coverImage
+          ? `<img src="${escapeHtml(m.coverImage)}" alt="${escapeHtml(m.coverAlt || m.name)}" class="w-full sm:w-48 h-36 sm:h-auto object-cover bg-carbon-dark border-b sm:border-b-0 sm:border-r border-titanium-slate shrink-0" />`
+          : `<div class="w-full sm:w-48 h-36 sm:h-auto bg-carbon-dark border-b sm:border-b-0 sm:border-r border-titanium-slate flex items-center justify-center text-muted-silver shrink-0"><span class="material-symbols-outlined text-3xl">directions_car</span></div>`;
+
         return `
-          <div class="group flex items-center gap-1.5 border ${isSelected ? 'border-primary bg-surface-high' : 'border-titanium-slate bg-carbon-dark hover:border-primary/50'} px-2.5 py-2 transition-colors">
-            <button type="button" class="flex-1 text-left min-w-0 js-select-model" data-id="${escapeHtml(m.id)}">
-              <div class="text-sm font-medium text-white truncate">${escapeHtml(m.name)}</div>
-              <div class="flex items-center gap-2 mt-0.5">
-                <span class="font-mono text-[10px] uppercase ${isDraft ? 'text-amber-400' : 'text-emerald-400'}">
-                  ${isDraft ? 'Draft' : 'Published'}
-                </span>
-                <span class="font-mono text-[10px] text-primary-light uppercase">${escapeHtml(topicName)}</span>
-                <span class="font-mono text-[10px] text-muted-silver uppercase">${escapeHtml(categoryLabels[m.category] || m.category)}</span>
+          <article class="bg-surface-container border border-titanium-slate hover:border-primary/60 transition-colors flex flex-col sm:flex-row overflow-hidden">
+            ${thumbHtml}
+            <div class="flex-1 p-5 flex flex-col justify-between gap-4 min-w-0">
+              <div class="space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-mono text-[10px] text-muted-silver border border-titanium-slate px-1.5 py-0.5">#${idx + 1}</span>
+                    <span class="px-2 py-0.5 font-mono text-[10px] uppercase border ${
+                      isDraft
+                        ? 'border-amber-500/60 text-amber-300 bg-amber-950/30'
+                        : 'border-emerald-500/60 text-emerald-300 bg-emerald-950/30'
+                    }">${isDraft ? 'Draft' : 'Published'}</span>
+                    <span class="px-2 py-0.5 font-mono text-[10px] uppercase border border-primary/40 text-primary-light">${escapeHtml(topicName)}</span>
+                    <span class="px-2 py-0.5 font-mono text-[10px] uppercase border border-titanium-slate text-muted-silver">${escapeHtml(catName)}</span>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" class="p-1 border border-titanium-slate text-muted-silver hover:text-white disabled:opacity-25 js-move-model" data-idx="${idx}" data-dir="-1" ${!canReorder || idx === 0 ? 'disabled' : ''} title="${canReorder ? 'Move Up' : 'Clear filters to reorder'}">
+                      <span class="material-symbols-outlined text-[15px]">keyboard_arrow_up</span>
+                    </button>
+                    <button type="button" class="p-1 border border-titanium-slate text-muted-silver hover:text-white disabled:opacity-25 js-move-model" data-idx="${idx}" data-dir="1" ${!canReorder || idx === state.models.length - 1 ? 'disabled' : ''} title="${canReorder ? 'Move Down' : 'Clear filters to reorder'}">
+                      <span class="material-symbols-outlined text-[15px]">keyboard_arrow_down</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <button type="button" class="text-left group js-select-model" data-id="${escapeHtml(m.id)}">
+                    <h2 class="text-lg font-bold text-white group-hover:text-primary-light transition-colors truncate">${escapeHtml(m.name)}</h2>
+                  </button>
+                </div>
               </div>
-            </button>
-            <div class="flex flex-col gap-0.5">
-              <button type="button" class="p-0.5 text-muted-silver hover:text-white disabled:opacity-25 js-move-model" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="Move Up">
-                <span class="material-symbols-outlined text-[14px]">keyboard_arrow_up</span>
-              </button>
-              <button type="button" class="p-0.5 text-muted-silver hover:text-white disabled:opacity-25 js-move-model" data-idx="${idx}" data-dir="1" ${idx === state.models.length - 1 ? 'disabled' : ''} title="Move Down">
-                <span class="material-symbols-outlined text-[14px]">keyboard_arrow_down</span>
-              </button>
+
+              <div class="space-y-3 pt-2 border-t border-titanium-slate/70">
+                <div class="flex flex-wrap gap-3 font-mono text-[10px] uppercase text-muted-silver">
+                  <span>${kitsCount} Press Kit${kitsCount === 1 ? '' : 's'}</span>
+                  <span>•</span>
+                  <span>${photosCount} Photo${photosCount === 1 ? '' : 's'}</span>
+                  <span>•</span>
+                  <span>${videosCount} Video${videosCount === 1 ? '' : 's'}</span>
+                  <span>•</span>
+                  <span>${telemetryCount} Telemetry</span>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-primary hover:bg-primary-light text-black font-mono text-[11px] font-semibold uppercase transition-colors js-select-model" data-id="${escapeHtml(m.id)}">
+                    <span class="material-symbols-outlined text-[15px]">edit</span>
+                    Manage Assets
+                  </button>
+
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" class="px-2.5 py-1.5 border border-titanium-slate hover:border-primary text-[10px] font-mono uppercase text-muted-silver hover:text-white transition-colors js-toggle-model-card-status" data-id="${escapeHtml(m.id)}">
+                      ${isDraft ? 'Publish' : 'Set Draft'}
+                    </button>
+                    <a href="press-media.html?model=${encodeURIComponent(m.id)}&preview=1" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 border border-titanium-slate hover:border-primary text-[10px] font-mono uppercase text-primary-light transition-colors" title="Preview on Press Portal">
+                      <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+                      View
+                    </a>
+                    <button type="button" class="p-1.5 border border-red-900/50 text-red-400 hover:bg-red-950/60 transition-colors js-delete-model-card" data-id="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}" title="Delete model">
+                      <span class="material-symbols-outlined text-[15px]">delete</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
+          </article>
         `;
       })
       .join('');
 
-    sidebarModelsList.querySelectorAll('.js-select-model').forEach((btn) => {
+    listEl.querySelectorAll('.js-select-model').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.activeView = 'model';
         state.selectedModelId = btn.dataset.id;
+        state.activeTab = 'info';
         render();
       });
     });
 
-    sidebarModelsList.querySelectorAll('.js-move-model').forEach((btn) => {
+    listEl.querySelectorAll('.js-move-model').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const idx = Number(btn.dataset.idx);
         const dir = Number(btn.dataset.dir);
@@ -284,19 +423,28 @@
       });
     });
 
-    const navMap = [
-      ['btn-nav-keys', 'keys'],
-      ['btn-nav-submissions', 'submissions'],
-      ['btn-nav-newsletters', 'newsletters'],
-      ['btn-nav-subscribers', 'subscribers'],
-      ['btn-nav-careers', 'careers'],
-    ];
-    navMap.forEach(([id, viewName]) => {
-      const btn = document.getElementById(id);
-      if (btn) {
-        btn.classList.toggle('border-primary', state.activeView === viewName);
-        btn.classList.toggle('bg-surface-high', state.activeView === viewName);
-      }
+    listEl.querySelectorAll('.js-toggle-model-card-status').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const model = state.models.find((m) => m.id === btn.dataset.id);
+        if (!model) return;
+        const nextStatus = model.status === 'draft' ? 'published' : 'draft';
+        await api(`/api/admin/models/${encodeURIComponent(model.id)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: nextStatus }),
+        });
+        await loadAll();
+        showToast(nextStatus === 'published' ? 'Model published to the portal.' : 'Model moved back to draft.');
+      });
+    });
+
+    listEl.querySelectorAll('.js-delete-model-card').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!confirm(`Delete model "${btn.dataset.name}" and all its assets?`)) return;
+        await api(`/api/admin/models/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+        await loadAll(false);
+        showToast('Model deleted.');
+      });
     });
   }
 
@@ -1707,9 +1855,63 @@
     });
   });
 
-  document.getElementById('btn-toggle-models-dropdown')?.addEventListener('click', () => {
-    state.modelsDropdownOpen = !state.modelsDropdownOpen;
-    renderSidebar();
+  document.getElementById('btn-nav-dashboard')?.addEventListener('click', () => {
+    state.activeView = 'dashboard';
+    render();
+  });
+
+  document.getElementById('btn-nav-models')?.addEventListener('click', () => {
+    state.activeView = 'models';
+    render();
+  });
+
+  document.getElementById('btn-back-to-models')?.addEventListener('click', () => {
+    state.activeView = 'models';
+    render();
+  });
+
+  document.querySelectorAll('.model-topic-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.modelTopicFilter = btn.dataset.modelTopic || 'all';
+      renderModelsList();
+    });
+  });
+
+  document.getElementById('model-category-filter')?.addEventListener('change', (e) => {
+    state.modelCategoryFilter = e.target.value;
+    renderModelsList();
+  });
+
+  document.getElementById('model-status-filter')?.addEventListener('change', (e) => {
+    state.modelStatusFilter = e.target.value;
+    renderModelsList();
+  });
+
+  document.getElementById('model-search-input')?.addEventListener('input', (e) => {
+    state.modelSearch = e.target.value;
+    renderModelsList();
+  });
+
+  document.querySelectorAll('.dash-period-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const nextPeriod = btn.dataset.dashPeriod || 'all';
+      if (nextPeriod === state.dashboardPeriod) return;
+      state.dashboardPeriod = nextPeriod;
+      try {
+        await loadConfiguratorStats();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+  });
+
+  document.getElementById('btn-dash-refresh')?.addEventListener('click', async () => {
+    try {
+      await loadAll(true);
+      showToast('Dashboard refreshed.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
   });
 
   document.getElementById('btn-nav-keys').addEventListener('click', () => {
@@ -1736,6 +1938,465 @@
     state.activeView = 'careers';
     render();
   });
+
+  /* ========================================================================
+     DASHBOARD OVERVIEW & SC410 CONFIGURATOR ANALYTICS
+     ======================================================================== */
+  function formatShortDate(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  function renderDashboardKpis(stats) {
+    const kpiEl = document.getElementById('dash-kpis');
+    if (!kpiEl) return;
+    const k = stats.kpis || {};
+    const topFav = stats.topFavoriteColors?.[0] || null;
+    const topFavBadge = topFav
+      ? `<span class="inline-flex items-center gap-2">
+           <span class="w-3.5 h-3.5 border border-white/20 shrink-0" style="background:${escapeHtml(topFav.hex)}"></span>
+           <span class="truncate">${escapeHtml(topFav.displayName)}</span>
+         </span>`
+      : '<span class="text-muted-silver">No data yet</span>';
+
+    const cards = [
+      {
+        label: 'People with Favourites',
+        value: String(k.uniqueFavVisitorsActive ?? 0),
+        sub: `${k.uniqueFavVisitorsEver ?? 0} all-time visitors • avg ${k.avgConfigsPerFavVisitor ?? 0} configs`,
+        icon: 'person_heart',
+      },
+      {
+        label: 'Saved Configurations',
+        value: String(k.activeFavoriteConfigs ?? 0),
+        sub: `${k.favAddEvents ?? 0} additions in selected period`,
+        icon: 'favorite',
+      },
+      {
+        label: 'Total Shares & Exports',
+        value: String(k.totalShares ?? 0),
+        sub: `${k.linkShares ?? 0} links/selections • ${k.imageExports ?? 0} image exports`,
+        icon: 'share',
+      },
+      {
+        label: '#1 Favourited Colour',
+        valueHtml: topFavBadge,
+        sub: topFav ? `${topFav.code} • ${topFav.count} active (${topFav.pct}%)` : `${stats.catalogCount || 126} colours in SC410 chart`,
+        icon: 'palette',
+      },
+    ];
+
+    kpiEl.innerHTML = cards
+      .map(
+        (c) => `
+        <div class="bg-surface-container border border-titanium-slate p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[10px] uppercase text-primary">${escapeHtml(c.label)}</span>
+            <span class="material-symbols-outlined text-[18px] text-primary/80">${escapeHtml(c.icon)}</span>
+          </div>
+          <div class="text-2xl font-bold text-white leading-tight min-w-0">
+            ${c.valueHtml || escapeHtml(c.value)}
+          </div>
+          <div class="font-mono text-[11px] text-muted-silver">${escapeHtml(c.sub)}</div>
+        </div>
+      `
+      )
+      .join('');
+  }
+
+  function renderDashboardColorList(containerId, items, mode) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    if (!items || items.length === 0) {
+      el.innerHTML = `<div class="p-6 border border-dashed border-titanium-slate text-center text-xs text-muted-silver">No ${mode === 'fav' ? 'favourites' : 'shares'} recorded yet.</div>`;
+      return;
+    }
+    const top = items.slice(0, 10);
+    const maxCount = Math.max(1, ...top.map((x) => x.count));
+
+    el.innerHTML = top
+      .map((item, idx) => {
+        const widthPct = Math.max(4, Math.round((item.count / maxCount) * 100));
+        const subText =
+          mode === 'fav'
+            ? `${item.code} • ${item.metal ? 'Metallic' : 'Solid'} • ${item.familyLabel}`
+            : `${item.code} • ${item.linkCount} link${item.linkCount > 1 ? 's' : ''} / ${item.imageCount} export${item.imageCount > 1 ? 's' : ''}`;
+        const rightStat =
+          mode === 'fav'
+            ? `${item.count} <span class="text-muted-silver">(${item.pct}%)</span>`
+            : `${item.count}`;
+        return `
+          <div class="bg-carbon-dark border border-titanium-slate/80 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="font-mono text-[10px] text-muted-silver w-5 shrink-0">#${idx + 1}</span>
+                <span class="w-6 h-6 border border-white/20 shrink-0" style="background:${escapeHtml(item.hex)}" title="${escapeHtml(item.hex)}"></span>
+                <div class="min-w-0">
+                  <div class="text-sm font-medium text-white truncate">${escapeHtml(item.displayName)}</div>
+                  <div class="font-mono text-[10px] text-muted-silver truncate">${escapeHtml(subText)}</div>
+                </div>
+              </div>
+              <div class="font-mono text-xs text-primary-light shrink-0">${rightStat}</div>
+            </div>
+            <div class="h-1 bg-surface-high overflow-hidden">
+              <div class="h-full bg-primary" style="width:${widthPct}%"></div>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  function renderDashboardTopConfigs(configs) {
+    const el = document.getElementById('dash-top-configs');
+    if (!el) return;
+    if (!configs || configs.length === 0) {
+      el.innerHTML = `<div class="p-6 border border-dashed border-titanium-slate text-center text-xs text-muted-silver">No saved configurations yet.</div>`;
+      return;
+    }
+    el.innerHTML = configs
+      .slice(0, 7)
+      .map(
+        (cfg, idx) => `
+        <div class="bg-carbon-dark border border-titanium-slate/80 px-3 py-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="font-mono text-[10px] text-muted-silver w-4 shrink-0">${idx + 1}.</span>
+            <span class="w-5 h-5 border border-white/20 shrink-0" style="background:${escapeHtml(cfg.hex)}"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-medium text-white truncate">${escapeHtml(cfg.displayName)} <span class="text-muted-silver font-mono text-[10px]">(${escapeHtml(cfg.code)})</span></div>
+              <div class="flex items-center gap-2 font-mono text-[10px] text-muted-silver mt-0.5 truncate">
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full inline-block border border-white/20" style="background:${escapeHtml(cfg.rimSw)}"></span>${escapeHtml(cfg.rimName)}</span>
+                <span>•</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full inline-block border border-white/20" style="background:${escapeHtml(cfg.calSw)}"></span>${escapeHtml(cfg.calName)}</span>
+              </div>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 bg-surface-high border border-titanium-slate font-mono text-[11px] text-primary-light shrink-0">${cfg.count}</span>
+        </div>
+      `
+      )
+      .join('');
+  }
+
+  function renderDashboardHardware(rims, calipers) {
+    const el = document.getElementById('dash-hardware');
+    if (!el) return;
+    const renderGroup = (title, list) => {
+      const max = Math.max(1, ...(list || []).map((x) => x.count));
+      const rows = (list || [])
+        .map((item) => {
+          const w = item.count > 0 ? Math.max(4, Math.round((item.count / max) * 100)) : 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="inline-flex items-center gap-2 text-on-surface">
+                  <span class="w-2.5 h-2.5 rounded-full border border-white/25 inline-block" style="background:${escapeHtml(item.sw)}"></span>
+                  ${escapeHtml(item.name)}
+                </span>
+                <span class="font-mono text-[11px] text-muted-silver">${item.count} (${item.pct}%)</span>
+              </div>
+              <div class="h-1 bg-carbon-dark overflow-hidden">
+                <div class="h-full bg-primary/85" style="width:${w}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+      return `<div><h3 class="font-mono text-[10px] uppercase text-muted-silver mb-2.5">${escapeHtml(title)}</h3><div class="space-y-2">${rows}</div></div>`;
+    };
+    el.innerHTML = renderGroup('Wheels (Rims)', rims) + renderGroup('Brake Calipers', calipers);
+  }
+
+  function renderDashboardShareChannels(breakdown) {
+    const el = document.getElementById('dash-share-channels');
+    if (!el) return;
+    const ch = breakdown?.channels || {};
+    const fmt = breakdown?.formats || {};
+    const channelRows = [
+      ['Copy Colour Link', ch.copy_link || 0],
+      ['Selection Link (#sel)', ch.selection || 0],
+      ['Native System Share', (ch.native_share || 0) + (ch.native_file || 0)],
+      ['Image Download', ch.download || 0],
+      ['Instagram Export', ch.instagram || 0],
+      ['Facebook Share', ch.facebook || 0],
+    ];
+    const maxCh = Math.max(1, ...channelRows.map((r) => r[1]));
+    const formatTotal = (fmt.story || 0) + (fmt.square || 0) + (fmt.wide || 0);
+
+    el.innerHTML = `
+      <div class="space-y-2">
+        ${channelRows
+          .map(([label, val]) => {
+            const w = val > 0 ? Math.max(4, Math.round((val / maxCh) * 100)) : 0;
+            return `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-on-surface">${escapeHtml(label)}</span>
+                  <span class="font-mono text-[11px] text-primary-light">${val}</span>
+                </div>
+                <div class="h-1 bg-carbon-dark overflow-hidden">
+                  <div class="h-full bg-primary" style="width:${w}%"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+      <div class="pt-3 border-t border-titanium-slate">
+        <div class="font-mono text-[10px] uppercase text-muted-silver mb-2">Export Image Ratios (${formatTotal})</div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-carbon-dark border border-titanium-slate p-2.5 text-center">
+            <div class="font-mono text-[10px] uppercase text-muted-silver">Story 9:16</div>
+            <div class="text-base font-semibold text-white mt-0.5">${fmt.story || 0}</div>
+          </div>
+          <div class="bg-carbon-dark border border-titanium-slate p-2.5 text-center">
+            <div class="font-mono text-[10px] uppercase text-muted-silver">Square 1:1</div>
+            <div class="text-base font-semibold text-white mt-0.5">${fmt.square || 0}</div>
+          </div>
+          <div class="bg-carbon-dark border border-titanium-slate p-2.5 text-center">
+            <div class="font-mono text-[10px] uppercase text-muted-silver">Wide 16:9</div>
+            <div class="text-base font-semibold text-white mt-0.5">${fmt.wide || 0}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderDashboardTimeline(timeline, period) {
+    const el = document.getElementById('dash-timeline');
+    const subEl = document.getElementById('dash-timeline-sub');
+    if (!el) return;
+    if (subEl) {
+      subEl.textContent = `Daily favourites added vs shares (last ${timeline?.length || 14} days)`;
+    }
+    if (!timeline || timeline.length === 0) {
+      el.innerHTML = `<div class="p-6 text-center text-xs text-muted-silver">No timeline data.</div>`;
+      return;
+    }
+    const maxVal = Math.max(1, ...timeline.map((d) => Math.max(d.favAdds, d.shares)));
+    el.innerHTML = `
+      <div class="grid gap-1.5 items-end h-44 pt-4" style="grid-template-columns: repeat(${timeline.length}, minmax(0, 1fr))">
+        ${timeline
+          .map((d) => {
+            const fh = d.favAdds > 0 ? Math.max(6, Math.round((d.favAdds / maxVal) * 100)) : 2;
+            const sh = d.shares > 0 ? Math.max(6, Math.round((d.shares / maxVal) * 100)) : 2;
+            const label = d.date.slice(5);
+            return `
+              <div class="flex flex-col items-center justify-end h-full gap-1 group" title="${escapeHtml(d.date)} — ${d.favAdds} fav(s), ${d.shares} share(s)">
+                <div class="w-full flex items-end justify-center gap-0.5 flex-1">
+                  <div class="w-1/2 ${d.favAdds > 0 ? 'bg-primary' : 'bg-titanium-slate/40'}" style="height:${fh}%"></div>
+                  <div class="w-1/2 ${d.shares > 0 ? 'bg-white/75' : 'bg-titanium-slate/30'}" style="height:${sh}%"></div>
+                </div>
+                <span class="font-mono text-[9px] text-muted-silver ${timeline.length > 16 ? 'hidden sm:inline' : ''}">${escapeHtml(label)}</span>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+  }
+
+  function renderDashboardFamilies(families) {
+    const el = document.getElementById('dash-families');
+    if (!el) return;
+    if (!families || families.length === 0) {
+      el.innerHTML = `<div class="p-6 border border-dashed border-titanium-slate text-center text-xs text-muted-silver">No colour family data yet.</div>`;
+      return;
+    }
+    const maxTotal = Math.max(1, ...families.map((f) => f.favorites + f.shares));
+    el.innerHTML = families
+      .slice(0, 8)
+      .map((f) => {
+        const total = f.favorites + f.shares;
+        const w = Math.max(4, Math.round((total / maxTotal) * 100));
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-white">${escapeHtml(f.label)}</span>
+              <span class="font-mono text-[11px] text-muted-silver">${f.favorites} fav • ${f.shares} share</span>
+            </div>
+            <div class="h-1.5 bg-carbon-dark overflow-hidden">
+              <div class="h-full bg-primary" style="width:${w}%"></div>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  function renderDashboardPlatformOverview() {
+    const el = document.getElementById('dash-platform-overview');
+    if (!el) return;
+    const newSubs = state.submissions.filter((s) => s.status === 'new').length;
+    const activeSubscribers = state.subscribers.filter((s) => s.status === 'active').length;
+    const pubModels = state.models.filter((m) => m.status !== 'draft').length;
+    const pubJobs = state.careerJobs.filter((j) => j.status === 'published').length;
+    const activeKeys = state.pressKeys.filter((k) => k.active).length;
+
+    const cards = [
+      {
+        view: 'submissions',
+        title: 'Received Submissions',
+        metric: `${newSubs} New`,
+        detail: `${state.submissions.length} total CRM & Press requests`,
+        icon: 'inbox',
+      },
+      {
+        view: 'subscribers',
+        title: 'Newsletter Subscribers',
+        metric: String(activeSubscribers),
+        detail: `${state.newsletters.length} Chronicles editions`,
+        icon: 'group',
+      },
+      {
+        view: 'models',
+        title: 'Press Portal & Keys',
+        metric: `${pubModels} Models`,
+        detail: `${activeKeys} active accreditation keys`,
+        icon: 'directions_car',
+      },
+      {
+        view: 'careers',
+        title: 'Careers Listings',
+        metric: `${pubJobs} Published`,
+        detail: `${state.careerJobs.length} total jobs & internships`,
+        icon: 'work',
+      },
+    ];
+
+    el.innerHTML = cards
+      .map(
+        (c) => `
+        <button type="button" data-nav-view="${escapeHtml(c.view)}" class="bg-carbon-dark border border-titanium-slate hover:border-primary p-4 text-left transition-colors group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[10px] uppercase text-primary group-hover:text-primary-light">${escapeHtml(c.title)}</span>
+            <span class="material-symbols-outlined text-[16px] text-muted-silver group-hover:text-primary-light">${escapeHtml(c.icon)}</span>
+          </div>
+          <div class="text-xl font-bold text-white mt-2">${escapeHtml(c.metric)}</div>
+          <div class="font-mono text-[10px] text-muted-silver mt-1">${escapeHtml(c.detail)}</div>
+        </button>
+      `
+      )
+      .join('');
+
+    el.querySelectorAll('[data-nav-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.navView;
+        if (target === 'model' && !state.selectedModelId && state.models[0]) {
+          state.selectedModelId = state.models[0].id;
+        }
+        state.activeView = target;
+        render();
+      });
+    });
+  }
+
+  function renderDashboardRecentActivity(items) {
+    const el = document.getElementById('dash-recent-activity');
+    const countEl = document.getElementById('dash-recent-count');
+    if (!el) return;
+    if (countEl) countEl.textContent = `${(items || []).length} latest`;
+    if (!items || items.length === 0) {
+      el.innerHTML = `<div class="p-6 text-center text-xs text-muted-silver">No configurator activity recorded yet.</div>`;
+      return;
+    }
+
+    const actionLabels = {
+      fav_add: 'Added to favourites',
+      fav_remove: 'Removed from favourites',
+      fav_bulk_add: 'Added shared selection',
+      share: 'Shared configuration',
+    };
+    const channelLabels = {
+      copy_link: 'Copy link',
+      native_share: 'Native share',
+      selection: 'Selection link',
+      download: 'Download image',
+      instagram: 'Instagram',
+      facebook: 'Facebook',
+      native_file: 'Native image share',
+    };
+
+    el.innerHTML = items
+      .map((it) => {
+        const action = actionLabels[it.type] || it.type;
+        const extra = [
+          it.channel ? channelLabels[it.channel] || it.channel : '',
+          it.format ? it.format.toUpperCase() : '',
+          it.rimName ? `${it.rimName} wheels` : '',
+          it.calName ? `${it.calName} calipers` : '',
+        ]
+          .filter(Boolean)
+          .join(' • ');
+        const colorText = it.codesCount > 1
+          ? `${it.codesCount} colours`
+          : `${it.colorName || it.code}${it.code ? ` (${it.code})` : ''}`;
+
+        return `
+          <div class="py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-4 h-4 border border-white/20 shrink-0" style="background:${escapeHtml(it.colorHex || '#555')}"></span>
+              <span class="font-mono text-[10px] text-muted-silver">#${escapeHtml(it.visitorShort || 'anon')}</span>
+              <span class="text-white font-medium">${escapeHtml(action)}</span>
+              <span class="text-primary-light truncate">${escapeHtml(colorText)}</span>
+              ${extra ? `<span class="font-mono text-[10px] text-muted-silver truncate">${escapeHtml(extra)}</span>` : ''}
+            </div>
+            <span class="font-mono text-[10px] text-muted-silver shrink-0">${escapeHtml(formatShortDate(it.createdAt))}</span>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  function renderDashboard() {
+    document.querySelectorAll('.dash-period-btn').forEach((btn) => {
+      const active = btn.dataset.dashPeriod === state.dashboardPeriod;
+      btn.className = `dash-period-btn px-3 py-2 font-mono text-[11px] uppercase transition-colors ${
+        btn.dataset.dashPeriod !== 'all' ? 'border-l border-titanium-slate ' : ''
+      }${active ? 'bg-primary text-black font-semibold' : 'bg-carbon-dark text-muted-silver hover:text-white'}`;
+    });
+
+    const exportBtn = document.getElementById('btn-dash-export-csv');
+    if (exportBtn) {
+      exportBtn.href = `/api/admin/configurator/export.csv?period=${encodeURIComponent(state.dashboardPeriod)}`;
+    }
+
+    const stats = state.configuratorStats || {
+      kpis: {},
+      shareBreakdown: { channels: {}, formats: {} },
+      topFavoriteColors: [],
+      topSharedColors: [],
+      topConfigurations: [],
+      topRims: [],
+      topCalipers: [],
+      familyBreakdown: [],
+      timeline: [],
+      recentActivity: [],
+    };
+
+    const favMeta = document.getElementById('dash-fav-colors-meta');
+    if (favMeta) favMeta.textContent = `${(stats.allFavoriteColors || stats.topFavoriteColors || []).length} colours`;
+    const shMeta = document.getElementById('dash-shared-colors-meta');
+    if (shMeta) shMeta.textContent = `${(stats.allSharedColors || stats.topSharedColors || []).length} colours`;
+
+    renderDashboardKpis(stats);
+    renderDashboardColorList('dash-top-fav-colors', stats.topFavoriteColors, 'fav');
+    renderDashboardColorList('dash-top-shared-colors', stats.topSharedColors, 'share');
+    renderDashboardTopConfigs(stats.topConfigurations);
+    renderDashboardHardware(stats.topRims, stats.topCalipers);
+    renderDashboardShareChannels(stats.shareBreakdown);
+    renderDashboardTimeline(stats.timeline, state.dashboardPeriod);
+    renderDashboardFamilies(stats.familyBreakdown);
+    renderDashboardPlatformOverview();
+    renderDashboardRecentActivity(stats.recentActivity);
+  }
 
   /* ========================================================================
      OFFRES D'EMPLOI & STAGES (CAREERS)
@@ -2348,6 +3009,7 @@
     if (!model) return;
     if (!confirm(`Delete model "${model.name}" and all its assets?`)) return;
     await api(`/api/admin/models/${encodeURIComponent(model.id)}`, { method: 'DELETE' });
+    state.activeView = 'models';
     await loadAll(false);
     showToast('Model deleted.');
   });

@@ -8,6 +8,11 @@ const path = require('path');
 const { getMailConfigSummary, sendMail } = require('./lib/mailer');
 const { createDefaultCareerJobs } = require('./lib/default-careers');
 const {
+  recordConfiguratorTrack,
+  computeConfiguratorStats,
+  buildConfiguratorCsv,
+} = require('./lib/configurator-analytics');
+const {
   escapeHtml,
   getDefaultNewsletterContent,
   mergeNewsletterContent,
@@ -2216,6 +2221,31 @@ app.delete('/api/admin/careers/:id', requireAdmin, (req, res) => {
   data.careerJobs.splice(idx, 1);
   writeData(data);
   res.json({ ok: true });
+});
+
+/* ==========================================================================
+   SC410 CONFIGURATOR ANALYTICS (PUBLIC TRACKING + ADMIN DASHBOARD)
+   ========================================================================== */
+
+app.post('/api/configurator/track', (req, res) => {
+  const result = recordConfiguratorTrack(req.body);
+  if (!result.ok) {
+    return res.status(400).json({ error: result.error });
+  }
+  return res.json({ ok: true });
+});
+
+app.get('/api/admin/configurator/stats', requireAdmin, (req, res) => {
+  const period = ['7d', '30d', 'all'].includes(req.query?.period) ? req.query.period : 'all';
+  res.json(computeConfiguratorStats(period));
+});
+
+app.get('/api/admin/configurator/export.csv', requireAdmin, (req, res) => {
+  const period = ['7d', '30d', 'all'].includes(req.query?.period) ? req.query.period : 'all';
+  const csv = buildConfiguratorCsv(period);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="rodin-configurator-analytics-${period}.csv"`);
+  res.send(csv);
 });
 
 // Healthcheck Coolify
