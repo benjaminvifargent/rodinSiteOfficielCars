@@ -182,7 +182,7 @@
       }
     </style>
     <link rel="stylesheet" href="css/press-chrome.css?v=20261214a" />
-    <script src="js/press-portal.js?v=20261217k" defer></script>
+    <script src="js/press-portal.js?v=20261218a" defer></script>
   </head>
   <body
     class="bg-surface-container-lowest text-on-surface font-body-md text-body-md selection:bg-primary selection:text-absolute-black antialiased min-h-screen flex flex-col justify-between"
@@ -259,35 +259,35 @@
                 class="filter-tab active px-4 py-2 text-label-technical font-label-technical uppercase tracking-widest bg-primary text-absolute-black font-semibold whitespace-nowrap"
                 data-filter="all"
               >
-                Tous les contenus
+                All Content
               </button>
               <button
                 type="button"
                 class="filter-tab px-4 py-2 text-label-technical font-label-technical uppercase tracking-widest bg-surface-container-low text-muted-silver hover:text-pure-white hover:bg-surface-container transition-colors whitespace-nowrap"
                 data-filter="press-kit"
               >
-                Dossier de Presse
+                Press Kit
               </button>
               <button
                 type="button"
                 class="filter-tab px-4 py-2 text-label-technical font-label-technical uppercase tracking-widest bg-surface-container-low text-muted-silver hover:text-pure-white hover:bg-surface-container transition-colors whitespace-nowrap"
                 data-filter="photo"
               >
-                Photos HD
+                HD Photos
               </button>
               <button
                 type="button"
                 class="filter-tab px-4 py-2 text-label-technical font-label-technical uppercase tracking-widest bg-surface-container-low text-muted-silver hover:text-pure-white hover:bg-surface-container transition-colors whitespace-nowrap"
                 data-filter="video"
               >
-                Vidéos
+                Videos
               </button>
               <button
                 type="button"
                 class="filter-tab px-4 py-2 text-label-technical font-label-technical uppercase tracking-widest bg-surface-container-low text-muted-silver hover:text-pure-white hover:bg-surface-container transition-colors whitespace-nowrap"
                 data-filter="telemetry"
               >
-                Fiches Techniques
+                Technical Sheets
               </button>
             </div>
             <div class="relative w-full lg:w-80">
@@ -297,7 +297,7 @@
               <input
                 class="w-full bg-carbon-dark border border-titanium-border/70 pl-10 pr-4 py-2 text-body-md font-body-md text-on-surface placeholder:text-muted-silver focus:outline-none focus:border-primary transition-colors"
                 id="assetSearchInput"
-                placeholder="Rechercher un visuel, document..."
+                placeholder="Search visuals, documents..."
                 type="text"
               />
             </div>
@@ -311,7 +311,7 @@
         <section class="asset-group" data-category="press-kit">
           <div class="mb-6 border-b border-titanium-border/40 pb-3">
             <h2 class="press-section-title text-pure-white">
-              DOSSIER DE PRESSE
+              PRESS KIT
             </h2>
           </div>
           <div
@@ -340,7 +340,7 @@
                 id="presskit-preview-btn"
                 class="w-full sm:w-auto px-5 py-2.5 border border-titanium-border text-pure-white font-label-technical text-label-technical uppercase tracking-widest hover:border-primary hover:text-primary transition-colors whitespace-nowrap"
               >
-                Aperçu
+                Preview
               </button>
               <button
                 type="button"
@@ -348,14 +348,14 @@
                 class="w-full sm:w-auto px-5 py-2.5 bg-primary text-absolute-black font-label-technical text-label-technical uppercase tracking-widest font-semibold hover:bg-primary-fixed transition-colors whitespace-nowrap flex items-center justify-center gap-2"
               >
                 <span class="material-symbols-outlined text-[16px]">download</span>
-                <span>Télécharger</span>
+                <span>Download</span>
               </button>
             </div>
           </div>
           <div id="presskit-extra-list" class="hidden mt-4 space-y-4"></div>
           <div id="toggle-wrap-presskit" class="hidden mt-5 flex justify-center">
             <button type="button" id="toggle-btn-presskit" class="inline-flex items-center gap-2 px-5 py-2.5 border border-titanium-border bg-surface-container-low hover:border-primary text-pure-white hover:text-primary font-label-technical text-label-technical uppercase tracking-widest transition-colors">
-              <span class="js-toggle-label">Afficher tout</span>
+              <span class="js-toggle-label">Show all</span>
               <span class="material-symbols-outlined text-[18px] transition-transform duration-200 js-toggle-icon">expand_more</span>
             </button>
           </div>
@@ -368,14 +368,14 @@
           >
             <div>
               <h2 class="press-section-title text-pure-white">
-                SHOOTINGS PHOTOGRAPHIQUES OFFICIELS
+                OFFICIAL PHOTOGRAPHY
               </h2>
             </div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="photos-grid"></div>
           <div id="toggle-wrap-photo" class="hidden mt-6 flex justify-center">
             <button type="button" id="toggle-btn-photo" class="inline-flex items-center gap-2 px-5 py-2.5 border border-titanium-border bg-surface-container-low hover:border-primary text-pure-white hover:text-primary font-label-technical text-label-technical uppercase tracking-widest transition-colors">
-              <span class="js-toggle-label">Afficher tout</span>
+              <span class="js-toggle-label">Show all</span>
               <span class="material-symbols-outlined text-[18px] transition-transform duration-200 js-toggle-icon">expand_more</span>
             </button>
           </div>
@@ -388,7 +388,7 @@
           >
             <div>
               <h2 class="press-section-title text-pure-white">
-                VIDEOS ET AUDIOS
+                VIDEOS &amp; AUDIO
               </h2>
             </div>
           </div>
@@ -403,7 +403,7 @@
                     <span class="material-symbols-outlined text-[20px]">graphic_eq</span>
                   </span>
                   <div>
-                    <h3 class="font-headline-sm text-[17px] text-pure-white">Audio Moteur Rodin V10</h3>
+                    <h3 class="font-headline-sm text-[17px] text-pure-white">SOON// Rodin V10 Engine Audio</h3>
                   </div>
                 </div>
                 <div id="audio-tracks-list" class="space-y-3">
@@ -412,7 +412,7 @@
                   >
                     <div>
                       <span class="block text-pure-white font-medium text-sm">
-                        Montée 0 à 10 200 tr/min
+                        0 to 10,200 RPM Pull
                       </span>
                       <span class="text-muted-silver text-xs font-label-technical">00:48 • 38.2 MB</span>
                     </div>
@@ -420,7 +420,7 @@
                       type="button"
                       class="p-2 border border-titanium-border hover:border-primary text-pure-white hover:text-primary js-download-audio"
                       data-audio-file="Rodin_V10_10200RPM_Master.wav"
-                      title="Télécharger WAV"
+                      title="Download WAV"
                     >
                       <span class="material-symbols-outlined text-[16px]">download</span>
                     </button>
@@ -430,7 +430,7 @@
                   >
                     <div>
                       <span class="block text-pure-white font-medium text-sm">
-                        Rétrogradages Piste (Blip)
+                        Track Downshifts (Blip)
                       </span>
                       <span class="text-muted-silver text-xs font-label-technical">01:14 • 54.1 MB</span>
                     </div>
@@ -446,7 +446,7 @@
                 </div>
                 <div id="toggle-wrap-audio" class="hidden pt-2 flex justify-center">
                   <button type="button" id="toggle-btn-audio" class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-titanium-border bg-surface-container-lowest hover:border-primary text-pure-white hover:text-primary font-label-sm text-label-sm uppercase tracking-wider transition-colors">
-                    <span class="js-toggle-label">Afficher tout</span>
+                    <span class="js-toggle-label">Show all</span>
                     <span class="material-symbols-outlined text-[15px] transition-transform duration-200 js-toggle-icon">expand_more</span>
                   </button>
                 </div>
@@ -455,7 +455,7 @@
           </div>
           <div id="toggle-wrap-video" class="hidden mt-6 flex justify-center">
             <button type="button" id="toggle-btn-video" class="inline-flex items-center gap-2 px-5 py-2.5 border border-titanium-border bg-surface-container-low hover:border-primary text-pure-white hover:text-primary font-label-technical text-label-technical uppercase tracking-widest transition-colors">
-              <span class="js-toggle-label">Afficher tout</span>
+              <span class="js-toggle-label">Show all</span>
               <span class="material-symbols-outlined text-[18px] transition-transform duration-200 js-toggle-icon">expand_more</span>
             </button>
           </div>
@@ -468,7 +468,7 @@
           >
             <div>
               <h2 class="press-section-title text-pure-white">
-                FICHES TECHNIQUES &amp; TÉLÉMÉTRIE
+                SOON// TECHNICAL SHEETS &amp; TELEMETRY
               </h2>
             </div>
           </div>
@@ -481,7 +481,7 @@
                       DOCUMENT
                     </th>
                     <th class="p-4 font-label-technical text-label-technical text-muted-silver uppercase">
-                      FORMAT / POIDS
+                      FORMAT / SIZE
                     </th>
                     <th class="p-4 font-label-technical text-label-technical text-primary uppercase text-right">
                       ACTION
@@ -494,7 +494,7 @@
           </div>
           <div id="toggle-wrap-telemetry" class="hidden mt-5 flex justify-center">
             <button type="button" id="toggle-btn-telemetry" class="inline-flex items-center gap-2 px-5 py-2.5 border border-titanium-border bg-surface-container-low hover:border-primary text-pure-white hover:text-primary font-label-technical text-label-technical uppercase tracking-widest transition-colors">
-              <span class="js-toggle-label">Afficher tout</span>
+              <span class="js-toggle-label">Show all</span>
               <span class="material-symbols-outlined text-[18px] transition-transform duration-200 js-toggle-icon">expand_more</span>
             </button>
           </div>
@@ -510,7 +510,7 @@
       <div class="flex items-center justify-between pb-3 border-b border-titanium-border/60 gap-2">
         <div class="flex items-center space-x-2">
           <span class="material-symbols-outlined text-primary text-[20px]">folder_zip</span>
-          <span class="font-headline-sm text-[16px] text-pure-white">Ma sélection</span>
+          <span class="font-headline-sm text-[16px] text-pure-white">My Selection</span>
         </div>
         <div class="flex items-center gap-2">
           <span
@@ -543,20 +543,20 @@
           class="bg-primary text-absolute-black px-4 py-2 font-label-technical text-label-technical uppercase tracking-widest font-semibold hover:bg-primary-fixed transition-colors flex items-center gap-1.5 whitespace-nowrap"
         >
           <span class="material-symbols-outlined text-[16px]">download</span>
-          <span>Télécharger le Lot</span>
+          <span>Download Batch</span>
         </button>
       </div>
     </aside>
 
     <!-- QUICK PREVIEW MODAL -->
     <div
-      class="fixed inset-0 z-50 bg-absolute-black/90 backdrop-blur-md hidden items-center justify-center p-4"
+      class="fixed inset-0 z-[200] bg-absolute-black/90 backdrop-blur-md hidden items-center justify-center p-4"
       id="previewModal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modalTitle"
     >
-      <div class="carbon-card max-w-3xl w-full p-6 relative">
+      <div class="carbon-card max-w-4xl w-full max-h-[92vh] overflow-y-auto p-6 relative">
         <button
           type="button"
           class="absolute top-4 right-4 text-muted-silver hover:text-pure-white js-close-preview"
@@ -568,10 +568,10 @@
           id="modalTag"
           class="font-label-technical text-label-technical text-primary uppercase tracking-widest"
         >
-          // APERÇU DOCUMENT PRESSE
+          // PRESS DOCUMENT PREVIEW
         </span>
         <h3 class="font-headline-sm text-headline-sm text-pure-white mt-2 mb-4" id="modalTitle">
-          Aperçu du Dossier
+          Press Kit Preview
         </h3>
         <div id="modalBody"></div>
         <div class="mt-6 flex justify-end gap-3">
@@ -579,14 +579,14 @@
             type="button"
             class="px-5 py-2 border border-titanium-border font-label-technical text-label-technical uppercase text-muted-silver hover:text-pure-white js-close-preview"
           >
-            Fermer
+            Close
           </button>
           <button
             type="button"
             id="modalDownloadBtn"
             class="px-5 py-2 bg-primary text-absolute-black font-label-technical text-label-technical uppercase font-semibold hover:bg-primary-fixed transition-colors"
           >
-            Télécharger l'original
+            Download Original
           </button>
         </div>
       </div>

@@ -282,6 +282,21 @@
     }, 3600);
   }
 
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function sanitizePdfUrl(url) {
+    const u = String(url || '').trim();
+    if (!u) return '';
+    if (/^(https?:\/\/|\/|uploads\/|assets\/)/i.test(u)) return u;
+    return '';
+  }
+
   function triggerLocalDownload(url, filename) {
     const a = document.createElement('a');
     a.href = url;
@@ -654,11 +669,11 @@
           </div>
           <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full lg:w-auto">
             <button type="button" class="w-full sm:w-auto px-5 py-2.5 border border-titanium-border text-pure-white font-label-technical text-label-technical uppercase tracking-widest hover:border-primary hover:text-primary transition-colors whitespace-nowrap js-extra-kit-preview" data-kit-idx="${idx}">
-              Aperçu
+              Preview
             </button>
             <button type="button" class="w-full sm:w-auto px-5 py-2.5 bg-primary text-absolute-black font-label-technical text-label-technical uppercase tracking-widest font-semibold hover:bg-primary-fixed transition-colors whitespace-nowrap flex items-center justify-center gap-2 js-extra-kit-download" data-kit-idx="${idx}">
               <span class="material-symbols-outlined text-[16px]">download</span>
-              <span>Télécharger</span>
+              <span>Download</span>
             </button>
           </div>
         </div>`
@@ -669,27 +684,13 @@
         const prevBtn = e.target.closest('.js-extra-kit-preview');
         if (prevBtn) {
           const kit = extraKits[Number(prevBtn.dataset.kitIdx)];
-          if (!kit) return;
-          openPreviewModal({
-            tag: '// DOSSIER DE PRESSE',
-            title: kit.title || 'Dossier de Presse',
-            bodyHtml: kit.fileUrl
-              ? `<iframe src="${kit.fileUrl}" class="w-full h-[65vh] border border-titanium-border bg-black"></iframe>`
-              : `<div class="p-6 bg-surface-container-lowest border border-titanium-border"><p class="text-on-surface leading-relaxed">${kit.desc || ''}</p></div>`,
-            onDownload: () => {
-              if (kit.fileUrl) triggerLocalDownload(kit.fileUrl, kit.filename);
-              showToast(`Téléchargement lancé : ${kit.filename || 'Press_Kit.pdf'}`);
-            },
-          });
+          if (kit) openPressKitPreview(kit);
           return;
         }
         const dlBtn = e.target.closest('.js-extra-kit-download');
         if (dlBtn) {
           const kit = extraKits[Number(dlBtn.dataset.kitIdx)];
-          if (kit) {
-            if (kit.fileUrl) triggerLocalDownload(kit.fileUrl, kit.filename);
-            showToast(`Téléchargement lancé : ${kit.filename || 'Press_Kit.pdf'}`);
-          }
+          if (kit) downloadPressKit(kit);
         }
       });
     }
@@ -724,7 +725,7 @@
           });
         }
         if (labelEl) {
-          labelEl.textContent = showAll ? 'Réduire' : `Afficher tout (+${overflowCount})`;
+          labelEl.textContent = showAll ? 'Show less' : `Show all (+${overflowCount})`;
         }
         if (iconEl) {
           iconEl.classList.toggle('rotate-180', showAll);
@@ -827,16 +828,21 @@
       totalWeightEl.textContent = `${total.toFixed(1)} MB`;
     }
 
-    function addToBasket(name, type, weightStr) {
+    function addToBasket(name, type, weightStr, src = '', downloadName = '') {
+      const already = basket.some((it) => (src ? it.src === src : it.name === name));
+      if (already) {
+        showToast(`Already in your selection: ${name}`);
+        return;
+      }
       const weightNum = parseFloat(weightStr) || 15.0;
-      basket.push({ name, type, weight: weightNum });
+      basket.push({ name, type, weight: weightNum, src, downloadName });
       updateBasketUI();
       const drawer = document.getElementById('pressBasketDrawer');
       if (drawer) {
         drawer.classList.add('ring-2', 'ring-primary');
         setTimeout(() => drawer.classList.remove('ring-2', 'ring-primary'), 400);
       }
-      showToast(`Ajouté à votre sélection : ${name}`);
+      showToast(`Added to your selection: ${name}`);
     }
 
     updateBasketUI();
@@ -863,6 +869,7 @@
       if (!previewModal) return;
       const vid = previewModal.querySelector('video');
       if (vid) vid.pause();
+      if (modalBody) modalBody.innerHTML = '';
       previewModal.classList.add('hidden');
       previewModal.classList.remove('flex');
     }
@@ -890,28 +897,55 @@
       });
     }
 
+    function downloadPressKit(kit) {
+      const pdfUrl = sanitizePdfUrl(kit?.fileUrl);
+      const filename = kit?.filename || 'Rodin_Press_Kit.pdf';
+      if (!pdfUrl) {
+        showToast('Aucun fichier PDF disponible pour ce dossier.');
+        return;
+      }
+      triggerLocalDownload(pdfUrl, filename);
+      showToast(`Téléchargement lancé : ${filename}`);
+    }
+
+    function openPressKitPreview(kit) {
+      if (!kit) return;
+      const pdfUrl = sanitizePdfUrl(kit.fileUrl);
+      const title = kit.title || kit.filename || 'Dossier de Presse';
+      const bodyHtml = pdfUrl
+        ? `
+          <div class="space-y-3">
+            <iframe src="${escapeHtml(pdfUrl)}#view=FitH" title="${escapeHtml(title)}" class="w-full h-[68vh] border border-titanium-border bg-neutral-900"></iframe>
+            <div class="flex items-center justify-between text-xs text-muted-silver">
+              <span>${escapeHtml(kit.filename || 'Document PDF')}</span>
+              <a href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline font-label-technical uppercase tracking-wider">Ouvrir dans un nouvel onglet</a>
+            </div>
+          </div>`
+        : `
+          <div class="w-full min-h-56 bg-surface-container-lowest border border-titanium-border flex flex-col items-center justify-center p-6 text-center">
+            <span class="material-symbols-outlined text-5xl text-primary mb-3">auto_stories</span>
+            <p class="font-headline-sm text-base text-pure-white mb-2">${escapeHtml(kit.title || '')}</p>
+            <p class="font-body-md text-ghost-silver max-w-md">${escapeHtml(kit.desc || '')}</p>
+            <span class="mt-4 px-3 py-1 bg-carbon-dark text-xs text-muted-silver border border-titanium-border font-label-technical">Aucun fichier PDF attaché pour le moment</span>
+          </div>`;
+
+      openPreviewModal({
+        tag: '// APERÇU DOCUMENT PRESSE',
+        title,
+        bodyHtml,
+        onDownload: () => downloadPressKit(kit),
+      });
+    }
+
     if (kitPreviewBtn) {
       kitPreviewBtn.addEventListener('click', () => {
-        openPreviewModal({
-          tag: '// APERÇU DOCUMENT PRESSE',
-          title: `Aperçu : ${model.pressKit.filename}`,
-          bodyHtml: `
-            <div class="w-full h-72 bg-surface-container-lowest border border-titanium-border flex flex-col items-center justify-center p-6 text-center">
-              <span class="material-symbols-outlined text-5xl text-primary mb-3">auto_stories</span>
-              <p class="font-headline-sm text-base text-pure-white mb-2">${model.pressKit.title}</p>
-              <p class="font-body-md text-ghost-silver max-w-md">${model.pressKit.desc}</p>
-              <span class="mt-4 px-3 py-1 bg-carbon-dark text-xs text-muted-silver border border-titanium-border font-label-technical">${model.pressKit.meta}</span>
-            </div>`,
-          onDownload: () => {
-            showToast(`Téléchargement lancé : ${model.pressKit.filename}`);
-          },
-        });
+        openPressKitPreview(model.pressKit);
       });
     }
 
     if (kitDownloadBtn) {
       kitDownloadBtn.addEventListener('click', () => {
-        addToBasket(model.pressKit.basketName, 'PDF Interactif', model.pressKit.weight);
+        downloadPressKit(model.pressKit);
       });
     }
 
@@ -940,7 +974,7 @@
       const addBtn = e.target.closest('.js-add-photo');
       if (addBtn) {
         const photo = model.photos[Number(addBtn.dataset.photoIdx)];
-        if (photo) addToBasket(photo.title, photo.type, photo.weight);
+        if (photo) addToBasket(photo.title, photo.type, photo.weight, photo.downloadSrc || photo.src, photo.downloadName);
         return;
       }
 
@@ -980,7 +1014,7 @@
         const addVidBtn = e.target.closest('.js-add-video');
         if (addVidBtn) {
           const vid = model.videos[Number(addVidBtn.dataset.videoIdx)];
-          if (vid) addToBasket(vid.title, 'VIDEO', vid.weight || '180 MB');
+          if (vid) addToBasket(vid.title, 'VIDEO', vid.weight || '180 MB', vid.src, vid.downloadName);
           return;
         }
 
@@ -1012,15 +1046,47 @@
 
     const batchDownloadBtn = document.getElementById('downloadBatchBtn');
     if (batchDownloadBtn) {
-      batchDownloadBtn.addEventListener('click', () => {
+      batchDownloadBtn.addEventListener('click', async () => {
         if (basket.length === 0) {
-          showToast('Votre sélection presse est vide.');
+          showToast('Your press selection is empty.');
           return;
         }
-        const totalTxt = document.getElementById('basketTotalWeight')?.textContent || '';
-        showToast(
-          `Archive ZIP en préparation (${basket.length} asset${basket.length > 1 ? 's' : ''} — ${totalTxt}).`
-        );
+        const labelSpan = batchDownloadBtn.querySelector('span:last-child');
+        const originalLabel = labelSpan ? labelSpan.textContent : 'Download Batch';
+        batchDownloadBtn.disabled = true;
+        if (labelSpan) labelSpan.textContent = 'Preparing ZIP...';
+
+        try {
+          const res = await fetch('/api/press/batch-download', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              modelName: model.name || 'rodin',
+              items: basket.map((item) => ({
+                src: item.src,
+                downloadName: item.downloadName || item.name,
+              })),
+            }),
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.error || 'Failed to generate ZIP archive.');
+          }
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const slugName = String(model.name || 'rodin')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '') || 'rodin';
+          triggerLocalDownload(url, `RODIN_${slugName}_press_selection.zip`);
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          showToast(`ZIP archive downloaded (${basket.length} asset${basket.length > 1 ? 's' : ''}).`);
+        } catch (err) {
+          showToast(err.message || 'Batch download failed.');
+        } finally {
+          batchDownloadBtn.disabled = false;
+          if (labelSpan) labelSpan.textContent = originalLabel;
+        }
       });
     }
 

@@ -467,6 +467,11 @@
     document.getElementById('btn-preview-model').href = `press-media.html?model=${encodeURIComponent(model.id)}&preview=1`;
 
     // Tab counts & active tab styles
+    const kitsCount = Array.isArray(model.pressKits) && model.pressKits.length > 0
+      ? model.pressKits.length
+      : (model.pressKit && (model.pressKit.title || model.pressKit.fileUrl || model.pressKit.filename) ? 1 : 0);
+    const tabPressKitsEl = document.getElementById('tab-count-presskits');
+    if (tabPressKitsEl) tabPressKitsEl.textContent = String(kitsCount);
     document.getElementById('tab-count-photos').textContent = String((model.photos || []).length);
     document.getElementById('tab-count-videos').textContent = String((model.videos || []).length);
     document.getElementById('tab-count-telemetry').textContent = String((model.telemetry || []).length);
@@ -3046,6 +3051,22 @@
     });
     await loadAll();
     showToast('Model information saved.');
+  });
+
+  document.getElementById('form-model-presskits')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const model = getSelectedModel();
+    if (!model) return;
+    syncPressKitsFromDom();
+    await api(`/api/admin/models/${encodeURIComponent(model.id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        pressKits: state.editingPressKits,
+      }),
+    });
+    await loadAll();
+    showToast('Press kits saved.');
   });
 
   document.getElementById('upload-cover').addEventListener('change', async (e) => {

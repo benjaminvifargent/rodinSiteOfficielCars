@@ -2,6 +2,7 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const multer = require('multer');
 const sharp = require('sharp');
+const { ZipArchive } = require('archiver');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -1027,6 +1028,74 @@ app.get('/api/press/models/:id', (req, res) => {
     return res.status(404).json({ error: 'Modèle introuvable.' });
   }
   return res.json({ model: filtered, preview: includeDrafts });
+});
+
+function resolveSafeMediaPath(rawSrc) {
+  const clean = String(rawSrc || '').trim().split(/[?#]/)[0].replace(/^\/+/, '');
+  if (!clean) return null;
+  const resolved = path.resolve(ROOT_DIR, clean);
+  const allowedRoots = [
+    path.join(ROOT_DIR, 'assets') + path.sep,
+    path.join(ROOT_DIR, 'uploads') + path.sep,
+  ];
+  if (!allowedRoots.some((root) => resolved.startsWith(root))) return null;
+  try {
+    if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) return null;
+  } catch {
+    return null;
+  }
+  return resolved;
+}
+
+app.post('/api/press/batch-download', (req, res) => {
+  const rawItems = Array.isArray(req.body?.items) ? req.body.items.slice(0, 100) : [];
+  if (rawItems.length === 0) {
+    return res.status(400).json({ error: 'Selection is empty.' });
+  }
+
+  const usedNames = new Set();
+  const entries = [];
+  for (const item of rawItems) {
+    const filePath = resolveSafeMediaPath(item?.src);
+    if (!filePath) continue;
+    const rawName = path.basename(String(item?.downloadName || path.basename(filePath)).trim()) || path.basename(filePath);
+    const safeBase = rawName.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const ext = path.extname(safeBase);
+    const stem = path.basename(safeBase, ext) || 'asset';
+    let entryName = `${stem}${ext}`;
+    let counter = 2;
+    while (usedNames.has(entryName.toLowerCase())) {
+      entryName = `${stem}_${counter++}${ext}`;
+    }
+    usedNames.add(entryName.toLowerCase());
+    entries.push({ filePath, entryName });
+  }
+
+  if (entries.length === 0) {
+    return res.status(400).json({ error: 'No valid files found for batch download.' });
+  }
+
+  const modelSlug = sanitizeSlug(req.body?.modelName || 'rodin') || 'rodin';
+  const zipFilename = `RODIN_${modelSlug}_press_selection.zip`;
+
+  res.setHeader('Content-Type', 'application/zip');
+  res.setHeader('Content-Disposition', `attachment; filename="${zipFilename}"`);
+
+  const archive = new ZipArchive({ zlib: { level: 1 } });
+  archive.on('error', (err) => {
+    console.error('Batch ZIP error:', err);
+    if (!res.headersSent) {
+      res.status(500).json({ error: 'Failed to generate ZIP archive.' });
+    } else {
+      res.end();
+    }
+  });
+
+  archive.pipe(res);
+  entries.forEach(({ filePath, entryName }) => {
+    archive.file(filePath, { name: entryName });
+  });
+  archive.finalize();
 });
 
 /* ==========================================================================

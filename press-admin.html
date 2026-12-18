@@ -472,7 +472,10 @@
           <!-- Section Tabs -->
           <div class="flex flex-wrap gap-2 border-b border-titanium-slate pb-3" role="tablist">
             <button type="button" data-tab="info" class="admin-tab px-4 py-2 font-mono text-xs uppercase border transition-colors">
-              Info &amp; Press Kit PDF
+              Info
+            </button>
+            <button type="button" data-tab="presskits" class="admin-tab px-4 py-2 font-mono text-xs uppercase border transition-colors">
+              Press Kit (<span id="tab-count-presskits">0</span>)
             </button>
             <button type="button" data-tab="photos" class="admin-tab px-4 py-2 font-mono text-xs uppercase border transition-colors">
               HD Photos (<span id="tab-count-photos">0</span>)
@@ -544,27 +547,35 @@
                 </div>
               </div>
 
-              <!-- Press Kits PDF Section -->
-              <div class="border-t border-titanium-slate pt-6 space-y-5">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                  <h3 class="font-mono text-xs uppercase text-primary">
-                    Official Press Kits (PDF)
-                  </h3>
+            </form>
+          </div>
+
+          <!-- Tab 2: Press Kits (PDF) -->
+          <div id="panel-presskits" class="admin-panel hidden space-y-6">
+            <form id="form-model-presskits" class="bg-surface-container border border-titanium-slate p-6 space-y-6">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-titanium-slate pb-4">
+                <h3 class="font-mono text-xs uppercase text-primary">
+                  Official Press Kits (PDF)
+                </h3>
+                <div class="flex items-center gap-2">
                   <button
                     type="button"
                     id="btn-add-presskit"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface-high hover:bg-primary hover:text-black text-white font-mono text-[11px] uppercase transition-colors"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 bg-surface-high hover:bg-primary hover:text-black text-white font-mono text-xs uppercase transition-colors"
                   >
                     <span class="material-symbols-outlined text-[15px]">add</span>
                     Add Press Kit
                   </button>
+                  <button type="submit" class="px-5 py-2 bg-primary hover:bg-primary-light text-black font-mono text-xs font-semibold uppercase transition-colors">
+                    Save
+                  </button>
                 </div>
-                <div id="admin-presskits-list" class="space-y-4"></div>
               </div>
+              <div id="admin-presskits-list" class="space-y-4"></div>
             </form>
           </div>
 
-          <!-- Tab 2: Photos -->
+          <!-- Tab 3: Photos -->
           <div id="panel-photos" class="admin-panel hidden space-y-4">
             <div class="flex items-center justify-between">
               <p class="text-sm text-muted-silver">
