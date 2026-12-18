@@ -17,9 +17,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const clearPressSession = () => {
     sessionStorage.removeItem('rodin_press_auth');
     sessionStorage.removeItem('rodin_press_user');
+    sessionStorage.removeItem('rodin_press_key');
     localStorage.removeItem('rodin_press_auth');
     localStorage.removeItem('rodin_press_user');
+    localStorage.removeItem('rodin_press_key');
     localStorage.removeItem('rodin_press_expires_at');
+    localStorage.removeItem('rodin_press_grant_expires_at');
     localStorage.removeItem('rodin_press_ttl');
   };
 
@@ -29,7 +32,8 @@ document.addEventListener('DOMContentLoaded', () => {
       sessionStorage.getItem('rodin_press_auth') === '1';
     if (!hasAuth) return false;
     const expiresAt = Number(localStorage.getItem('rodin_press_expires_at') || 0);
-    if (expiresAt > 0 && Date.now() > expiresAt) {
+    const grantExpiresAt = Number(localStorage.getItem('rodin_press_grant_expires_at') || 0);
+    if ((expiresAt > 0 && Date.now() > expiresAt) || (grantExpiresAt > 0 && Date.now() > grantExpiresAt)) {
       clearPressSession();
       return false;
     }
@@ -80,13 +84,24 @@ document.addEventListener('DOMContentLoaded', () => {
       const remember = Boolean(form.rememberSession && form.rememberSession.checked);
 
       let authenticated = false;
+      let loginError = '';
+      let isExpiredError = false;
+      let grantExpiresAtMs = 0;
       try {
         const res = await fetch('/api/press/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, key }),
         });
+        const data = await res.json().catch(() => ({}));
         authenticated = res.ok;
+        if (!res.ok) {
+          loginError = data.error || '';
+          isExpiredError = Boolean(data.expired);
+        } else if (data.expiresAt) {
+          const parsed = new Date(data.expiresAt).getTime();
+          if (Number.isFinite(parsed) && parsed > 0) grantExpiresAtMs = parsed;
+        }
       } catch {
         // Fallback if opened without Node server
         authenticated = Boolean(email && VALID_PRESS_KEYS.includes(key));
@@ -96,12 +111,24 @@ document.addEventListener('DOMContentLoaded', () => {
         const ttl = remember ? REMEMBER_SESSION_TTL_MS : DEFAULT_SESSION_TTL_MS;
         sessionStorage.setItem('rodin_press_auth', '1');
         sessionStorage.setItem('rodin_press_user', email);
+        sessionStorage.setItem('rodin_press_key', key);
         localStorage.setItem('rodin_press_auth', '1');
         localStorage.setItem('rodin_press_user', email);
+        localStorage.setItem('rodin_press_key', key);
         localStorage.setItem('rodin_press_ttl', String(ttl));
         localStorage.setItem('rodin_press_expires_at', String(Date.now() + ttl));
+        if (grantExpiresAtMs > 0) {
+          localStorage.setItem('rodin_press_grant_expires_at', String(grantExpiresAtMs));
+        } else {
+          localStorage.removeItem('rodin_press_grant_expires_at');
+        }
         statusEl.textContent = 'Accreditation verified. Redirecting to the Press Portal...';
         window.location.href = 'press-topics.html';
+        return;
+      }
+
+      if (isExpiredError && loginError) {
+        statusEl.textContent = loginError;
         return;
       }
 

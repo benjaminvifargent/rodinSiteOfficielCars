@@ -10,9 +10,12 @@
   const clearPressSession = () => {
     sessionStorage.removeItem('rodin_press_auth');
     sessionStorage.removeItem('rodin_press_user');
+    sessionStorage.removeItem('rodin_press_key');
     localStorage.removeItem('rodin_press_auth');
     localStorage.removeItem('rodin_press_user');
+    localStorage.removeItem('rodin_press_key');
     localStorage.removeItem('rodin_press_expires_at');
+    localStorage.removeItem('rodin_press_grant_expires_at');
     localStorage.removeItem('rodin_press_ttl');
   };
 
@@ -20,7 +23,11 @@
     sessionStorage.getItem('rodin_press_auth') === '1' ||
     localStorage.getItem('rodin_press_auth') === '1';
   const expiresAt = Number(localStorage.getItem('rodin_press_expires_at') || 0);
-  const isSessionExpired = hasStoredAuth && expiresAt > 0 && Date.now() > expiresAt;
+  const grantExpiresAt = Number(localStorage.getItem('rodin_press_grant_expires_at') || 0);
+  const isSessionExpired =
+    hasStoredAuth &&
+    ((expiresAt > 0 && Date.now() > expiresAt) ||
+      (grantExpiresAt > 0 && Date.now() > grantExpiresAt));
 
   if (isSessionExpired) {
     clearPressSession();
@@ -36,6 +43,45 @@
   if (!isPreviewMode) {
     const ttl = Number(localStorage.getItem('rodin_press_ttl')) || DEFAULT_SESSION_TTL_MS;
     localStorage.setItem('rodin_press_expires_at', String(Date.now() + ttl));
+
+    const storedEmail =
+      sessionStorage.getItem('rodin_press_user') ||
+      localStorage.getItem('rodin_press_user') ||
+      '';
+    const storedKey =
+      sessionStorage.getItem('rodin_press_key') ||
+      localStorage.getItem('rodin_press_key') ||
+      '';
+    if (storedEmail && storedKey) {
+      fetch('/api/press/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: storedEmail, key: storedKey }),
+      })
+        .then(async (res) => {
+          if (res.status === 401) {
+            clearPressSession();
+            window.location.replace('log-press.html');
+            return;
+          }
+          if (res.ok) {
+            const payload = await res.json().catch(() => ({}));
+            if (payload.expiresAt) {
+              const parsed = new Date(payload.expiresAt).getTime();
+              if (Number.isFinite(parsed) && parsed > 0) {
+                localStorage.setItem('rodin_press_grant_expires_at', String(parsed));
+                if (Date.now() > parsed) {
+                  clearPressSession();
+                  window.location.replace('log-press.html');
+                }
+              }
+            } else {
+              localStorage.removeItem('rodin_press_grant_expires_at');
+            }
+          }
+        })
+        .catch(() => {});
+    }
   }
 
   const PRESS_MODELS = {

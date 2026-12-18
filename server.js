@@ -747,6 +747,10 @@ function ensureExtendedData(data) {
     data.careerJobs = createDefaultCareerJobs();
     dirty = true;
   }
+  if (!Array.isArray(data.pressGrants)) {
+    data.pressGrants = [];
+    dirty = true;
+  }
   return dirty;
 }
 
@@ -965,18 +969,74 @@ app.post('/api/admin/password', requireAdmin, (req, res) => {
    JOURNALIST PRESS AUTH & PUBLIC API
    ========================================================================== */
 
-app.post('/api/press/login', (req, res) => {
-  const email = String(req.body?.email || '').trim();
-  const code = String(req.body?.key || '').trim().toUpperCase();
-  if (!email || !code) {
-    return res.status(400).json({ error: 'Email et clé requis.' });
+function computePressExpiryIso(validity, rawExpiresAt) {
+  const validityText = String(validity || '').trim().toLowerCase();
+  if (rawExpiresAt === null || validityText.includes('no expiration') || validityText.includes('unlimited')) {
+    return null;
   }
-  const data = readData();
-  const match = data.pressKeys.find((k) => k.active && k.code.toUpperCase() === code);
+  if (rawExpiresAt) {
+    const dt = new Date(rawExpiresAt);
+    if (!Number.isNaN(dt.getTime())) {
+      return dt.toISOString();
+    }
+  }
+  const match = validityText.match(/^(\d+)\s*hours?/i);
+  if (match) {
+    const hours = Number(match[1]);
+    if (Number.isFinite(hours) && hours > 0) {
+      return new Date(Date.now() + hours * 3600 * 1000).toISOString();
+    }
+  }
+  return null;
+}
+
+function verifyPressCredentials(data, email, code) {
+  const normEmail = String(email || '').trim().toLowerCase();
+  const normCode = String(code || '').trim().toUpperCase();
+  if (!normEmail || !normCode) {
+    return { ok: false, status: 400, error: 'Email et clé requis.' };
+  }
+  const match = (data.pressKeys || []).find((k) => k.active && k.code.toUpperCase() === normCode);
   if (!match) {
-    return res.status(401).json({ error: 'Clé d’accréditation invalide ou révoquée.' });
+    return { ok: false, status: 401, error: 'Clé d’accréditation invalide ou révoquée.' };
   }
-  return res.json({ ok: true, label: match.label });
+  const grant = (data.pressGrants || []).find(
+    (g) => g.email === normEmail && g.tokenCode === normCode
+  );
+  if (grant && grant.expiresAt) {
+    const expMs = new Date(grant.expiresAt).getTime();
+    if (Number.isFinite(expMs) && Date.now() > expMs) {
+      return {
+        ok: false,
+        status: 401,
+        expired: true,
+        error: 'Your media access duration has expired. Please request a new accreditation key.',
+      };
+    }
+  }
+  return {
+    ok: true,
+    label: match.label,
+    expiresAt: grant ? grant.expiresAt || null : null,
+  };
+}
+
+app.post('/api/press/login', (req, res) => {
+  const data = readData();
+  const check = verifyPressCredentials(data, req.body?.email, req.body?.key);
+  if (!check.ok) {
+    return res.status(check.status).json({ error: check.error, expired: Boolean(check.expired) });
+  }
+  return res.json({ ok: true, label: check.label, expiresAt: check.expiresAt });
+});
+
+app.post('/api/press/verify', (req, res) => {
+  const data = readData();
+  const check = verifyPressCredentials(data, req.body?.email, req.body?.key);
+  if (!check.ok) {
+    return res.status(check.status).json({ error: check.error, expired: Boolean(check.expired) });
+  }
+  return res.json({ ok: true, expiresAt: check.expiresAt });
 });
 
 function filterModelForPublic(model, includeDrafts) {
@@ -1864,19 +1924,38 @@ app.post('/api/admin/press-token/send', requireAdmin, async (req, res) => {
     html,
   });
 
+  const expiresAt = computePressExpiryIso(validity, req.body?.expiresAt);
+  const data = readData();
+  const existingIdx = data.pressGrants.findIndex(
+    (g) => g.email === recipientEmail && g.tokenCode === tokenCode
+  );
+  const grantRecord = {
+    id: existingIdx >= 0 ? data.pressGrants[existingIdx].id : `grant-${Date.now()}`,
+    email: recipientEmail,
+    tokenCode,
+    scopeLabel,
+    validity,
+    expiresAt,
+    sentAt: new Date().toISOString(),
+  };
+  if (existingIdx >= 0) {
+    data.pressGrants[existingIdx] = grantRecord;
+  } else {
+    data.pressGrants.push(grantRecord);
+  }
+
   if (submissionId) {
-    const data = readData();
     const sub = data.submissions.find((s) => s.id === submissionId);
     if (sub) {
       sub.emails = sub.emails || {};
-      sub.emails.token = { ...result, tokenCode };
+      sub.emails.token = { ...result, tokenCode, expiresAt };
       if (sub.status === 'new') sub.status = 'handled';
       sub.updatedAt = new Date().toISOString();
-      writeData(data);
     }
   }
+  writeData(data);
 
-  res.json({ ok: true, result });
+  res.json({ ok: true, result, expiresAt });
 });
 
 /* Subscribers */

@@ -1231,6 +1231,7 @@
               ${validityHourPresets
                 .map((p) => `<option value="${escapeHtml(p)}" ${(presetMatched ? p === defaultValidity : false) ? 'selected' : ''}>${escapeHtml(p)}</option>`)
                 .join('')}
+              <option value="No expiration">No expiration (until revoked)</option>
               <option value="__custom_datetime__" ${!presetMatched ? 'selected' : ''}>Custom date &amp; time...</option>
             </select>
             <input id="pt-validity-datetime" type="datetime-local" value="${escapeHtml(defaultFutureIso)}" class="${presetMatched ? 'hidden ' : ''}w-full bg-carbon-dark border border-titanium-slate px-3 py-2 text-sm text-white" />
@@ -1316,12 +1317,30 @@
           return `Until ${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
         };
 
+        const getExpiresAtIso = () => {
+          if (validitySelect.value === 'No expiration') {
+            return null;
+          }
+          if (validitySelect.value === '__custom_datetime__') {
+            const raw = validityDatetime.value;
+            if (!raw) return null;
+            const dt = new Date(raw);
+            return Number.isNaN(dt.getTime()) ? null : dt.toISOString();
+          }
+          const match = String(validitySelect.value).match(/^(\d+)\s*hours?/i);
+          if (match) {
+            return new Date(Date.now() + Number(match[1]) * 3600 * 1000).toISOString();
+          }
+          return null;
+        };
+
         const readPayload = () => ({
           recipientName: root.querySelector('#pt-name').value.trim(),
           recipientEmail: root.querySelector('#pt-email').value.trim(),
           tokenCode: root.querySelector('#pt-token').value,
           scopeLabel: computeScopeLabel(),
           validity: getValidityLabel(),
+          expiresAt: getExpiresAtIso(),
           submissionId: defaults.submissionId || null,
         });
 
